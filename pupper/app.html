@@ -188,7 +188,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 
 <style>
 .meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px}
-.meter b{font-size:13px;display:flex;justify-content:space-between}.bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.meter b{font-size:13px;display:flex;justify-content:space-between}.bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;transition:width .5s}.bar i.accentbar{background:var(--coral)}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{border-radius:99px;min-height:40px;font-size:14px;border:2px solid var(--line);background:var(--card)}
@@ -214,7 +214,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <div class="row" style="margin-bottom:10px"><h2 class="grow" style="font-size:22px" id="pname">Biscuit</h2><span class="mute" id="lvl"></span></div>
     <div class="meters">
       <div class="meter"><b>Tummy <span id="mf"></span></b><div class="bar"><i id="bf" style="background:var(--gold)"></i></div></div>
-      <div class="meter"><b>Happy <span id="mj"></span></b><div class="bar"><i id="bj" style="background:var(--coral)"></i></div></div>
+      <div class="meter"><b>Happy <span id="mj"></span></b><div class="bar"><i id="bj" class="accentbar"></i></div></div>
       <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#8a9a5b"></i></div></div>
     </div>
     <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; wardrobe ✨</button></div>
@@ -655,8 +655,8 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 @keyframes fxSheen{0%{background-position:-150% 0}55%,100%{background-position:250% 0}}
 @keyframes fxPulse{0%,100%{opacity:0;transform:scale(.98)}50%{opacity:.8;transform:scale(1.03)}}
 body.fx-rainbow{--fx-rb:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);--coral-bg:var(--fx-rb);--on-coral:#241d16}
-body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on,.mbar i){background:var(--fx-rb);background-size:300% 100%;animation:fxHue 8s linear infinite}
-body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){background-image:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--on-coral) 45%,transparent) 50%,transparent 65%);background-size:250% 100%;background-repeat:no-repeat;animation:fxSheen 3.4s ease-in-out infinite}
+body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on,.mbar i,.bar i.accentbar){background:var(--fx-rb);background-size:300% 100%;animation:fxHue 8s linear infinite}
+body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){background-image:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--on-coral) calc(var(--sheen-a,.45) * 100%),transparent) 50%,transparent 65%);background-size:250% 100%;background-repeat:no-repeat;animation:fxSheen 3.4s ease-in-out infinite}
 body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){position:relative}
 body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on)::before{content:'';position:absolute;inset:-3px;border-radius:inherit;box-shadow:0 0 0 3px color-mix(in srgb,var(--coral-line) 60%,transparent);opacity:0;animation:fxPulse 2.8s ease-in-out infinite;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fxsp span{opacity:.55}.fxsp .bub{display:none}body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){background-image:none}body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on)::before{opacity:.7;transform:none}}
@@ -1360,6 +1360,7 @@ function contrastC(a,b){const A=lumC(a),B=lumC(b);return (Math.max(A,B)+.05)/(Ma
 function inkFor(x){const L=lumC(hex6(x));return 1.05/(L+.05)>=((L+.05)/(.0132+.05))?'#fff':'#241d16'}
 function mixHex(a,b,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 function fitInk(x,ink){const hex=hex6(x),ik=ink==='#fff'?'#ffffff':'#241d16',tgt=ik==='#ffffff'?'#000000':'#ffffff';let c=hex;for(let i=1;i<=10&&contrastC(c,ik)<4.5;i++)c=mixHex(hex,tgt,i/10);return c}
+function sheenA(bg,ink){const ik=ink==='#fff'?'#ffffff':'#241d16',b=hex6(bg);for(let a=.45;a>=.05;a-=.02)if(contrastC(mixHex(b,ik,a),ik)>=4.5)return +a.toFixed(2);return .05}
 function fitContrast(x,against,ratio){const hex=hex6(x),base=hex6(against),tgt=lumC(base)>.5?'#000000':'#ffffff';let c=hex;for(let i=1;i<=10&&contrastC(c,base)<ratio;i++)c=mixHex(hex,tgt,i/10);if(contrastC(c,base)>=ratio)return c;return contrastC(tgt,base)>=ratio?tgt:hex}
 let lastFx=null;
 function paintFx(fx){if(fx===lastFx&&$('fxLayer'))return;lastFx=fx;document.body.classList.remove('fx-rainbow','fx-sparkle','fx-shimmer','fx-pulse','fx-bubbles');
@@ -1368,7 +1369,7 @@ function paintFx(fx){if(fx===lastFx&&$('fxLayer'))return;lastFx=fx;document.body
  const SP=['#e0603f','#a87800','#2f9f8f','#8f5fd0','#d94f8f'];
  L.innerHTML=fx==='sparkle'?[...Array(16)].map((_,i)=>`<span style="left:${(Math.random()*98).toFixed(1)}%;top:${(Math.random()*96).toFixed(1)}%;font-size:${(8+Math.random()*14).toFixed(0)}px;animation-delay:-${(Math.random()*6).toFixed(2)}s;color:${SP[i%5]}">✦</span>`).join(''):fx==='bubbles'?[...Array(12)].map((_,i)=>`<span class="bub" style="left:${(Math.random()*94).toFixed(1)}%;width:${(8+Math.random()*20).toFixed(0)}px;height:${(8+Math.random()*20).toFixed(0)}px;animation-delay:-${(Math.random()*9).toFixed(2)}s;animation-duration:${(7+Math.random()*5).toFixed(1)}s"></span>`).join(''):''}
 function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],r=document.documentElement.style;const z={n:'',l:'1.12',xl:'1.25'}[T.size||'n'];document.querySelector('main').style.zoom=z;
- const ac=T.accent||th.a,ink=inkFor(ac);r.setProperty('--coral',ac);r.setProperty('--on-coral',ink);r.setProperty('--coral-bg',fitInk(ac,ink));
+ const ac=T.accent||th.a,ink=inkFor(ac),bgc=fitInk(ac,ink);r.setProperty('--coral',ac);r.setProperty('--on-coral',ink);r.setProperty('--coral-bg',bgc);r.setProperty('--sheen-a',sheenA(bgc,ink));
  r.setProperty('--coral-line',fitContrast(ac,(th.dark||T.scheme==='dark'||(T.scheme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#26241e':'#fffaf3',3));r.setProperty('--sky',th.sky);r.setProperty('--grass',th.g);
  r.setProperty('--bg',th.dark?th.bg:`light-dark(${th.bg},#1b1a16)`);
  document.body.classList.toggle('pixel',T.style!=='smooth');
