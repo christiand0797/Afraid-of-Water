@@ -7,7 +7,9 @@
 - **Primary category:** Lifestyle
 - **Secondary category:** Productivity
 - **Support URL:** https://github.com/christiand0797/Afraid-of-Water/issues
-- **Privacy policy URL:** https://github.com/christiand0797/Afraid-of-Water/blob/pupper-daily/mobile/store/privacy.md
+- **Privacy policy URL:** https://github.com/christiand0797/Afraid-of-Water/blob/3a6f02c/mobile/store/privacy.md
+  (pinned to the handoff commit; replace with the `main` URL after this branch
+  is merged)
 - **Copyright:** © 2026 Christian D.
 - **Screenshots:** `screenshots/appstore-6.9/01-home.png`,
   `02-pet.png`, `03-style.png`; Play copies in `screenshots/play/`.
