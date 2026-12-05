@@ -717,15 +717,21 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <label class="mute">Puppy's name<input id="sPup" maxlength="20"></label>
     <label class="mute" style="display:block;margin-top:8px">Favorite snack<input id="sSnack" maxlength="30"></label>
     <p id="about" style="margin:10px 0 0"></p>
-    <h3 style="margin-top:20px">Outfits</h3>
+  </div>
+  <div class="card studio">
+    <h3 style="font-size:20px;margin-top:0">Outfits</h3>
     <p class="mute" style="margin:2px 0">Spend bones. Tap something you own to wear or take off.</p>
     <div class="chips" id="shopCats"></div><div class="shop" id="shop"></div>
-    <h3 style="margin-top:20px">Puppy's room</h3>
+  </div>
+  <div class="card studio">
+    <h3 style="font-size:20px;margin-top:0">Puppy's room</h3>
     <p class="mute" style="margin:2px 0">Each spot in the room holds one thing, so placing a new plant or painting swaps it in. Decor shows in the Cozy room backdrop.</p>
     <div class="lab">Wallpaper</div><div class="sw" id="wallSw"></div>
     <div class="lab">Floor</div><div class="sw" id="floorSw"></div>
     <div class="chips" id="decorCats"></div><div class="shop" id="decorShop"></div>
-    <h3 style="margin-top:20px">Places</h3>
+  </div>
+  <div class="card studio">
+    <h3 style="font-size:20px;margin-top:0">Places</h3>
     <p class="mute" style="margin:2px 0">Unlock new places with bones. Decor shows in indoor places.</p>
     <div class="chips" id="g-bg"></div>
     <div class="lab">Weather effects</div><div class="seg" id="g-wxfx"></div>
@@ -1939,7 +1945,7 @@ if(new Date().getMonth()===11&&!S.pup.owned.includes('santa')&&S.xmas!==new Date
 // ===== organize into tabs =====
 (function(){const pup=document.createElement('section');pup.className='view';pup.id='v-pup';const st=$('v-studio');st.before(pup);
  const petCard=$('pname').closest('.card');pup.append(petCard);
- const sc=st.querySelector('.card');sc.id='studioCard';pup.append(sc);st.remove();$('studioBack').hidden=true;
+ [...st.children].forEach((c,i)=>{if(!i)c.id='studioCard';if(c.classList.contains('card'))pup.append(c)});st.remove();$('studioBack').hidden=true;
  pup.append($('stickers').closest('.card'));
  const H=$('v-health');H.prepend($('moods').closest('.card'));H.append($('jarForm').closest('.card'));H.append(document.querySelector('.breath').closest('.card'));
  const Q=$('v-quests');const f=document.createElement('div');f.className='card';f.innerHTML='<div class="row"><div class="grow"><h3 style="font-size:20px">Need to focus?</h3><div class="mute">Your pet naps while you work. Even 5 minutes counts.</div></div><button class="pri" id="qFocus" style="flex:none">Focus nap ⏳</button></div>';
