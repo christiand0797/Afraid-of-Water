@@ -55,6 +55,7 @@ Handy commands:
 ```bash
 npm run build:android       # release AAB
 npm run build:android:debug # installable debug APK
+npm run build:universal     # signed single APK from the release AAB
 npm run build:ios           # unsigned Release archive (macOS only)
 npm run assets              # regenerate icons/splashes after changing assets/
 ```
@@ -86,6 +87,27 @@ The base64 secret is the keystore file: `base64 -w0 pawsitive-upload.keystore`.
 The Gradle file only signs when all four values are present, so CI still builds
 an unsigned bundle without them.
 
+### Universal APK
+
+`npm run build:universal` turns the signed release bundle into one
+installable APK for a test phone. Download bundletool once, then pass the same
+four signing variables to the script:
+
+```bash
+curl -L -o /tmp/bundletool.jar \
+  https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+BUNDLETOOL_JAR=/tmp/bundletool.jar \
+PAWS_ANDROID_KEYSTORE=$PWD/signing/pawsitive-upload.keystore \
+PAWS_ANDROID_KEYSTORE_PASSWORD=... \
+PAWS_ANDROID_KEY_ALIAS=pawsitive \
+PAWS_ANDROID_KEY_PASSWORD=... \
+npm run build:universal
+```
+
+It writes `dist/pawsitive-1.0.0-universal.apk`, re-signs it with the upload key
+and prints the signer certificate. Use the AAB for Play; this APK is only for
+sideloading.
+
 ### iOS
 
 Signing needs an Apple Developer account. Open `ios/App/App.xcodeproj` in
@@ -115,6 +137,20 @@ workflow_dispatch) and uploads:
 - `pawsitive-ios-unsigned`: an unsigned `.xcarchive` zip. Signing an IPA in CI
   needs the Apple certificate, provisioning profile and team ID as secrets; it
   is simpler to archive locally or use Xcode Cloud until those exist.
+
+## Releasing
+
+The store binaries are attached to a GitHub release. The current one was
+created from the verified `dist/` files:
+
+```bash
+gh release create v1.0.0 --verify-tag --latest \
+  --title "Pawsitive 1.0.0 — iOS and Android builds" \
+  --notes-file store/release-notes-1.0.0.md \
+  dist/pawsitive-1.0.0-release.aab dist/pawsitive-1.0.0-universal.apk \
+  dist/pawsitive-1.0.0-debug.apk dist/Pawsitive-1.0.0-unsigned.xcarchive.zip \
+  dist/SHA256SUMS
+```
 
 ## Submitting
 

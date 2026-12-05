@@ -23,7 +23,7 @@
 - **Promotional text (170):** Your pocket puppy grows while you tick off the
   small things that keep you going. Feed them by feeding yourself, play toys,
   keep streaks and let them nap while you focus.
-- **Keywords (100):** pet,self care,habits,tasks,planner,adhd,streak,calendar,medication,cycle,mood,reminders
+- **Keywords (100):** pet,self care,habits,tasks,planner,adhd,streak,calendar,medication,cycle,mood,reminders,puppy,focus
 - **Description:**
 
 > Pawsitive is a tiny puppy who lives on your phone and grows by helping you
