@@ -23,7 +23,10 @@ function scheduleItems(){const out=[],now=Date.now();
   if(at>now)out.push({id:'owe:'+o.id+'@'+o.due,at,title:((o.dir||'in')==='in'?'💸 ':'💸 You owe ')+o.t+(o.dir==='out'?'':' owes you'),body:fmtMoney(o.amt)+((o.dir||'in')==='in'?' · a gentle nudge is fine':' · due '+fmtD(o.due))})}
  for(const p of (S.streaks||[])){const bd=stkBday(p);if(bd==null||bd>14)continue;
   const at=doseTime('09:00',addD(day(),bd));
-  if(at>now)out.push({id:'bday:'+p.id+'@'+bd,at,title:'🎂 '+(bd===0?p.name+"'s birthday is today":p.name+"'s birthday in "+bd+' days'),body:bd===0?'Send something sweet 💛':'A little plan now keeps it easy.'})}
+  if(at>now)out.push({id:'bday:'+p.id+'@'+bd,at,title:'🎂 '+(bd===0?p.name+"'s birthday is today":p.name+"'s birthday in "+bd+(bd===1?' day':' days')),body:bd===0?'Send something sweet 💛':'A little plan now keeps it easy.'})}
+ {const t=day(),left=(S.streaks||[]).filter(p=>!(p.days&&p.days[t]));
+  if(left.length){const at=doseTime('23:15',t);
+   if(at>now&&at>doseTime(S.notif.streakAt||'20:00',t))out.push({id:'stklast@'+t,at,title:'⏰ Last call for streaks',body:left.length+' left: '+left.slice(0,4).map(p=>p.name).join(', ')+(left.length>4?' and '+(left.length-4)+' more':'')})}}
  return out.sort((a,b)=>a.at-b.at).slice(0,450)}
 async function pushSchedule(){if(!S.notif.on)return;try{await api('schedule',{items:scheduleItems()})}catch{}}
 async function subscribe(){const {key}=await api('vapid');let sub=await swReg.pushManager.getSubscription();
