@@ -1,11 +1,11 @@
-// Pupper Daily — Cloudflare Worker.
+// Pawsitive (made for her) — Cloudflare Worker.
 // Serves the installable app, syncs data, stores push subscriptions and reminder schedules,
 // and sends due reminders as Web Push notifications from a once-a-minute cron trigger.
 // The app page and icons live in GitHub so this file stays small; they're cached at the edge.
 const SRC = "https://raw.githubusercontent.com/christiand0797/Afraid-of-Water/pupper-daily/pupper/";
 async function asset(file, type) {
   const r = await fetch(SRC + file, { cf: { cacheTtl: 300, cacheEverything: true } });
-  if (!r.ok) return new Response("Pupper is waking up. Try again in a moment.", { status: 503 });
+  if (!r.ok) return new Response("Pawsitive is waking up. Try again in a moment.", { status: 503 });
   return new Response(r.body, { headers: { "content-type": type, "cache-control": type.startsWith("image") ? "public, max-age=86400" : "no-cache" } });
 }
 
@@ -108,7 +108,7 @@ export async function runReminders(env) {
 
 // ---------- static bits ----------
 const MANIFEST = JSON.stringify({
-  name: "Pupper Daily", short_name: "Pupper", description: "A puppy that helps you take care of you.",
+  name: "Pawsitive", short_name: "Pawsitive", description: "A puppy that helps you take care of you.",
   start_url: "/", scope: "/", display: "standalone", background_color: "#fff8f1", theme_color: "#8fd3f4",
   icons: [
     { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -128,8 +128,8 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('push', e => {
   let d = {};
-  try { d = e.data.json(); } catch { d = { title: 'Pupper', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Pupper', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/' } }));
+  try { d = e.data.json(); } catch { d = { title: 'Pawsitive', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Pawsitive', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag, data: { url: d.url || '/' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
@@ -176,13 +176,13 @@ async function api(req, env, path) {
       env.DB.prepare("DELETE FROM pup_sched WHERE ukey = ? AND sent = 0").bind(b.key),
       env.DB.prepare("DELETE FROM pup_sched WHERE ukey = ? AND at < ?").bind(b.key, Date.now() - 7 * 864e5),
       ...items.map((i) => env.DB.prepare("INSERT OR IGNORE INTO pup_sched (ukey, id, at, title, body, sent) VALUES (?, ?, ?, ?, ?, 0)")
-        .bind(b.key, i.id.slice(0, 120), Math.round(i.at), String(i.title || "Pupper").slice(0, 120), String(i.body || "").slice(0, 240))),
+        .bind(b.key, i.id.slice(0, 120), Math.round(i.at), String(i.title || "Pawsitive").slice(0, 120), String(i.body || "").slice(0, 240))),
     ];
     await env.DB.batch(st);
     return json({ ok: true, count: items.length });
   }
   if (path === "/api/test") {
-    return json({ sent: await sendTo(env, b.key, { title: String(b.title || "Pupper").slice(0, 100), body: String(b.body || "").slice(0, 200), tag: "test" }) });
+    return json({ sent: await sendTo(env, b.key, { title: String(b.title || "Pawsitive").slice(0, 100), body: String(b.body || "").slice(0, 200), tag: "test" }) });
   }
   if (path === "/api/steps") {
     const task = String(b.task || "").slice(0, 200);
@@ -226,7 +226,7 @@ export default {
     if (ics) {
       await init(env);
       const row = await env.DB.prepare("SELECT body FROM pup_ics WHERE id = ?").bind(ics[1]).first();
-      if (!row) return new Response("This calendar link expired. Tap 📲 again in Pupper.", { status: 404 });
+      if (!row) return new Response("This calendar link expired. Tap 📲 again in Pawsitive.", { status: 404 });
       return new Response(row.body, { headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": `inline; filename="${ics[2]}"` } });
     }
     return new Response("Not found", { status: 404 });
