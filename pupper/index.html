@@ -373,7 +373,11 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   <div class="card studio">
     <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Style Studio</h2><button id="studioBack">Done</button></div>
       <div class="preview m-happy" id="preview"></div></div>
-    <h3>Puppy look</h3>
+    <label class="lab" style="display:block">Puppy's name<input id="sPupTop" maxlength="20" placeholder="Name your puppy"></label>
+    <h3 style="margin-top:14px">Breed</h3>
+    <div class="chips" id="breeds"></div>
+    <h3 style="margin-top:14px">Puppy look</h3>
+    <div class="lab">Haircut</div><div class="seg" id="g-coat"></div>
     <div class="lab">Fur</div><div class="sw" id="furSw"></div>
     <div class="lab">Ears &amp; patches color</div><div class="sw"><input type="color" id="earC" aria-label="Ear color"></div>
     <div class="lab">Ear style</div><div class="seg" id="g-earStyle"></div>
@@ -438,10 +442,28 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const KEY='pupper-v1';
 
 // ---- catalogs ----
+const BREEDS=[['golden','Golden Retriever',{fur:'#e3b06b',ear:'#c98b45',earStyle:'floppy',pattern:'none',tail:'fluffy',eye:'#3a2a22',coat:'fluffy'}],
+ ['lab','Yellow Lab',{fur:'#f0d29c',ear:'#dcb679',earStyle:'floppy',pattern:'none',tail:'curly',eye:'#3a2a22',coat:'short'}],
+ ['choclab','Chocolate Lab',{fur:'#7a4b2e',ear:'#5e3a22',earStyle:'floppy',pattern:'none',tail:'curly',eye:'#c98a1c',coat:'short'}],
+ ['blacklab','Black Lab',{fur:'#34323a',ear:'#24222a',earStyle:'floppy',pattern:'none',tail:'curly',eye:'#6b4423',coat:'short'}],
+ ['corgi','Corgi',{fur:'#e0964c',ear:'#e0964c',earStyle:'perky',pattern:'blaze',tail:'stubby',eye:'#3a2a22',coat:'short'}],
+ ['husky','Husky',{fur:'#e9ecef',ear:'#5a606b',earStyle:'perky',pattern:'mask',tail:'fluffy',eye:'#3d7bd9',coat:'fluffy'}],
+ ['shiba','Shiba Inu',{fur:'#df8a3e',ear:'#df8a3e',earStyle:'perky',pattern:'none',tail:'curly',eye:'#3a2a22',coat:'short'}],
+ ['dalmatian','Dalmatian',{fur:'#ffffff',ear:'#2b2b2b',earStyle:'floppy',pattern:'spots',tail:'curly',eye:'#6b4423',coat:'short'}],
+ ['beagle','Beagle',{fur:'#d99a5b',ear:'#8a5a3b',earStyle:'floppy',pattern:'blaze',tail:'curly',eye:'#3a2a22',coat:'short'}],
+ ['poodle','Poodle',{fur:'#f4e8d6',ear:'#efdcc0',earStyle:'floppy',pattern:'none',tail:'stubby',eye:'#3a2a22',coat:'curly'}],
+ ['pom','Pomeranian',{fur:'#f0a54d',ear:'#e08f35',earStyle:'perky',pattern:'none',tail:'fluffy',eye:'#3a2a22',coat:'fluffy'}],
+ ['pug','Pug',{fur:'#e6cc9f',ear:'#3a3030',earStyle:'fold',pattern:'muzzle',tail:'curly',eye:'#3a2a22',coat:'short'}],
+ ['collie','Border Collie',{fur:'#2e2e33',ear:'#2e2e33',earStyle:'fold',pattern:'blaze',tail:'fluffy',eye:'#6b4423',coat:'fluffy'}],
+ ['doxie','Dachshund',{fur:'#a0522d',ear:'#6b3a1e',earStyle:'floppy',pattern:'none',tail:'curly',eye:'#3a2a22',coat:'short'}],
+ ['shihtzu','Shih Tzu',{fur:'#f3e6d3',ear:'#b88a5a',earStyle:'floppy',pattern:'patch',tail:'fluffy',eye:'#3a2a22',coat:'long'}],
+ ['bernese','Bernese',{fur:'#2b2a2e',ear:'#2b2a2e',earStyle:'floppy',pattern:'blaze',tail:'fluffy',eye:'#6b4423',coat:'fluffy'}],
+ ['mutt','Mixed / custom',null]];
 const FUR=[['Golden','#f2c48d','#b97a4a'],['Cream','#fbe7c6','#e0b98a'],['Chocolate','#9a6644','#5e3a22'],['Black','#45434c','#25232a'],['Snow','#ffffff','#e3d6c8'],['Gray','#b8bcc6','#7d8290'],['Red','#d9824a','#a2532a'],['Bubblegum','#ffc2d9','#ff8ab8'],['Sky','#bfe0ff','#78aee8'],['Mint','#c8f2dc','#7fcfa5']];
-const EYES=['#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6'];
+const EYES=['#6b4423','#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6'];
 const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222'];
-const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask']],
+const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask'],['muzzle','Dark muzzle'],['blaze','White blaze']],
+ coat:[['short','Short'],['fluffy','Fluffy'],['curly','Curly'],['long','Long & silky'],['teddy','Teddy cut']],
  tail:[['curly','Curly'],['fluffy','Fluffy'],['stubby','Stubby']],bg:[['auto','Auto day/night'],['meadow','Meadow'],['beach','Beach'],['room','Cozy room'],['snow','Snowy'],['night','Starry night']],
  style:[['pixel','Pixel handheld'],['smooth','Smooth']],font:[['pixel','Pixel'],['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
 const FONTS={pixel:['"Pixelify Sans"','"Pixelify Sans"'],friendly:['Nunito','"Baloo 2"'],bubbly:['Fredoka','Fredoka'],hand:['"Patrick Hand"','"Patrick Hand"'],clean:['system-ui','system-ui']};
@@ -520,7 +542,7 @@ const WALLS=['#ffd9c7','#d4f2e2','#e4dcff','#d6ecff','#fff1c2','#ffd6e8','#3b3f6
 // ---- state ----
 const fresh=()=>({ts:0,name:'',bones:10,
   pup:{name:'Biscuit',food:80,joy:80,xp:0,last:Date.now(),wear:[],owned:[],played:0,persona:'playful',snack:'peanut butter',born:day()},
-  look:{fur:'#f2c48d',ear:'#b97a4a',earStyle:'floppy',pattern:'patch',tail:'curly',eye:'#3a2a22',collar:'#c2683d'},
+  look:{fur:'#e3b06b',ear:'#c98b45',earStyle:'floppy',pattern:'none',tail:'fluffy',eye:'#3a2a22',collar:'#c2683d',coat:'short',breed:'golden'},
   theme:{id:'earth',style:'pixel',accent:'',font:'pixel',round:16,scheme:'auto',bg:'auto',sound:'on'},
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
@@ -582,7 +604,14 @@ function ears(st){
  if(st==='perky')return'<g class="earL"><path d="M54 74 L60 24 L92 54Z" fill="var(--ear)"/><path d="M62 60 L64 36 L80 52Z" fill="#ffb3c1"/></g><g class="earR"><path d="M146 74 L140 24 L108 54Z" fill="var(--ear)"/><path d="M138 60 L136 36 L120 52Z" fill="#ffb3c1"/></g>';
  if(st==='fold')return'<g class="earL"><path d="M56 70 L64 34 L94 52 Q72 58 66 76Z" fill="var(--ear)"/></g><g class="earR"><path d="M144 70 L136 34 L106 52 Q128 58 134 76Z" fill="var(--ear)"/></g>';
  return'<g class="earL"><ellipse cx="58" cy="86" rx="16" ry="33" fill="var(--ear)" transform="rotate(18 58 60)"/></g><g class="earR"><ellipse cx="142" cy="86" rx="16" ry="33" fill="var(--ear)" transform="rotate(-18 142 60)"/></g>'}
-function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04;
+function coatBack(c){if(c==='teddy')return'<circle cx="100" cy="94" r="54" fill="var(--fur)"/>';if(c==='fluffy')return'<circle cx="56" cy="110" r="13" fill="var(--fur)"/><circle cx="144" cy="110" r="13" fill="var(--fur)"/><circle cx="62" cy="122" r="10" fill="var(--fur)"/><circle cx="138" cy="122" r="10" fill="var(--fur)"/>';
+ if(c==='long')return'<ellipse cx="52" cy="118" rx="15" ry="30" fill="var(--ear)"/><ellipse cx="148" cy="118" rx="15" ry="30" fill="var(--ear)"/>';if(c==='curly')return[[52,86],[50,104],[54,120],[148,86],[150,104],[146,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="var(--ear)"/>`).join('');return''}
+function coatFront(c){if(c==='fluffy')return'<path d="M84 52 q4 -14 12 -6 q4 -12 10 0 q8 -8 10 6Z" fill="var(--fur)"/><path d="M78 130 l6 9 6 -9 6 9 6 -9 6 9 6 -9 6 9 6 -9" fill="#fff1de" opacity=".9"/>';
+ if(c==='curly')return'<g fill="var(--fur)">'+[[86,50],[100,44],[114,50],[93,40],[107,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10"/>`).join('')+'</g><g fill="none" stroke="rgba(0,0,0,.08)" stroke-width="2.5">'+[[90,46],[106,42],[112,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')+'</g>';
+ if(c==='long')return'<path d="M64 74 Q72 48 100 46 Q128 48 136 74 Q122 62 110 70 Q104 60 100 68 Q96 60 90 70 Q78 62 64 74Z" fill="var(--ear)"/><path d="M88 54 v8 M100 50 v10 M112 54 v8" stroke="rgba(0,0,0,.12)" stroke-width="2"/>';
+ if(c==='teddy')return'<path d="M90 50 q10 -8 20 0" stroke="rgba(0,0,0,.1)" stroke-width="3" fill="none"/>';return''}
+function bodyCoat(c){if(c==='curly')return'<g fill="none" stroke="rgba(0,0,0,.08)" stroke-width="2.5">'+[[70,140],[84,132],[124,136],[136,152],[66,160],[134,170]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')+'</g>';if(c==='long')return'<path d="M48 168 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 l0 -14 H48Z" fill="var(--fur)"/>';if(c==='fluffy')return'<path d="M50 150 q-6 6 0 12 M150 150 q6 6 0 12" stroke="var(--fur)" stroke-width="8" stroke-linecap="round"/>';return''}
+function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04,C=L.coat||'short';
  const tail=L.tail==='fluffy'?'<path class="tail" d="M146 152 q30 -4 26 -36" stroke="var(--fur)" stroke-width="20" fill="none" stroke-linecap="round"/><path class="tail" d="M150 150 q24 -4 22 -32" stroke="var(--ear)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>'
   :L.tail==='stubby'?'<path class="tail" d="M146 150 q12 -2 14 -14" stroke="var(--ear)" stroke-width="14" fill="none" stroke-linecap="round"/>'
   :'<path class="tail" d="M148 152 q26 -6 24 -32 q-2 -10 -10 -8" stroke="var(--ear)" stroke-width="11" fill="none" stroke-linecap="round"/>';
@@ -590,14 +619,14 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04;
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="194" rx="62" ry="8" fill="rgba(0,0,0,.15)"/>
  ${S.theme.style!=='smooth'?'<defs><filter id="px" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-10" y="-30" width="220" height="240"><feFlood x="-9" y="-29" width="1.2" height="1.2"/><feComposite x="-10" y="-30" width="3.2" height="3.2"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1.6"/></filter></defs>':''}<g ${S.theme.style!=='smooth'?'filter="url(#px)"':''}><g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
  ${layer(wear,BACKW)}${tail}
- <ellipse cx="100" cy="152" rx="52" ry="38" fill="var(--fur)"/><ellipse cx="100" cy="160" rx="30" ry="24" fill="#fff1de" opacity=".85"/>
+ <ellipse cx="100" cy="152" rx="52" ry="38" fill="var(--fur)"/><ellipse cx="100" cy="160" rx="30" ry="24" fill="#fff1de" opacity=".85"/>${bodyCoat(C)}
  ${P==='spots'?'<ellipse cx="66" cy="144" rx="11" ry="8" fill="var(--ear)"/><ellipse cx="134" cy="160" rx="9" ry="7" fill="var(--ear)"/><ellipse cx="128" cy="136" rx="6" ry="5" fill="var(--ear)"/>':''}
  ${layer(wear,BODYW)}<ellipse cx="76" cy="186" rx="16" ry="10" fill="${socks}"/><g class="pawR"><ellipse cx="124" cy="186" rx="16" ry="10" fill="${socks}"/><path d="M118 184 v5 M124 184 v6 M130 184 v5" stroke="rgba(0,0,0,.18)" stroke-width="2" stroke-linecap="round"/></g>
  <path d="M66 126 Q100 142 134 126" stroke="var(--collar)" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="140" r="6" fill="#ffd85c" stroke="#e0a800" stroke-width="2"/>
- <g class="headg">${ears(L.earStyle)}
- <circle cx="100" cy="92" r="46" fill="var(--fur)"/>
+ <g class="headg">${coatBack(C)}${C==='curly'?'':ears(L.earStyle)}
+ <circle cx="100" cy="92" r="46" fill="var(--fur)"/>${P==='blaze'?'<path d="M95 48 Q100 44 105 48 L106 92 Q100 98 94 92Z" fill="#fff6ea"/>':''}${coatFront(C)}
  ${P==='patch'?'<ellipse cx="121" cy="85" rx="16" ry="14" fill="var(--ear)"/>':''}${P==='mask'?'<path d="M56 86 Q60 48 100 46 Q140 48 144 86 Q122 74 100 96 Q78 74 56 86Z" fill="var(--ear)"/>':''}
- <ellipse cx="100" cy="110" rx="24" ry="17" fill="#fff1de"/>
+ <ellipse cx="100" cy="110" rx="24" ry="17" fill="${P==='muzzle'?'var(--ear)':'#fff1de'}"/>
  <g class="eo"><circle cx="80" cy="88" r="7.5" fill="var(--eye)"/><circle cx="120" cy="88" r="7.5" fill="var(--eye)"/><g class="iris"><circle cx="80" cy="88" r="4" fill="#1a1210"/><circle cx="120" cy="88" r="4" fill="#1a1210"/><circle cx="82.5" cy="85" r="2.4" fill="#fff"/><circle cx="122.5" cy="85" r="2.4" fill="#fff"/></g></g>
  <path class="eh" d="M72 90 q8 -10 16 0 M112 90 q8 -10 16 0" stroke="#3a2a22" stroke-width="4.5" fill="none" stroke-linecap="round"/>
  <path class="ec" d="M72 88 q8 6 16 0 M112 88 q8 6 16 0" stroke="#3a2a22" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -662,7 +691,8 @@ function renderPup(){const box=$('pupbox'),m=mood();box.classList.remove('m-happ
 function renderStudio(){const L=S.look,T=S.theme,p=S.pup;const pv=$('preview');pupVars(pv);pv.innerHTML=pupSVG();
  $('furSw').innerHTML=FUR.map(([n,f])=>`<button data-fur="${f}" class="${L.fur===f?'on':''}" style="background:${f}" aria-label="${n}"></button>`).join('')+`<input type="color" id="furC" value="${L.fur}" aria-label="Custom fur">`;
  $('earC').value=L.ear;
- for(const g of ['earStyle','pattern','tail'])$('g-'+g).innerHTML=segHTML(g,L[g]);
+ for(const g of ['earStyle','pattern','tail','coat'])$('g-'+g).innerHTML=segHTML(g,L[g]||'short');
+ $('breeds').innerHTML=BREEDS.map(([k,n])=>`<button class="chip ${(L.breed||'mutt')===k?'on':''}" data-breed="${k}">${n}</button>`).join('');if(document.activeElement!==$('sPupTop'))$('sPupTop').value=p.name;
  $('eyeSw').innerHTML=EYES.map(c=>`<button data-eye="${c}" class="${L.eye===c?'on':''}" style="background:${c}" aria-label="eye color"></button>`).join('');
  $('colSw').innerHTML=COLLARS.map(c=>`<button data-collar="${c}" class="${L.collar===c?'on':''}" style="background:${c}" aria-label="collar color"></button>`).join('');
  $('g-persona').innerHTML=Object.entries(PERS).map(([k,v])=>`<button data-set="persona:${k}" class="${p.persona===k?'on':''}">${v.n}</button>`).join('');
@@ -734,7 +764,7 @@ $('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if
 $('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if(!t)return;S.dump.unshift({id:uid(),t});$('dumpIn').value='';save();render()};
 $('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';save();render()};
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
  if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.stats.quests++;S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
  else if(d.del){S.tasks=S.tasks.filter(x=>x.id!==d.del);save();render()}
  else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;S.stats.habits++;reward(4,4,'Nice!')}}
@@ -753,9 +783,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dcat],[dat
  else if(d.wall){S.room.wall=d.wall;S.theme.bg='room';applyTheme();save();renderStudio()}
  else if(d.floor){S.room.floor=d.floor;S.theme.bg='room';applyTheme();save();renderStudio()}
  else if(d.trick){go('home');setTimeout(()=>act(d.trick),250)}
- else if(d.set){const[g,v]=d.set.split(':');if(g in S.look)S.look[g]=v;else if(g==='persona'){S.pup.persona=v;toast(`${S.pup.name} feels ${PERS[v].n.toLowerCase()}!`)}else S.theme[g]=v;
+ else if(d.set){const[g,v]=d.set.split(':');if(g in S.look||g==='coat'){S.look[g]=v;if(g!=='coat')S.look.breed='mutt'}else if(g==='persona'){S.pup.persona=v;toast(`${S.pup.name} feels ${PERS[v].n.toLowerCase()}!`)}else S.theme[g]=v;
   applyTheme();save();render();renderStudio();if(g==='sound'&&v==='on')woof()}
- else if(d.fur){const f=FUR.find(x=>x[1]===d.fur);S.look.fur=f[1];S.look.ear=f[2];save();render();renderStudio()}
+ else if(d.breed){const b=BREEDS.find(x=>x[0]===d.breed);if(b[2])Object.assign(S.look,b[2]);S.look.breed=d.breed;toast(b[0]==='mutt'?'Mix and match below!':`${S.pup.name} is a ${b[1]}! 🐶`);save();render();renderStudio();setTimeout(()=>act('hop'),200)}
+ else if(d.fur){S.look.breed='mutt';const f=FUR.find(x=>x[1]===d.fur);S.look.fur=f[1];S.look.ear=f[2];save();render();renderStudio()}
  else if(d.eye){S.look.eye=d.eye;save();render();renderStudio()}
  else if(d.collar){S.look.collar=d.collar;save();render();renderStudio()}
  else if(d.themeId){S.theme.id=d.themeId;S.theme.accent='';applyTheme();save();render();renderStudio()}
@@ -771,7 +802,7 @@ document.addEventListener('change',e=>{const t=e.target;if(['furC','earC','accC'
 $('accReset').onclick=()=>{S.theme.accent='';applyTheme();save();renderStudio()};
 $('moodNote').onchange=()=>{const m=S.moods[day()];if(m){m.note=$('moodNote').value.trim();save()}};
 $('sName').oninput=e=>{S.name=e.target.value.trim();save();$('hello').textContent=S.name?`Hi, ${S.name}!`:'Hi there!'};
-$('sPup').oninput=e=>{S.pup.name=e.target.value.trim()||'Biscuit';save();$('pname').textContent=S.pup.name};
+$('sPup').oninput=$('sPupTop').oninput=e=>{S.pup.name=e.target.value.trim()||'Biscuit';save();$('pname').textContent=S.pup.name;if(e.target.id==='sPupTop')$('sPup').value=e.target.value;else $('sPupTop').value=e.target.value};
 $('sSnack').oninput=e=>{S.pup.snack=e.target.value.trim();save()};
 $('copyBk').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copied!')}catch{toast("Copy didn't work here")}};
 $('restoreBtn').onclick=()=>{try{const n=JSON.parse($('restoreIn').value);if(!n.pup||!n.tasks)throw 0;S=fix(n);applyTheme();save();render();toast('Restored!');$('restoreIn').value=''}catch{toast("That backup didn't look right")}};
