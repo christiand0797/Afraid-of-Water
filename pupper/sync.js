@@ -17,29 +17,29 @@ const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k));
 const idbDel=k=>idbOp('readwrite',s=>s.delete(k));
 const GONE='paws-forgotten';
 const wasForgotten=()=>{try{return localStorage.getItem(GONE)==='1'}catch{return false}};
-function remember(u,k){silentRes='';silentAt=0;REM={u,k};try{localStorage.removeItem(GONE);localStorage.setItem('paws-remember',JSON.stringify(REM));localStorage.setItem('paws-lastuser',u)}catch{}idbSet('remember',REM)}
+function remember(u,k){REM={u,k};try{localStorage.removeItem(GONE);localStorage.setItem('paws-remember',JSON.stringify(REM));localStorage.setItem('paws-lastuser',u)}catch{}idbSet('remember',REM)}
 // the tombstone is written first: a tab torn down before IndexedDB commits must
 // still not resurrect the session on the next launch
-function forget(){silentRes='';silentAt=0;REM=null;try{localStorage.setItem(GONE,'1');localStorage.removeItem('paws-remember')}catch{}idbDel('remember')}
+function forget(){REM=null;try{localStorage.setItem(GONE,'1');localStorage.removeItem('paws-remember')}catch{}idbDel('remember')}
 async function remembered(){if(wasForgotten()){idbDel('remember');return null}
  if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
 
 const raw=(p,b)=>fetch('/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
  .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'error'),{msg:j.error,status:r.status});return j});
-let silent=null,silentRes='',silentAt=0;
+let silent=null;
 function signInSilently(){
   if(silent)return silent;
-  if(silentRes==='bad'&&Date.now()-silentAt<6e4)return Promise.resolve('bad');
   silent=(async()=>{const rec=await remembered();if(!rec)return 'none';
     try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
       const j=await r.json().catch(()=>({}));
-      if(r.status===401||r.status===403||r.status===429){forget();return 'bad'}
+      if(r.status===401||r.status===403){forget();return 'bad'}
+      if(r.status===429)return 'locked';
       if(!r.ok||!j.token)return 'offline';
       TOK=j.token;ME=j.username||rec.u;
       try{localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME)}catch{}
       acctUI();setSync(true);return 'ok';
     }catch{return 'offline'}})();
-  return silent.then(r=>{silent=null;silentRes=r;silentAt=Date.now();return r},()=>{silent=null;return 'offline'});
+  return silent.then(r=>{silent=null;return r},()=>{silent=null;return 'offline'});
 }
 const api=(p,b)=>raw(p,b).catch(async e=>{
   if(e.status===401&&TOK&&!/^(login|register)$/.test(p)){
@@ -47,6 +47,7 @@ const api=(p,b)=>raw(p,b).catch(async e=>{
     if(r==='ok')return raw(p,b);
     if(r==='none')signedOut('Please sign in again.');
     else if(r==='bad')signedOut('Your saved login stopped working. Please sign in again.');
+    else if(r==='locked')signedOut('Too many sign-in tries just now. Try again in a few minutes.');
   }
   throw e;
 });
@@ -76,7 +77,7 @@ function authInit(){const a=document.getElementById('auth');
   try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(u,kept);
    a.hidden=true;document.body.style.overflow='';document.getElementById('aPass').value='';document.getElementById('aPass2').value='';
    if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}if(!(await pullState().catch(()=>false))){applyTheme();render()}}else{if(!S.name)S.name='';save()}
-   acctUI();setSync(true);if(typeof resync==='function')resync();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
+   setSync(true);await resumeSession();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
   catch(x){err.textContent=x.msg||"Couldn't reach the server. Check your connection."}btn.disabled=false;btn.textContent=authMode==='register'?'Create my account':'Log in'};
  try{if(localStorage.getItem('paws-lastuser'))setMode('login')}catch{}
  (async()=>{
@@ -85,11 +86,13 @@ function authInit(){const a=document.getElementById('auth');
    if(!rec){showAuth();return}
    a.hidden=true;document.body.style.overflow='';
    const r=await signInSilently();
-   if(r==='ok'){acctUI();if(typeof resync==='function')resync();try{if(!(await pullState()))save()}catch{}if(typeof toast==='function')toast('Welcome back! 🐶');return}
+   if(r==='ok'){await resumeSession();setSync(true);if(typeof toast==='function')toast('Welcome back! 🐶');return}
    if(r==='none'){showAuth();return}
-   if(r==='offline'){setSync(false);const again=()=>{if(TOK)return;signInSilently().then(x=>{if(x==='ok'){acctUI();if(typeof resync==='function')resync();pullState().then(g=>{if(!g)save()}).catch(()=>{})}})};
+   if(r==='locked'){setSync(false);showAuth('Too many sign-in tries just now. Try again in a few minutes.');return}
+   if(r==='offline'){setSync(false);const again=()=>{if(TOK)return;signInSilently().then(x=>{if(x==='ok'){setSync(true);resumeSession()}})};
      window.addEventListener('online',again);document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()});return}
    showAuth('Your saved login stopped working. Please sign in again.');
  })()}
-function acctUI(){const n=document.getElementById('acctName');if(n)n.textContent=ME?'Signed in as '+ME+' · no password needed on this phone':''}
+function resumeSession(){acctUI();if(typeof resync==='function')resync();return pullState().then(g=>{if(!g)save();return g}).catch(()=>{})}
+function acctUI(){const n=document.getElementById('acctName');if(n)n.textContent=ME?'Signed in as '+ME+' · stays signed in on this phone':''}
 setTimeout(()=>{authInit();acctUI()},0);
