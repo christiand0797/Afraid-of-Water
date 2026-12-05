@@ -2,14 +2,10 @@ let timer=0,sTimer=0,TOK='',ME='',REM=null;
 try{TOK=localStorage.getItem('paws-token')||'';ME=localStorage.getItem('paws-user')||'';REM=JSON.parse(localStorage.getItem('paws-remember')||'null')}catch{}
 
 // ----- stay signed in on this phone -----
-// A session token on its own is easy to lose: "clear website data", a reinstall
-// or a token the server no longer knows all drop the app back to the sign-in
-// screen. So we also keep the stretched credential she signed in with (the same
-// 43-character value the server already hashes, never her plain password) in
-// localStorage and IndexedDB, and trade it for a fresh token whenever the old
-// one is missing or refused. Safari's seven-day storage purge empties both
-// copies at once, so that one still asks; everything short of it does not.
-// She types her password once per phone; Log out forgets it for good.
+// The session token (random, revocable, stored hashed on the server) is mirrored
+// into IndexedDB so "clear website data" or a lost localStorage entry doesn't
+// sign her out. Her password, or anything that works like it, is never stored:
+// "Log out everywhere" and changing the password really do end every session.
 const idb=()=>new Promise((ok,no)=>{try{if(!window.indexedDB)return no(0);const q=indexedDB.open('paws',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
 const idbOp=(mode,fn)=>idb().then(db=>new Promise((ok,no)=>{try{const tx=db.transaction('k',mode),r=fn(tx.objectStore('k'));tx.oncomplete=()=>{db.close();ok(r?r.result:null)};tx.onerror=()=>{db.close();no(tx.error)};tx.onabort=()=>{db.close();no(tx.error)}}catch(e){db.close();no(e)}})).catch(()=>null);
 const idbGet=k=>idbOp('readonly',s=>s.get(k));
@@ -17,12 +13,12 @@ const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k));
 const idbDel=k=>idbOp('readwrite',s=>s.delete(k));
 const GONE='paws-forgotten';
 const wasForgotten=()=>{try{return localStorage.getItem(GONE)==='1'}catch{return false}};
-function remember(u,k){REM={u,k};try{localStorage.removeItem(GONE);localStorage.setItem('paws-remember',JSON.stringify(REM));localStorage.setItem('paws-lastuser',u)}catch{}idbSet('remember',REM)}
+function remember(u){REM={u,t:TOK};try{localStorage.removeItem(GONE);localStorage.removeItem('paws-remember');localStorage.setItem('paws-lastuser',u)}catch{}idbSet('remember',REM)}
 // the tombstone is written first: a tab torn down before IndexedDB commits must
 // still not resurrect the session on the next launch
 function forget(){REM=null;try{localStorage.setItem(GONE,'1');localStorage.removeItem('paws-remember')}catch{}idbDel('remember')}
 async function remembered(){if(wasForgotten()){idbDel('remember');return null}
- if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
+ if(REM&&REM.u&&(REM.t||REM.k))return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&(r.t||r.k))REM=r;return REM}
 
 // Empty in the browser (same origin). The packaged iOS/Android app injects its
 // production origin because its own origin is capacitor://localhost.
@@ -33,6 +29,9 @@ let silent=null;
 function signInSilently(){
   if(silent)return silent;
   silent=(async()=>{const rec=await remembered();if(!rec)return 'none';
+    if(rec.t){try{const r=await fetch(API_BASE+'/api/me',{headers:{authorization:'Bearer '+rec.t}});if(r.status===401){forget();return 'bad'}if(!r.ok)return 'offline';
+      TOK=rec.t;ME=rec.u;try{localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME)}catch{}acctUI();setSync(true);return 'ok'}catch{return 'offline'}}
+    if(!rec.k)return 'none';
     try{const r=await fetch(API_BASE+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
       const j=await r.json().catch(()=>({}));
       if(r.status===401||r.status===403){forget();return 'bad'}
@@ -40,7 +39,7 @@ function signInSilently(){
       if(!r.ok||!j.token)return 'offline';
       TOK=j.token;ME=j.username||rec.u;
       try{localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME)}catch{}
-      acctUI();setSync(true);return 'ok';
+      remember(ME);acctUI();setSync(true);return 'ok';
     }catch{return 'offline'}})();
   return silent.then(r=>{silent=null;return r},()=>{silent=null;return 'offline'});
 }
@@ -77,14 +76,14 @@ function authInit(){const a=document.getElementById('auth');
   if(pw.length<8){err.textContent='Passwords need at least 8 characters.';return}
   if(authMode==='register'&&pw!==document.getElementById('aPass2').value){err.textContent="Those passwords don't match.";return}
   btn.disabled=true;err.textContent='';
-  try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(u,kept);
+  try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(ME);
    a.hidden=true;document.body.style.overflow='';document.getElementById('aPass').value='';document.getElementById('aPass2').value='';
    if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}applyTheme();render()}else if(!S.name)S.name=''
    setSync(true);await resumeSession();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
   catch(x){err.textContent=x.msg||"Couldn't reach the server. Check your connection."}btn.disabled=false;btn.textContent=authMode==='register'?'Create my account':'Log in'};
  try{if(localStorage.getItem('paws-lastuser'))setMode('login')}catch{}
  (async()=>{
-   if(TOK){a.hidden=true;try{const got=await pullState();if(!got)save();setSync(true)}catch{setSync(false)}return}
+   if(TOK){a.hidden=true;remembered().then(r=>{if(!r||r.k||r.t!==TOK)remember(ME)});try{const got=await pullState();if(!got)save();setSync(true)}catch{setSync(false)}return}
    const rec=await remembered();
    if(!rec){showAuth();return}
    a.hidden=true;document.body.style.overflow='';

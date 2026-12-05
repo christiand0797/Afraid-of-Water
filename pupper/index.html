@@ -138,6 +138,8 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .petal{position:fixed;top:-40px;z-index:40;font-size:26px;pointer-events:none;animation:petal linear forwards}@keyframes petal{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
 .surpnote{font:700 18px/1.4 var(--hfont),serif;margin:6px 0 12px}
 .gshelf{padding:6px 2px;border-radius:12px;background:var(--soft)}
+.pinov{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center}.pinbox{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(300px,86vw);text-align:center}.pinbox input{text-align:center;font-size:24px;letter-spacing:.4em}
+.mhide #v-money b,.mhide #v-money .msum b,.mhide #mSum b,.mhide #v-money [style*='font-weight:800;white-space:nowrap'],.mhide .mamt,.mhide #moneyHome [style*='font-weight:800']{filter:blur(7px)}
 .win{position:absolute;left:8%;top:calc(52px + env(safe-area-inset-top));width:70px;height:62px;border:6px solid #fff;border-radius:8px;background:linear-gradient(#9ee3ff,#c9f0ff);box-shadow:inset 0 0 0 2px #fff}
 .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-50%)}
 .rug{position:absolute;left:50%;bottom:8px;width:260px;height:36px;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(#ff9b8f 0 8px,#ffd0c9 8px 16px);opacity:.8}
@@ -324,7 +326,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 </style>
 <section class="view" id="v-money">
   <div class="card">
-    <h2 style="font-size:28px">Money</h2>
+    <div class="row"><h2 class="grow" style="font-size:28px">Money</h2><button class="mini" id="mHide">👁 Hide amounts</button></div>
     <p class="mute" style="margin:4px 0 10px">Bills, who owes who, and a gentle budget. Tap ✎ to change anything, ✓ when it is done.</p>
     <div class="msum" id="mSum"></div>
     <p class="mute" id="mNote" style="margin:10px 0 0"></p>
@@ -379,6 +381,18 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
       </form>
     </details>
     <div id="spList"></div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Savings goals 🐷</h3>
+    <div id="goalList"></div>
+    <details style="margin-top:10px" id="goalAdd"><summary style="cursor:pointer;font-weight:800">＋ Add a goal</summary>
+      <form id="goalForm" style="margin-top:10px"><label>Saving for<input id="gN" maxlength="40" placeholder="Beach trip, new phone…" required></label>
+        <div class="gz" style="margin-top:8px"><label>Goal amount<input id="gT" type="number" inputmode="decimal" min="1" step="1" required></label><label>Saved so far<input id="gS" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label><label>Emoji<input id="gE" maxlength="4" value="🐷"></label></div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="pri grow" id="gGo">Add goal</button><button type="button" id="gDel" hidden>Delete</button></div></form></details>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Bank accounts 🏦</h3>
+    <div id="bankBox"></div>
   </div>
 </section>
 <section class="view" id="v-me">
@@ -1339,7 +1353,7 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
 
 // ---- navigation ----
 function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
  if(!toStudio)scrollTo({top:(v==='home'||v==='pup')?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
@@ -1855,7 +1869,7 @@ function nextRep(ds,rep){const d=parseD(ds);if(rep==='weekly')d.setDate(d.getDat
 function billDue(b){let ds=b.due||day(),g=0;if(!b.rep||b.rep==='none')return ds;
  while(g++<400){if(!(b.paid&&b.paid[ds]))return ds;ds=nextRep(ds,b.rep)}return ds}
 function billOwed(dir){return (S.money.owed||[]).filter(o=>!o.paid&&(o.dir||'in')===dir).reduce((a,o)=>a+(+o.amt||0),0)}
-function monthSpent(){const m=day().slice(0,7);return (S.money.spent||[]).filter(x=>x.d&&x.d.slice(0,7)===m)}
+function monthSpent(){const m=day().slice(0,7);return (S.money.spent||[]).filter(x=>x.d&&x.d.slice(0,7)===m).concat(typeof bankSpent==='function'?bankSpent(m):[])}
 function catSpent(){const o={};for(const x of monthSpent())o[x.cat||'📦 Other']=(o[x.cat||'📦 Other']||0)+(+x.amt||0);return o}
 function dueTxt(ds){const n=Math.round((parseD(ds)-parseD(day()))/864e5);
  if(n===0)return'TODAY';if(n===1)return'Tomorrow';if(n<0)return(-n)+' day'+(-n===1?'':'s')+' overdue';if(n<7)return'in '+n+' days';return fmtD(ds)}
@@ -1864,7 +1878,7 @@ function billRem(out,now,b,ds){if(!ds||(b.paid&&b.paid[ds]))return;const t=day()
  if(ds>t){const at2=doseTime('09:00',addD(ds,-1));if(at2>now)out.push({id:'bill1:'+b.id+'@'+ds,at:at2,title:'💸 '+b.t+' due tomorrow',body:fmtMoney(b.amt)+' · a heads-up so it is not a surprise'})}}
 let editBill=null;
 function moneyInit(){if(!$('bC').options.length){const o=MCATS.map(c=>`<option>${c}</option>`).join('');$('bC').innerHTML=o;$('spC').innerHTML=o}}
-function renderMoney(){moneyInit();
+function renderMoney(){moneyInit();try{renderGoals();renderBank()}catch(e){console.warn(e)}
  const M=S.money,t=day(),mo=t.slice(0,7);
  const bills=M.bills.map(b=>{const due=billDue(b);return{b,due,paid:!!(b.paid&&b.paid[due])}})
   .sort((x,y)=>(x.paid?1:0)-(y.paid?1:0)||x.due.localeCompare(y.due));

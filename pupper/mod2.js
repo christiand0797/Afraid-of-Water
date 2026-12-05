@@ -56,6 +56,21 @@ $('nOn').onclick=enableNotif;
 $('nTest').onclick=()=>api('test',{title:'Woof! 🐶',body:'This is what your reminders look like.'}).then(r=>toast(r.sent?'Sent! Check your notifications':'No device subscribed yet')).catch(()=>toast('Could not send'));
 $('nDaily').onchange=e=>{S.notif.daily=e.target.checked;save()};$('nCyc').onchange=e=>{S.notif.cycle=e.target.checked;save()};
 $('nDailyAt').onchange=e=>{if(e.target.value){S.notif.dailyAt=e.target.value;save()}};
+$('pwChange').onclick=async()=>{const old=prompt('Current password:');if(!old)return;const nw=prompt('New password (8+ characters):');if(!nw)return;if(nw.length<8)return toast('Use at least 8 characters');if(prompt('Type the new password again:')!==nw)return toast("Those didn't match");
+ try{toast('One sec…');await api('password',{old:await stretch(ME,old),password:await stretch(ME,nw)});toast('Password changed. Other devices were signed out 🔒')}catch(x){toast(x.msg||'Could not change it. Try again.')}};
+$('logoutAll').onclick=async()=>{if(!confirm('Sign out of Pawsitive on every phone and computer, including this one?'))return;try{await api('logout-all',{})}catch{}try{localStorage.removeItem(KEY)}catch{}forget();S=fix({});signedOut('Signed out everywhere.');applyTheme();render()};
+// ---- optional app lock PIN (kept on this device only, as a salted PBKDF2 hash) ----
+const pinKey='paws-pin';async function pinHash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
+function pinRec(){try{return JSON.parse(localStorage.getItem(pinKey)||'null')}catch{return null}}
+let pinHiddenAt=0,pinFails=0;
+function pinLock(){const r=pinRec();if(!r||document.getElementById('pinOv'))return;const o=document.createElement('div');o.id='pinOv';o.className='pinov';o.innerHTML=`<div class="pinbox"><div style="font-size:44px">🔒</div><b style="font-size:20px">Pawsitive is locked</b><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="PIN"><button class="pri" id="pinGo">Unlock</button><p class="mute" id="pinErr" style="min-height:1.2em;margin:0"></p><button class="mini" id="pinForgot" style="background:none;color:var(--mute)">Forgot PIN? Log out</button></div>`;document.body.appendChild(o);
+ const go=async()=>{const v=$('pinIn').value;if(Date.now()<(r.lockUntil||0))return $('pinErr').textContent='Too many tries. Wait a minute.';if(await pinHash(v,r.salt)===r.h){pinFails=0;o.remove()}else{pinFails++;$('pinIn').value='';$('pinErr').textContent='Not quite — try again.';if(pinFails>=5){r.lockUntil=Date.now()+60000;pinFails=0;try{localStorage.setItem(pinKey,JSON.stringify(r))}catch{}}}};
+ $('pinGo').onclick=go;$('pinIn').onkeydown=e=>{if(e.key==='Enter')go()};$('pinForgot').onclick=()=>{try{localStorage.removeItem(pinKey)}catch{}o.remove();$('logoutBtn').click()};setTimeout(()=>$('pinIn').focus(),50)}
+$('pinSet').onclick=async()=>{const r=pinRec();if(r){if(!confirm('Turn off the app lock PIN?'))return;try{localStorage.removeItem(pinKey)}catch{}return toast('App lock off')}
+ const p=prompt('Choose a 4–8 digit PIN. Pawsitive will ask for it when you open the app.');if(!p)return;if(!/^\d{4,8}$/.test(p))return toast('Use 4 to 8 digits');if(prompt('Type the PIN again:')!==p)return toast("Those didn't match");
+ const salt=Math.random().toString(36).slice(2)+Date.now();try{localStorage.setItem(pinKey,JSON.stringify({salt,h:await pinHash(p,salt)}))}catch{}toast('App lock on 🔒')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pinHiddenAt=Date.now();else if(pinHiddenAt&&Date.now()-pinHiddenAt>60000)pinLock()});
+if(TOK)pinLock();
 $('logoutBtn').onclick=async()=>{try{const sub=await swReg?.pushManager?.getSubscription();await api('logout',{endpoint:sub?.endpoint});await sub?.unsubscribe()}catch{}
  try{localStorage.removeItem(KEY)}catch{}forget();S=fix({});signedOut();applyTheme();render();toast('Logged out')};
 $('delAcct').onclick=async()=>{const pw=prompt('This permanently deletes your account, puppy, notes and health logs. Type your password to confirm.');if(!pw)return;

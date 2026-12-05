@@ -140,6 +140,8 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .petal{position:fixed;top:-40px;z-index:40;font-size:26px;pointer-events:none;animation:petal linear forwards}@keyframes petal{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
 .surpnote{font:700 18px/1.4 var(--hfont),serif;margin:6px 0 12px}
 .gshelf{padding:6px 2px;border-radius:12px;background:var(--soft)}
+.pinov{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center}.pinbox{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(300px,86vw);text-align:center}.pinbox input{text-align:center;font-size:24px;letter-spacing:.4em}
+.mhide #v-money b,.mhide #v-money .msum b,.mhide #mSum b,.mhide #v-money [style*='font-weight:800;white-space:nowrap'],.mhide .mamt,.mhide #moneyHome [style*='font-weight:800']{filter:blur(7px)}
 .win{position:absolute;left:8%;top:calc(52px + env(safe-area-inset-top));width:70px;height:62px;border:6px solid #fff;border-radius:8px;background:linear-gradient(#9ee3ff,#c9f0ff);box-shadow:inset 0 0 0 2px #fff}
 .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-50%)}
 .rug{position:absolute;left:50%;bottom:8px;width:260px;height:36px;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(#ff9b8f 0 8px,#ffd0c9 8px 16px);opacity:.8}
@@ -327,7 +329,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 </style>
 <section class="view" id="v-money">
   <div class="card">
-    <h2 style="font-size:28px">Money</h2>
+    <div class="row"><h2 class="grow" style="font-size:28px">Money</h2><button class="mini" id="mHide">👁 Hide amounts</button></div>
     <p class="mute" style="margin:4px 0 10px">Bills, who owes who, and a gentle budget. Tap ✎ to change anything, ✓ when it is done.</p>
     <div class="msum" id="mSum"></div>
     <p class="mute" id="mNote" style="margin:10px 0 0"></p>
@@ -383,6 +385,18 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     </details>
     <div id="spList"></div>
   </div>
+  <div class="card">
+    <h3 style="font-size:20px">Savings goals 🐷</h3>
+    <div id="goalList"></div>
+    <details style="margin-top:10px" id="goalAdd"><summary style="cursor:pointer;font-weight:800">＋ Add a goal</summary>
+      <form id="goalForm" style="margin-top:10px"><label>Saving for<input id="gN" maxlength="40" placeholder="Beach trip, new phone…" required></label>
+        <div class="gz" style="margin-top:8px"><label>Goal amount<input id="gT" type="number" inputmode="decimal" min="1" step="1" required></label><label>Saved so far<input id="gS" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label><label>Emoji<input id="gE" maxlength="4" value="🐷"></label></div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="pri grow" id="gGo">Add goal</button><button type="button" id="gDel" hidden>Delete</button></div></form></details>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Bank accounts 🏦</h3>
+    <div id="bankBox"></div>
+  </div>
 </section>
 <section class="view" id="v-me">
   <div class="card">
@@ -429,6 +443,9 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <label class="mute">Your name<input id="sName" maxlength="30"></label>
     <button id="meStudio" style="width:100%;margin-top:10px">Open Style Studio ✨</button>
     <div class="row" style="margin-top:10px"><span class="mute grow" id="acctName"></span><button id="logoutBtn" style="flex:none">Log out</button></div>
+    <details style="margin-top:10px"><summary class="mute" style="font-weight:800;cursor:pointer">🔒 Privacy &amp; security</summary>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button id="pwChange" class="mini">Change password</button><button id="logoutAll" class="mini">Log out on all devices</button><button id="pinSet" class="mini">App lock PIN</button></div>
+    <p class="mute" style="font-size:13px;margin:8px 0 0">Your password is scrambled on your phone before it is sent, and only a salted hash is stored. Sessions are random keys you can revoke here. Bank links (if on) are encrypted and never reach the app.</p></details>
     <button id="delAcct" class="mini" style="margin-top:10px;background:none;color:var(--mute);text-decoration:underline">Delete my account and data</button>
     <div class="lab" style="margin-top:14px">Sounds</div><div class="seg" id="g-sound2"></div>
     <p class="mute" id="syncNote" style="margin:10px 0 6px">Saved on this device.</p>
@@ -992,14 +1009,10 @@ let timer=0,sTimer=0,TOK='',ME='',REM=null;
 try{TOK=localStorage.getItem('paws-token')||'';ME=localStorage.getItem('paws-user')||'';REM=JSON.parse(localStorage.getItem('paws-remember')||'null')}catch{}
 
 // ----- stay signed in on this phone -----
-// A session token on its own is easy to lose: "clear website data", a reinstall
-// or a token the server no longer knows all drop the app back to the sign-in
-// screen. So we also keep the stretched credential she signed in with (the same
-// 43-character value the server already hashes, never her plain password) in
-// localStorage and IndexedDB, and trade it for a fresh token whenever the old
-// one is missing or refused. Safari's seven-day storage purge empties both
-// copies at once, so that one still asks; everything short of it does not.
-// She types her password once per phone; Log out forgets it for good.
+// The session token (random, revocable, stored hashed on the server) is mirrored
+// into IndexedDB so "clear website data" or a lost localStorage entry doesn't
+// sign her out. Her password, or anything that works like it, is never stored:
+// "Log out everywhere" and changing the password really do end every session.
 const idb=()=>new Promise((ok,no)=>{try{if(!window.indexedDB)return no(0);const q=indexedDB.open('paws',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
 const idbOp=(mode,fn)=>idb().then(db=>new Promise((ok,no)=>{try{const tx=db.transaction('k',mode),r=fn(tx.objectStore('k'));tx.oncomplete=()=>{db.close();ok(r?r.result:null)};tx.onerror=()=>{db.close();no(tx.error)};tx.onabort=()=>{db.close();no(tx.error)}}catch(e){db.close();no(e)}})).catch(()=>null);
 const idbGet=k=>idbOp('readonly',s=>s.get(k));
@@ -1007,12 +1020,12 @@ const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k));
 const idbDel=k=>idbOp('readwrite',s=>s.delete(k));
 const GONE='paws-forgotten';
 const wasForgotten=()=>{try{return localStorage.getItem(GONE)==='1'}catch{return false}};
-function remember(u,k){REM={u,k};try{localStorage.removeItem(GONE);localStorage.setItem('paws-remember',JSON.stringify(REM));localStorage.setItem('paws-lastuser',u)}catch{}idbSet('remember',REM)}
+function remember(u){REM={u,t:TOK};try{localStorage.removeItem(GONE);localStorage.removeItem('paws-remember');localStorage.setItem('paws-lastuser',u)}catch{}idbSet('remember',REM)}
 // the tombstone is written first: a tab torn down before IndexedDB commits must
 // still not resurrect the session on the next launch
 function forget(){REM=null;try{localStorage.setItem(GONE,'1');localStorage.removeItem('paws-remember')}catch{}idbDel('remember')}
 async function remembered(){if(wasForgotten()){idbDel('remember');return null}
- if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
+ if(REM&&REM.u&&(REM.t||REM.k))return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&(r.t||r.k))REM=r;return REM}
 
 // Empty in the browser (same origin). The packaged iOS/Android app injects its
 // production origin because its own origin is capacitor://localhost.
@@ -1023,6 +1036,9 @@ let silent=null;
 function signInSilently(){
   if(silent)return silent;
   silent=(async()=>{const rec=await remembered();if(!rec)return 'none';
+    if(rec.t){try{const r=await fetch(API_BASE+'/api/me',{headers:{authorization:'Bearer '+rec.t}});if(r.status===401){forget();return 'bad'}if(!r.ok)return 'offline';
+      TOK=rec.t;ME=rec.u;try{localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME)}catch{}acctUI();setSync(true);return 'ok'}catch{return 'offline'}}
+    if(!rec.k)return 'none';
     try{const r=await fetch(API_BASE+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
       const j=await r.json().catch(()=>({}));
       if(r.status===401||r.status===403){forget();return 'bad'}
@@ -1030,7 +1046,7 @@ function signInSilently(){
       if(!r.ok||!j.token)return 'offline';
       TOK=j.token;ME=j.username||rec.u;
       try{localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME)}catch{}
-      acctUI();setSync(true);return 'ok';
+      remember(ME);acctUI();setSync(true);return 'ok';
     }catch{return 'offline'}})();
   return silent.then(r=>{silent=null;return r},()=>{silent=null;return 'offline'});
 }
@@ -1067,14 +1083,14 @@ function authInit(){const a=document.getElementById('auth');
   if(pw.length<8){err.textContent='Passwords need at least 8 characters.';return}
   if(authMode==='register'&&pw!==document.getElementById('aPass2').value){err.textContent="Those passwords don't match.";return}
   btn.disabled=true;err.textContent='';
-  try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(u,kept);
+  try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(ME);
    a.hidden=true;document.body.style.overflow='';document.getElementById('aPass').value='';document.getElementById('aPass2').value='';
    if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}applyTheme();render()}else if(!S.name)S.name=''
    setSync(true);await resumeSession();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
   catch(x){err.textContent=x.msg||"Couldn't reach the server. Check your connection."}btn.disabled=false;btn.textContent=authMode==='register'?'Create my account':'Log in'};
  try{if(localStorage.getItem('paws-lastuser'))setMode('login')}catch{}
  (async()=>{
-   if(TOK){a.hidden=true;try{const got=await pullState();if(!got)save();setSync(true)}catch{setSync(false)}return}
+   if(TOK){a.hidden=true;remembered().then(r=>{if(!r||r.k||r.t!==TOK)remember(ME)});try{const got=await pullState();if(!got)save();setSync(true)}catch{setSync(false)}return}
    const rec=await remembered();
    if(!rec){showAuth();return}
    a.hidden=true;document.body.style.overflow='';
@@ -1474,7 +1490,7 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
 
 // ---- navigation ----
 function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
  if(!toStudio)scrollTo({top:(v==='home'||v==='pup')?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
@@ -1986,7 +2002,7 @@ function nextRep(ds,rep){const d=parseD(ds);if(rep==='weekly')d.setDate(d.getDat
 function billDue(b){let ds=b.due||day(),g=0;if(!b.rep||b.rep==='none')return ds;
  while(g++<400){if(!(b.paid&&b.paid[ds]))return ds;ds=nextRep(ds,b.rep)}return ds}
 function billOwed(dir){return (S.money.owed||[]).filter(o=>!o.paid&&(o.dir||'in')===dir).reduce((a,o)=>a+(+o.amt||0),0)}
-function monthSpent(){const m=day().slice(0,7);return (S.money.spent||[]).filter(x=>x.d&&x.d.slice(0,7)===m)}
+function monthSpent(){const m=day().slice(0,7);return (S.money.spent||[]).filter(x=>x.d&&x.d.slice(0,7)===m).concat(typeof bankSpent==='function'?bankSpent(m):[])}
 function catSpent(){const o={};for(const x of monthSpent())o[x.cat||'📦 Other']=(o[x.cat||'📦 Other']||0)+(+x.amt||0);return o}
 function dueTxt(ds){const n=Math.round((parseD(ds)-parseD(day()))/864e5);
  if(n===0)return'TODAY';if(n===1)return'Tomorrow';if(n<0)return(-n)+' day'+(-n===1?'':'s')+' overdue';if(n<7)return'in '+n+' days';return fmtD(ds)}
@@ -1995,7 +2011,7 @@ function billRem(out,now,b,ds){if(!ds||(b.paid&&b.paid[ds]))return;const t=day()
  if(ds>t){const at2=doseTime('09:00',addD(ds,-1));if(at2>now)out.push({id:'bill1:'+b.id+'@'+ds,at:at2,title:'💸 '+b.t+' due tomorrow',body:fmtMoney(b.amt)+' · a heads-up so it is not a surprise'})}}
 let editBill=null;
 function moneyInit(){if(!$('bC').options.length){const o=MCATS.map(c=>`<option>${c}</option>`).join('');$('bC').innerHTML=o;$('spC').innerHTML=o}}
-function renderMoney(){moneyInit();
+function renderMoney(){moneyInit();try{renderGoals();renderBank()}catch(e){console.warn(e)}
  const M=S.money,t=day(),mo=t.slice(0,7);
  const bills=M.bills.map(b=>{const due=billDue(b);return{b,due,paid:!!(b.paid&&b.paid[due])}})
   .sort((x,y)=>(x.paid?1:0)-(y.paid?1:0)||x.due.localeCompare(y.due));
@@ -2292,6 +2308,21 @@ $('nOn').onclick=enableNotif;
 $('nTest').onclick=()=>api('test',{title:'Woof! 🐶',body:'This is what your reminders look like.'}).then(r=>toast(r.sent?'Sent! Check your notifications':'No device subscribed yet')).catch(()=>toast('Could not send'));
 $('nDaily').onchange=e=>{S.notif.daily=e.target.checked;save()};$('nCyc').onchange=e=>{S.notif.cycle=e.target.checked;save()};
 $('nDailyAt').onchange=e=>{if(e.target.value){S.notif.dailyAt=e.target.value;save()}};
+$('pwChange').onclick=async()=>{const old=prompt('Current password:');if(!old)return;const nw=prompt('New password (8+ characters):');if(!nw)return;if(nw.length<8)return toast('Use at least 8 characters');if(prompt('Type the new password again:')!==nw)return toast("Those didn't match");
+ try{toast('One sec…');await api('password',{old:await stretch(ME,old),password:await stretch(ME,nw)});toast('Password changed. Other devices were signed out 🔒')}catch(x){toast(x.msg||'Could not change it. Try again.')}};
+$('logoutAll').onclick=async()=>{if(!confirm('Sign out of Pawsitive on every phone and computer, including this one?'))return;try{await api('logout-all',{})}catch{}try{localStorage.removeItem(KEY)}catch{}forget();S=fix({});signedOut('Signed out everywhere.');applyTheme();render()};
+// ---- optional app lock PIN (kept on this device only, as a salted PBKDF2 hash) ----
+const pinKey='paws-pin';async function pinHash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
+function pinRec(){try{return JSON.parse(localStorage.getItem(pinKey)||'null')}catch{return null}}
+let pinHiddenAt=0,pinFails=0;
+function pinLock(){const r=pinRec();if(!r||document.getElementById('pinOv'))return;const o=document.createElement('div');o.id='pinOv';o.className='pinov';o.innerHTML=`<div class="pinbox"><div style="font-size:44px">🔒</div><b style="font-size:20px">Pawsitive is locked</b><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="PIN"><button class="pri" id="pinGo">Unlock</button><p class="mute" id="pinErr" style="min-height:1.2em;margin:0"></p><button class="mini" id="pinForgot" style="background:none;color:var(--mute)">Forgot PIN? Log out</button></div>`;document.body.appendChild(o);
+ const go=async()=>{const v=$('pinIn').value;if(Date.now()<(r.lockUntil||0))return $('pinErr').textContent='Too many tries. Wait a minute.';if(await pinHash(v,r.salt)===r.h){pinFails=0;o.remove()}else{pinFails++;$('pinIn').value='';$('pinErr').textContent='Not quite — try again.';if(pinFails>=5){r.lockUntil=Date.now()+60000;pinFails=0;try{localStorage.setItem(pinKey,JSON.stringify(r))}catch{}}}};
+ $('pinGo').onclick=go;$('pinIn').onkeydown=e=>{if(e.key==='Enter')go()};$('pinForgot').onclick=()=>{try{localStorage.removeItem(pinKey)}catch{}o.remove();$('logoutBtn').click()};setTimeout(()=>$('pinIn').focus(),50)}
+$('pinSet').onclick=async()=>{const r=pinRec();if(r){if(!confirm('Turn off the app lock PIN?'))return;try{localStorage.removeItem(pinKey)}catch{}return toast('App lock off')}
+ const p=prompt('Choose a 4–8 digit PIN. Pawsitive will ask for it when you open the app.');if(!p)return;if(!/^\d{4,8}$/.test(p))return toast('Use 4 to 8 digits');if(prompt('Type the PIN again:')!==p)return toast("Those didn't match");
+ const salt=Math.random().toString(36).slice(2)+Date.now();try{localStorage.setItem(pinKey,JSON.stringify({salt,h:await pinHash(p,salt)}))}catch{}toast('App lock on 🔒')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pinHiddenAt=Date.now();else if(pinHiddenAt&&Date.now()-pinHiddenAt>60000)pinLock()});
+if(TOK)pinLock();
 $('logoutBtn').onclick=async()=>{try{const sub=await swReg?.pushManager?.getSubscription();await api('logout',{endpoint:sub?.endpoint});await sub?.unsubscribe()}catch{}
  try{localStorage.removeItem(KEY)}catch{}forget();S=fix({});signedOut();applyTheme();render();toast('Logged out')};
 $('delAcct').onclick=async()=>{const pw=prompt('This permanently deletes your account, puppy, notes and health logs. Type your password to confirm.');if(!pw)return;
@@ -2341,6 +2372,35 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-wxon]'))locate(
 setInterval(()=>{if(S.wx.on&&!document.hidden)getWeather().catch(()=>{})},30*6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){resync();if(S.wx.on&&(!WX||Date.now()-WX.t>15*6e4))getWeather().catch(()=>{})}});
 setTimeout(()=>{renderWx();notifUI();if(S.wx.on&&(!WX||Date.now()-WX.t>15*6e4||WX.unit!==S.wx.unit))getWeather().catch(()=>{})},0);
+
+// ===== Money extras: savings goals, privacy blur, bank linking (Plaid) =====
+const BCAT={groceries:'🛒 Groceries',eatout:'🍔 Food out',bills:'📄 Bills',gas:'🚗 Transport',fun:'✨ Fun',shopping:'📦 Other',care:'💊 Health',other:'📦 Other'};
+function bankSpent(month){return((window.BANK&&BANK.tx)||[]).filter(t=>t.date&&t.date.slice(0,7)===month&&t.amount>0&&t.cat!=='income'&&t.cat!=='transfer').map(t=>({id:'b'+t.id,t:t.name,amt:t.amount,cat:BCAT[t.cat]||'📦 Other',d:t.date,bank:1}))}
+function renderGoals(){const el=$('goalList');if(!el)return;const G=S.money.goals=Array.isArray(S.money.goals)?S.money.goals:[];
+ el.innerHTML=G.length?G.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0;return `<div class="mrow" style="display:block"><div class="row"><span style="font-size:26px">${esc(g.em||'🐷')}</span><div class="grow"><div style="font-weight:800">${esc(g.n)}</div><span class="mute" style="font-size:13px">${fmtMoney(g.saved)} of ${fmtMoney(g.target)}${p>=100?' · reached! 🎉':''}</span></div><button class="mini" data-gedit="${g.id}" aria-label="Edit">✎</button></div>
+ <span class="mbar" style="width:100%;margin:6px 0"><i style="width:${p}%"></i></span><div class="row" style="gap:6px">${[5,20,50].map(v=>`<button class="mini" data-gadd="${g.id}:${v}">+$${v}</button>`).join('')}<button class="mini" data-gadd="${g.id}:x">+ other</button></div></div>`}).join(''):'<p class="mute">Saving for a trip, a treat or a cushion? Add a goal and watch the jar fill.</p>'}
+let gEdit=null;
+$('goalForm').onsubmit=e=>{e.preventDefault();const o={n:$('gN').value.trim().slice(0,40),target:Math.max(1,Math.round((+$('gT').value||0)*100)/100),saved:Math.max(0,Math.round((+$('gS').value||0)*100)/100),em:($('gE').value||'🐷').slice(0,4)};if(!o.n)return;
+ if(gEdit){Object.assign(S.money.goals.find(g=>g.id===gEdit)||{},o);gEdit=null}else S.money.goals.push({id:uid(),...o});$('goalForm').reset();$('gDel').hidden=true;$('gGo').textContent='Add goal';save();renderGoals();toast('Goal saved 🐷')};
+$('gDel').onclick=()=>{if(!gEdit||!confirm('Delete this goal?'))return;S.money.goals=S.money.goals.filter(g=>g.id!==gEdit);gEdit=null;$('goalForm').reset();$('gDel').hidden=true;$('gGo').textContent='Add goal';save();renderGoals()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gedit],[data-gadd],[data-bunlink],#bankLink,#bankSync,#mHide');if(!b)return;const d=b.dataset;
+ if(d.gedit){const g=S.money.goals.find(x=>x.id===d.gedit);if(!g)return;gEdit=g.id;$('gN').value=g.n;$('gT').value=g.target;$('gS').value=g.saved;$('gE').value=g.em||'🐷';$('gDel').hidden=false;$('gGo').textContent='Save goal';$('goalAdd').open=true;$('gN').focus()}
+ else if(d.gadd){const[id,v]=d.gadd.split(':'),g=S.money.goals.find(x=>x.id===id);if(!g)return;const amt=v==='x'?parseFloat(prompt('How much did you put away?')||''):+v;if(!(amt>0))return;const was=g.saved<g.target;g.saved=Math.round((g.saved+amt)*100)/100;
+  if(was&&g.saved>=g.target){try{petals(['🎉','💰','✨'])}catch{}toast(`You reached ${g.n}! 🎉`);reward(5,5,'Goal reached!')}else reward(1,2,`+${fmtMoney(amt)} saved 🐷`);save();renderGoals()}
+ else if(b.id==='mHide'){S.money.hide=!S.money.hide;save();document.body.classList.toggle('mhide',!!S.money.hide);b.textContent=S.money.hide?'🙈 Show amounts':'👁 Hide amounts'}
+ else if(b.id==='bankLink')bankConnect();
+ else if(b.id==='bankSync'){toast('Refreshing…');bankLoad(true)}
+ else if(d.bunlink){if(confirm('Unlink this bank? Its imported spending will be removed from Pawsitive.'))api('plaid/unlink',{item_id:d.bunlink}).then(r=>{window.BANK=r;renderMoney();toast('Unlinked')}).catch(x=>toast(x.msg||'Could not unlink'))}});
+function renderBank(){const el=$('bankBox');if(!el)return;const B=window.BANK;$('mHide').textContent=S.money.hide?'🙈 Show amounts':'👁 Hide amounts';document.body.classList.toggle('mhide',!!S.money.hide);
+ if(!B){el.innerHTML='<p class="mute">Checking…</p>';return}
+ if(!B.on){el.innerHTML='<p class="mute">Bank linking isn\'t switched on for this app yet. Everything else here works by hand.</p>';return}
+ const items=B.items||[],acc=B.accts||[];el.innerHTML=`<p class="mute" style="margin:4px 0 8px">Uses Plaid's secure window: your bank login goes only to your bank. Pawsitive gets read-only balances and spending, keeps the access key encrypted on the server, and you can unlink any time.</p>`
+ +items.map(it=>`<div class="mrow" style="display:block"><div class="row"><b class="grow">🏦 ${esc(it.inst)}</b><button class="mini" data-bunlink="${esc(it.item_id)}">Unlink</button></div>${acc.filter(a=>a.item_id===it.item_id).map(a=>`<div class="row" style="margin-top:4px"><span class="grow">${esc(a.name)} <span class="mute">••${esc(a.mask||'')}</span></span><b class="mamt">${fmtMoney(a.avail??a.cur??0)}</b></div>`).join('')}<span class="mute" style="font-size:12px">Updated ${it.synced?new Date(it.synced).toLocaleString():'—'}</span></div>`).join('')
+ +`<div class="row" style="gap:8px;margin-top:10px"><button class="pri grow" id="bankLink">${items.length?'＋ Link another bank':'Link my bank'}</button>${items.length?'<button id="bankSync">↻ Refresh</button>':''}</div>`}
+async function bankLoad(force){try{window.BANK=await(force?api('plaid/sync',{}):api('plaid/status'))}catch(x){window.BANK=window.BANK||{on:false};if(force)toast(x.msg||'Refresh failed')}try{renderMoney()}catch{}}
+function loadPlaid(){return new Promise((ok,no)=>{if(window.Plaid)return ok();const s=document.createElement('script');s.src='https://cdn.plaid.com/link/v2/stable/link-initialize.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function bankConnect(){try{const[r]=await Promise.all([api('plaid/link',{}),loadPlaid()]);if(!r.link_token)throw Object.assign(new Error(),{msg:'Bank linking is off'});
+ Plaid.create({token:r.link_token,onSuccess:async(pt,meta)=>{toast('Linking…');try{window.BANK=await api('plaid/exchange',{public_token:pt,inst:(meta&&meta.institution&&meta.institution.name)||'Bank'});reward(5,5,'Bank linked! 🏦')}catch(x){toast(x.msg||'Could not link')}renderMoney()}}).open()}catch(x){toast(x.msg||'Could not open bank linking')}}
 applyTheme();render();clockTick();setTimeout(checkAlarms,1500);
 setInterval(()=>{if(!focusEnd&&!busy){render()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();render()}});

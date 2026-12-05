@@ -32,7 +32,7 @@ async function whoAmI(req, env) {
   const m = (req.headers.get("authorization") || "").match(/^Bearer ([A-Za-z0-9_-]{20,100})$/);
   if (!m) return null;
   const row = await env.DB.prepare("SELECT s.uid, s.last, a.username FROM pup_sessions s JOIN pup_accounts a ON a.uid = s.uid WHERE s.tok = ?").bind(await sha(m[1])).first();
-  if (!row || Date.now() - row.last > 180 * 864e5) return null;
+  if (!row || Date.now() - row.last > 365 * 864e5) return null;
   if (Date.now() - row.last > 864e5) await env.DB.prepare("UPDATE pup_sessions SET last = ? WHERE tok = ?").bind(Date.now(), await sha(m[1])).run();
   return { uid: row.uid, username: row.username, tokHash: await sha(m[1]) };
 }
@@ -52,10 +52,79 @@ function init(env) {
     "CREATE TABLE IF NOT EXISTS pup_ics (id TEXT PRIMARY KEY, name TEXT, body TEXT, created INTEGER)",
     "CREATE TABLE IF NOT EXISTS pup_accounts (username TEXT PRIMARY KEY, uid TEXT UNIQUE, salt TEXT, hash TEXT, created INTEGER, fails INTEGER DEFAULT 0, lock_until INTEGER DEFAULT 0)",
     "CREATE TABLE IF NOT EXISTS pup_sessions (tok TEXT PRIMARY KEY, uid TEXT, created INTEGER, last INTEGER)",
+    "CREATE INDEX IF NOT EXISTS pup_sessions_uid ON pup_sessions (uid)",
+    "CREATE TABLE IF NOT EXISTS pup_rl (k TEXT PRIMARY KEY, n INTEGER, reset INTEGER)",
+    "CREATE TABLE IF NOT EXISTS pup_plaid (item_id TEXT PRIMARY KEY, ukey TEXT, enc TEXT, inst TEXT, cursor TEXT, created INTEGER, synced INTEGER DEFAULT 0)",
+    "CREATE TABLE IF NOT EXISTS pup_tx (id TEXT PRIMARY KEY, ukey TEXT, item_id TEXT, account_id TEXT, date TEXT, name TEXT, amount REAL, cat TEXT, pending INTEGER)",
+    "CREATE INDEX IF NOT EXISTS pup_tx_user ON pup_tx (ukey, date)",
+    "CREATE TABLE IF NOT EXISTS pup_accts (account_id TEXT PRIMARY KEY, ukey TEXT, item_id TEXT, name TEXT, mask TEXT, type TEXT, subtype TEXT, cur REAL, avail REAL, ts INTEGER)",
   ].map((s) => env.DB.prepare(s))).catch((e) => { ready = null; throw e; }));
 }
 const kvGet = async (env, k) => (await env.DB.prepare("SELECT v FROM pup_kv WHERE k = ?").bind(k).first())?.v ?? null;
 const kvSet = (env, k, v) => env.DB.prepare("INSERT OR REPLACE INTO pup_kv (k, v) VALUES (?, ?)").bind(k, v).run();
+
+// ---------- rate limiting (per IP or per account, fixed window) ----------
+async function limited(env, key, max, windowMs) {
+  const now = Date.now(), k = await sha(key);
+  const row = await env.DB.prepare("SELECT n, reset FROM pup_rl WHERE k = ?").bind(k).first();
+  if (!row || row.reset < now) { await env.DB.prepare("INSERT OR REPLACE INTO pup_rl (k, n, reset) VALUES (?, 1, ?)").bind(k, now + windowMs).run(); return false; }
+  if (row.n >= max) return true;
+  await env.DB.prepare("UPDATE pup_rl SET n = n + 1 WHERE k = ?").bind(k).run();
+  return false;
+}
+const ipOf = (req) => req.headers.get("cf-connecting-ip") || "0";
+
+// ---------- Plaid (bank connections) ----------
+// Access tokens never leave the server and are encrypted at rest with AES-GCM.
+// Needs Worker secrets PLAID_CLIENT_ID and PLAID_SECRET (and optionally PLAID_ENV = sandbox | production, PLAID_KEY).
+const plaidOn = (env) => !!(env.PLAID_CLIENT_ID && env.PLAID_SECRET);
+const plaidHost = (env) => `https://${env.PLAID_ENV === "production" ? "production" : "sandbox"}.plaid.com`;
+async function plaid(env, path, body) {
+  const r = await fetch(plaidHost(env) + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client_id: env.PLAID_CLIENT_ID, secret: env.PLAID_SECRET, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error_code || "PLAID_ERROR"); e.plaid = j; throw e; }
+  return j;
+}
+let encKey = null;
+async function plaidKey(env) {
+  if (encKey) return encKey;
+  const base = await crypto.subtle.importKey("raw", te.encode(env.PLAID_KEY || env.PLAID_SECRET), "HKDF", false, ["deriveKey"]);
+  return (encKey = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: te.encode("pawsitive-plaid-v1"), info: te.encode("access-token") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]));
+}
+async function seal(env, text) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64e(iv) + "." + b64e(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await plaidKey(env), te.encode(text))); }
+async function unseal(env, s) { const [iv, ct] = s.split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(iv) }, await plaidKey(env), b64d(ct))); }
+const CAT = (t) => { const p = t.personal_finance_category || {}, d = p.detailed || "", c = p.primary || "";
+  if (d.includes("GROCERIES")) return "groceries"; if (c === "FOOD_AND_DRINK") return "eatout"; if (c === "RENT_AND_UTILITIES") return "bills"; if (c === "TRANSPORTATION") return "gas";
+  if (c === "ENTERTAINMENT" || c === "TRAVEL") return "fun"; if (c === "GENERAL_MERCHANDISE" || c === "HOME_IMPROVEMENT") return "shopping"; if (c === "PERSONAL_CARE" || c === "MEDICAL") return "care";
+  if (c === "INCOME" || c === "TRANSFER_IN") return "income"; if (c === "TRANSFER_OUT" || c === "LOAN_PAYMENTS" || c === "BANK_FEES") return "transfer"; return "other"; };
+async function plaidSync(env, uid) {
+  const { results: items } = await env.DB.prepare("SELECT * FROM pup_plaid WHERE ukey = ?").bind(uid).all();
+  for (const it of items) {
+    const token = await unseal(env, it.enc);
+    let cursor = it.cursor || undefined, more = true, pages = 0;
+    while (more && pages++ < 10) {
+      const j = await plaid(env, "/transactions/sync", { access_token: token, cursor, count: 250 });
+      const st = [];
+      for (const t of [...j.added, ...j.modified]) st.push(env.DB.prepare("INSERT OR REPLACE INTO pup_tx (id, ukey, item_id, account_id, date, name, amount, cat, pending) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(t.transaction_id, uid, it.item_id, t.account_id, t.date, String(t.merchant_name || t.name || "").slice(0, 80), Number(t.amount) || 0, CAT(t), t.pending ? 1 : 0));
+      for (const t of j.removed) st.push(env.DB.prepare("DELETE FROM pup_tx WHERE id = ? AND ukey = ?").bind(t.transaction_id, uid));
+      cursor = j.next_cursor; more = j.has_more;
+      st.push(env.DB.prepare("UPDATE pup_plaid SET cursor = ?, synced = ? WHERE item_id = ?").bind(cursor, Date.now(), it.item_id));
+      for (let i = 0; i < st.length; i += 90) await env.DB.batch(st.slice(i, i + 90));
+    }
+    const a = await plaid(env, "/accounts/get", { access_token: token });
+    await env.DB.batch(a.accounts.map((x) => env.DB.prepare("INSERT OR REPLACE INTO pup_accts (account_id, ukey, item_id, name, mask, type, subtype, cur, avail, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(x.account_id, uid, it.item_id, String(x.name || "").slice(0, 60), String(x.mask || ""), x.type || "", x.subtype || "", x.balances?.current ?? null, x.balances?.available ?? null, Date.now())));
+  }
+  await env.DB.prepare("DELETE FROM pup_tx WHERE ukey = ? AND date < ?").bind(uid, new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10)).run();
+}
+async function plaidSummary(env, uid) {
+  const { results: items } = await env.DB.prepare("SELECT item_id, inst, synced FROM pup_plaid WHERE ukey = ?").bind(uid).all();
+  const { results: accts } = await env.DB.prepare("SELECT account_id, item_id, name, mask, type, subtype, cur, avail FROM pup_accts WHERE ukey = ?").bind(uid).all();
+  const since = new Date(Date.now() - 95 * 864e5).toISOString().slice(0, 10);
+  const { results: tx } = await env.DB.prepare("SELECT id, account_id, date, name, amount, cat, pending FROM pup_tx WHERE ukey = ? AND date >= ? ORDER BY date DESC LIMIT 1500").bind(uid, since).all();
+  return { on: true, items, accts, tx };
+}
 
 // ---------- Web Push (RFC 8291 aes128gcm + RFC 8292 VAPID) ----------
 async function vapidKeys(env) {
@@ -173,13 +242,15 @@ async function api(req, env, path) {
     return json({ key: (await vapidKeys(env)).pub });
   }
   let b = {};
+  if (Number(req.headers.get("content-length") || 0) > 1_200_000) return json({ error: "too big" }, 413);
   if (req.method === "POST") { try { b = await req.json(); } catch { return json({ error: "Something went wrong. Try again." }, 400); } }
-  else if (!(path === "/api/state" || path === "/api/me")) return json({ error: "not found" }, 404);
+  else if (!(path === "/api/state" || path === "/api/me" || path === "/api/plaid/status" || path === "/api/sessions")) return json({ error: "not found" }, 404);
 
   if (path === "/api/register" || path === "/api/login") {
     const u = cleanUser(b.username), pw = b.password;
     if (!okUser(u)) return json({ error: "Usernames are 3 to 24 letters, numbers, dots or underscores." }, 400);
     if (!okPass(pw)) return json({ error: "Please update the app and try again." }, 400);
+    if (await limited(env, "auth:" + ipOf(req), path === "/api/register" ? 10 : 40, 3600_000)) return json({ error: "Too many tries from this network. Try again in an hour." }, 429);
     const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE username = ?").bind(u).first();
     if (path === "/api/register") {
       if (acct) return json({ error: "That username is taken. Try another one." }, 409);
@@ -209,9 +280,64 @@ async function api(req, env, path) {
     await env.DB.batch(st);
     return json({ ok: true });
   }
+  if (path === "/api/password") {
+    const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE uid = ?").bind(me.uid).first();
+    if (await limited(env, "pw:" + me.uid, 10, 3600_000)) return json({ error: "Too many tries. Wait a bit." }, 429);
+    if (!acct || !okPass(b.old) || !sameStr(await pwHash(b.old, acct.salt), acct.hash)) return json({ error: "Your current password isn't right." }, 403);
+    if (!okPass(b.password)) return json({ error: "Please update the app and try again." }, 400);
+    const salt = rand(16);
+    await env.DB.batch([
+      env.DB.prepare("UPDATE pup_accounts SET salt = ?, hash = ? WHERE uid = ?").bind(salt, await pwHash(b.password, salt), me.uid),
+      env.DB.prepare("DELETE FROM pup_sessions WHERE uid = ? AND tok != ?").bind(me.uid, me.tokHash),
+    ]);
+    return json({ ok: true });
+  }
+  if (path === "/api/logout-all") {
+    await env.DB.prepare("DELETE FROM pup_sessions WHERE uid = ?").bind(me.uid).run();
+    return json({ ok: true });
+  }
+  if (path === "/api/sessions") {
+    const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM pup_sessions WHERE uid = ?").bind(me.uid).first();
+    return json({ count: r?.n || 0 });
+  }
+  if (path.startsWith("/api/plaid/")) {
+    if (!plaidOn(env)) return json({ on: false });
+    if (await limited(env, "plaid:" + me.uid, 60, 3600_000)) return json({ error: "Slow down a little and try again soon." }, 429);
+    try {
+      if (path === "/api/plaid/status") return json(await plaidSummary(env, me.uid));
+      if (path === "/api/plaid/link") {
+        const j = await plaid(env, "/link/token/create", { user: { client_user_id: me.uid }, client_name: "Pawsitive", products: ["transactions"], transactions: { days_requested: 365 }, country_codes: ["US"], language: "en" });
+        return json({ link_token: j.link_token });
+      }
+      if (path === "/api/plaid/exchange") {
+        if (typeof b.public_token !== "string" || !/^public-[a-z]+-[0-9a-f-]{36}$/.test(b.public_token)) return json({ error: "bad request" }, 400);
+        const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM pup_plaid WHERE ukey = ?").bind(me.uid).first();
+        if ((n?.n || 0) >= 6) return json({ error: "You can connect up to 6 banks." }, 400);
+        const j = await plaid(env, "/item/public_token/exchange", { public_token: b.public_token });
+        await env.DB.prepare("INSERT OR REPLACE INTO pup_plaid (item_id, ukey, enc, inst, cursor, created) VALUES (?, ?, ?, ?, NULL, ?)").bind(j.item_id, me.uid, await seal(env, j.access_token), String(b.inst || "Bank").slice(0, 60), Date.now()).run();
+        try { await plaidSync(env, me.uid); } catch (e) { console.log("first sync", e.message); }
+        return json(await plaidSummary(env, me.uid));
+      }
+      if (path === "/api/plaid/sync") { await plaidSync(env, me.uid); return json(await plaidSummary(env, me.uid)); }
+      if (path === "/api/plaid/unlink") {
+        const it = await env.DB.prepare("SELECT * FROM pup_plaid WHERE item_id = ? AND ukey = ?").bind(String(b.item_id || ""), me.uid).first();
+        if (!it) return json({ error: "not found" }, 404);
+        try { await plaid(env, "/item/remove", { access_token: await unseal(env, it.enc) }); } catch (e) { console.log("remove", e.message); }
+        await env.DB.batch(["pup_plaid", "pup_tx", "pup_accts"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE item_id = ? AND ukey = ?`).bind(it.item_id, me.uid)));
+        return json(await plaidSummary(env, me.uid));
+      }
+    } catch (e) {
+      console.log("plaid", e.message, JSON.stringify(e.plaid || {}).slice(0, 300));
+      const code = e.plaid?.error_code;
+      return json({ error: code === "ITEM_LOGIN_REQUIRED" ? "Your bank needs you to sign in again. Unlink and reconnect it." : code === "PRODUCT_NOT_READY" ? "Your bank is still sending transactions. Try again in a minute." : "The bank connection hit a snag. Try again soon." }, 502);
+    }
+    return json({ error: "not found" }, 404);
+  }
   if (path === "/api/delete-account") {
     const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE uid = ?").bind(me.uid).first();
-    if (!acct || !okPass(b.password) || !sameStr(await pwHash(b.password, acct.salt), acct.hash)) return json({ error: "That password isn't right." }, 401);
+    if (!acct || !okPass(b.password) || !sameStr(await pwHash(b.password, acct.salt), acct.hash)) return json({ error: "That password isn't right." }, 403);
+    if (plaidOn(env)) { const { results: its } = await env.DB.prepare("SELECT enc FROM pup_plaid WHERE ukey = ?").bind(me.uid).all(); for (const it of its) { try { await plaid(env, "/item/remove", { access_token: await unseal(env, it.enc) }); } catch {} } }
+    await env.DB.batch(["pup_plaid", "pup_tx", "pup_accts"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ukey = ?`).bind(me.uid)));
     await env.DB.batch(["pup_users", "pup_subs", "pup_sched", "pup_sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ${t === "pup_sessions" ? "uid" : "ukey"} = ?`).bind(me.uid))
       .concat([env.DB.prepare("DELETE FROM pup_accounts WHERE uid = ?").bind(me.uid)]));
     return json({ ok: true });
@@ -245,9 +371,11 @@ async function api(req, env, path) {
     return json({ ok: true, count: items.length });
   }
   if (path === "/api/test") {
+    if (await limited(env, "test:" + me.uid, 20, 3600_000)) return json({ error: "slow down" }, 429);
     return json({ sent: await sendTo(env, b.key, { title: String(b.title || "Pawsitive").slice(0, 100), body: String(b.body || "").slice(0, 200), tag: "test" }) });
   }
   if (path === "/api/steps") {
+    if (await limited(env, "ai:" + me.uid, 60, 3600_000)) return json({ steps: [] });
     const task = String(b.task || "").slice(0, 200);
     if (!task || !env.AI) return json({ steps: [] });
     try {
@@ -267,6 +395,7 @@ async function api(req, env, path) {
     } catch (e) { console.log("steps failed", String(e)); return json({ steps: [] }); }
   }
   if (path === "/api/ics") {
+    if (await limited(env, "ics:" + me.uid, 30, 3600_000)) return json({ error: "slow down" }, 429);
     if (typeof b.body !== "string" || !b.body.startsWith("BEGIN:VCALENDAR")) return json({ error: "bad request" }, 400);
     const id = crypto.randomUUID();
     const name = String(b.name || "pupper").replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 40) || "pupper";
@@ -279,8 +408,25 @@ async function api(req, env, path) {
   return json({ error: "not found" }, 404);
 }
 
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.plaid.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://*.plaid.com; frame-src https://cdn.plaid.com https://*.plaid.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+function harden(res) {
+  const r = new Response(res.body, res), h = r.headers;
+  h.set("x-content-type-options", "nosniff"); h.set("referrer-policy", "no-referrer"); h.set("x-frame-options", "DENY");
+  h.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+  h.set("permissions-policy", "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)");
+  h.set("cross-origin-opener-policy", "same-origin");
+  if ((h.get("content-type") || "").startsWith("text/html")) h.set("content-security-policy", CSP);
+  if ((h.get("content-type") || "").startsWith("application/json")) h.set("cache-control", "no-store");
+  return r;
+}
 export default {
-  async fetch(req, env) {
+  async fetch(req, env) { return harden(await route(req, env)); },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runReminders(env));
+  },
+};
+async function route(req, env) {
+  {
     const { pathname } = new URL(req.url);
     if (pathname === "/" || pathname === "/index.html") return asset("app.html", "text/html; charset=utf-8");
     if (pathname === "/manifest.webmanifest") return new Response(MANIFEST, { headers: { "content-type": "application/manifest+json" } });
@@ -297,11 +443,8 @@ export default {
       return new Response(row.body, { headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": `inline; filename="${ics[2]}"` } });
     }
     return new Response("Not found", { status: 404 });
-  },
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(runReminders(env));
-  },
-};
+  }
+}
 // Tries current Workers AI models in order, so one model being retired doesn't break the feature.
 async function aiRun(env, opts) {
 let last;
