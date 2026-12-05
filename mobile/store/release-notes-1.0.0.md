@@ -11,8 +11,9 @@ Worker account API.
   minSdk 24, targetSdk 36). Upload it in Play Console → Testing → Internal
   testing.
 - `pawsitive-1.0.0-universal.apk` — the same build as one installable APK,
-  v2-signed with the upload key (`CN=Pawsitive`), for sideloading on a test
-  phone. Enable "install unknown apps" for the browser or file manager first.
+  signed with the upload key (`CN=Pawsitive`, APK Signature Scheme v2 and v3),
+  for sideloading on a test phone. Enable "install unknown apps" for the
+  browser or file manager first.
 - `pawsitive-1.0.0-debug.apk` — debug build with WebView devtools enabled.
 
 ## iOS
