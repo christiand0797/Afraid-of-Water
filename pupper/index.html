@@ -29,7 +29,7 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
 .row{display:flex;gap:10px;align-items:center}.grow{flex:1}.mute{color:var(--mute);font-size:14px}
 .pri{background:var(--coral-bg);color:var(--on-coral)}.gold{background:var(--gold);color:#3b2a00}
 .view{display:none}.view.on{display:block;animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fxsp span{opacity:.5}.fxsp .bub{display:none}body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after{display:none}body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){box-shadow:0 0 0 3px color-mix(in srgb,var(--coral-line) 45%,transparent)}}
 /* Pixel handheld look */
 body.pixel{--r:3px}
 body.pixel .card,body.pixel .bubble,body.pixel .item,body.pixel .abox,body.pixel .auth .box{border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
@@ -627,20 +627,18 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:10;max-width:92vw}.undo[hidden]{display:none}.undo button{min-height:38px;background:var(--gold);color:#3b2a00}
 .fxsp{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .fxsp span{position:absolute;font-style:normal;opacity:0;animation:fxTw 5s ease-in-out infinite;text-shadow:0 0 6px currentColor}
-.fxsp .bub{position:absolute;bottom:-40px;border-radius:50%;border:2px solid color-mix(in srgb,var(--coral) 50%,#fff);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.55),rgba(255,255,255,.05));animation-name:fxBub;animation-timing-function:linear;animation-iteration-count:infinite;opacity:.75}
+.fxsp .bub{position:absolute;bottom:-40px;border-radius:50%;border:2px solid var(--coral-line);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.5),rgba(255,255,255,.05));animation-name:fxBub;animation-timing-function:linear;animation-iteration-count:infinite;opacity:.9}
 @keyframes fxTw{0%,100%{opacity:0;transform:translateY(8px) scale(.7) rotate(0)}50%{opacity:.95;transform:translateY(-6px) scale(1.1) rotate(20deg)}}
 @keyframes fxBub{to{transform:translateY(-112vh) scale(1.06)}}
 @keyframes fxHue{to{background-position:300% 0}}
 @keyframes fxSheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
-@keyframes fxPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16) saturate(1.25)}}
-body.fx-rainbow{--coral-bg:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);--on-coral:#241d16}
-body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){background:var(--coral-bg);background-size:300% 100%;animation:fxHue 8s linear infinite}
-body.fx-rainbow :is(.mbar i){background:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);background-size:300% 100%;animation:fxHue 8s linear infinite}
-body.fx-rainbow #hello{background:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:fxHue 8s linear infinite}
+@keyframes fxPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--coral-line) 60%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--coral-line) 0%,transparent)}}
+body.fx-rainbow{--fx-rb:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);--coral-bg:var(--fx-rb);--on-coral:#241d16}
+body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on,.mbar i){background:var(--fx-rb);background-size:300% 100%;animation:fxHue 8s linear infinite}
 body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){position:relative;overflow:hidden}
-body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-130%);animation:fxSheen 3.4s ease-in-out infinite;pointer-events:none}
+body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--on-coral) 55%,transparent) 50%,transparent 65%);transform:translateX(-130%);animation:fxSheen 3.4s ease-in-out infinite;pointer-events:none}
 body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){animation:fxPulse 2.8s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on),body.fx-rainbow #hello,body.fx-rainbow :is(.mbar i),body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after,body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on),.fxsp span,.fxsp .bub{animation:none}}
+
 </style>
 <nav class="tabs" id="tabs">
   <button data-v="home" class="on"><i>🏡</i>Home</button>
@@ -933,7 +931,7 @@ const fresh=()=>({ts:0,name:'',bones:10,
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],me:{acc:{}},money:{bills:[],owed:[],spent:[],budget:0}});
 function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=(Array.isArray(s.streaks)?s.streaks:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({days:{}},p));s.me=Object.assign({acc:{}},s.me);s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);
  const CLR=/^#[0-9a-f]{6}$/i,D=fresh();for(const k of ['fur','ear','eye','collar'])if(!CLR.test(s.look[k]||''))s.look[k]=D.look[k];for(const k of ['belly','hair'])if(s.look[k]&&!CLR.test(s.look[k]))delete s.look[k];
- if(!CLR.test(s.room.wall||''))s.room.wall=D.room.wall;if(!CLR.test(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!CLR.test(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!['off','rainbow','sparkle','shimmer','pulse','bubbles'].includes(s.theme.fx))s.theme.fx='off';if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
+ if(!CLR.test(s.room.wall||''))s.room.wall=D.room.wall;if(!CLR.test(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!CLR.test(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!OPTS.fx.some(o=>o[0]===s.theme.fx))s.theme.fx='off';if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
 
 let ref=null,timer=0;
@@ -1230,14 +1228,17 @@ function inkFor(x){const L=lumC(hex6(x));return 1.05/(L+.05)>=((L+.05)/(.0132+.0
 function mixHex(a,b,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 function fitInk(x,ink){const hex=hex6(x),ik=ink==='#fff'?'#ffffff':'#241d16',tgt=ik==='#ffffff'?'#000000':'#ffffff';let c=hex;for(let i=1;i<=10&&contrastC(c,ik)<4.5;i++)c=mixHex(hex,tgt,i/10);return c}
 function fitContrast(x,against,ratio){const hex=hex6(x),base=hex6(against),tgt=lumC(base)>.5?'#000000':'#ffffff';let c=hex;for(let i=1;i<=10&&contrastC(c,base)<ratio;i++)c=mixHex(hex,tgt,i/10);if(contrastC(c,base)>=ratio)return c;return contrastC(tgt,base)>=ratio?tgt:hex}
+function paintFx(fx){document.body.classList.remove('fx-rainbow','fx-sparkle','fx-shimmer','fx-pulse','fx-bubbles');
+ if(fx&&fx!=='off')document.body.classList.add('fx-'+fx);
+ const L=$('fxLayer');if(!L)return;
+ const SP=['#e0603f','#a87800','#2f9f8f','#8f5fd0','#d94f8f'];
+ L.innerHTML=fx==='sparkle'?[...Array(16)].map((_,i)=>`<span style="left:${(Math.random()*98).toFixed(1)}%;top:${(Math.random()*96).toFixed(1)}%;font-size:${(8+Math.random()*14).toFixed(0)}px;animation-delay:-${(Math.random()*6).toFixed(2)}s;color:${SP[i%5]}">✦</span>`).join(''):fx==='bubbles'?[...Array(12)].map((_,i)=>`<span class="bub" style="left:${(Math.random()*94).toFixed(1)}%;width:${(8+Math.random()*20).toFixed(0)}px;height:${(8+Math.random()*20).toFixed(0)}px;animation-delay:-${(Math.random()*9).toFixed(2)}s;animation-duration:${(7+Math.random()*5).toFixed(1)}s"></span>`).join(''):''}
 function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],r=document.documentElement.style;const z={n:'',l:'1.12',xl:'1.25'}[T.size||'n'];document.querySelector('main').style.zoom=z;
  const ac=T.accent||th.a,ink=inkFor(ac);r.setProperty('--coral',ac);r.setProperty('--on-coral',ink);r.setProperty('--coral-bg',fitInk(ac,ink));
  r.setProperty('--coral-line',fitContrast(ac,(th.dark||T.scheme==='dark'||(T.scheme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#26241e':'#fffaf3',3));r.setProperty('--sky',th.sky);r.setProperty('--grass',th.g);
  r.setProperty('--bg',th.dark?th.bg:`light-dark(${th.bg},#1b1a16)`);
  document.body.classList.toggle('pixel',T.style!=='smooth');
- document.body.classList.remove('fx-rainbow','fx-sparkle','fx-shimmer','fx-pulse','fx-bubbles');
- if(T.fx&&T.fx!=='off')document.body.classList.add('fx-'+T.fx);
- const fxL=$('fxLayer');if(fxL)fxL.innerHTML=T.fx==='sparkle'?[...Array(16)].map((_,i)=>`<span style="left:${(Math.random()*98).toFixed(1)}%;top:${(Math.random()*96).toFixed(1)}%;font-size:${(8+Math.random()*14).toFixed(0)}px;animation-delay:-${(Math.random()*6).toFixed(2)}s;color:${['#ffd36e','#ff9fb1','#9be0d8','#c9a8ff','#ffb38a'][i%5]}">✦</span>`).join(''):T.fx==='bubbles'?[...Array(12)].map((_,i)=>`<span class="bub" style="left:${(Math.random()*94).toFixed(1)}%;width:${(8+Math.random()*20).toFixed(0)}px;height:${(8+Math.random()*20).toFixed(0)}px;animation-delay:-${(Math.random()*9).toFixed(2)}s;animation-duration:${(7+Math.random()*5).toFixed(1)}s"></span>`).join(''):'';const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
+ paintFx(T.fx);const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
  r.colorScheme=th.dark?'dark':(T.scheme!=='auto'?T.scheme:'');
  const h=new Date().getHours(),bg=T.bg==='auto'?(h>=20||h<6?'night':(th.dark?'night':'meadow')):T.bg;
  const sc=$('scene');sc.className='scene bg-'+bg+(bg==='night'?' dk':'');
