@@ -1,5 +1,7 @@
-import re,json
-s=open('index.html').read()
+import re,json,os
+BASE=os.path.dirname(os.path.abspath(__file__))
+def rd(p): return open(os.path.join(BASE,p),encoding='utf-8').read()
+s=rd('index.html')
 def rep(a,b,cnt=1):
     global s
     assert s.count(a)==cnt,(a[:80],s.count(a))
@@ -18,7 +20,7 @@ rep('''  <div class="card">
     <h3 style="font-size:20px">Hard day corner</h3>''','''  <div class="card">
     <h3 style="font-size:20px">Reminders on your phone</h3>
     <p class="mute" id="nStatus" style="margin:4px 0 8px"></p>
-    <ol id="nSteps" class="mute" hidden style="margin:0 0 10px;padding-left:20px"><li>Tap the Share button at the bottom of Safari</li><li>Choose <b>Add to Home Screen</b>, then Add</li><li>Open Pupper from your Home Screen and come back here</li></ol>
+    <ol id="nSteps" class="mute" hidden style="margin:0 0 10px;padding-left:20px"><li>Tap the Share button at the bottom of Safari</li><li>Choose <b>Add to Home Screen</b>, then Add</li><li>Open Pawsitive from your Home Screen and come back here</li></ol>
     <button class="pri" id="nOn" style="width:100%">Turn on notifications</button>
     <button id="nTest" style="width:100%;margin-top:8px" hidden>Send a test notification</button>
     <label class="row" style="margin-top:12px"><input type="checkbox" id="nDaily" style="width:22px;height:22px;flex:none;accent-color:var(--coral)"><span class="grow">Daily hello from your puppy at</span><input type="time" id="nDailyAt" style="width:auto"></label>
@@ -58,10 +60,10 @@ rep('<nav class="tabs" id="tabs">','''<style>
 <nav class="tabs" id="tabs">''')
 # copy updates
 rep('Alarms ring while Pawsitive is open. Tap 📲 to also add it to your iPhone Calendar so your phone alerts you even when Pawsitive is closed.','With notifications on (in Me), reminders and alarms pop up on your phone even when Pawsitive is closed. Tap 📲 to also copy one into your iPhone Calendar.')
-rep('Reminders ring while Pawsitive is open; 📲 adds a daily alarm to your iPhone.','With notifications on, your phone reminds you at each dose time, even when Pupper is closed.')
+rep('Reminders ring while Pawsitive is open; 📲 adds a daily alarm to your iPhone.','With notifications on, your phone reminds you at each dose time, even when Pawsitive is closed.')
 # sync layer
 a=s.index('let ref=null,timer=0;');b=s.index("$('syncNote').textContent='Saved to your account, so it follows you to any device.'}catch{}})();")+len("$('syncNote').textContent='Saved to your account, so it follows you to any device.'}catch{}})();")
-s=s[:a]+open('/home/claude/pupper/sync.js').read()+s[b:]
+s=s[:a]+rd('sync.js')+s[b:]
 # AI steps
 a=s.index("try{const sample=window.claude?.use");b=s.index("}}catch{}",a)+len("}}catch{}")
 s=s[:a]+"try{const r=await api('steps',{task:t.t});if(Array.isArray(r.steps))steps=r.steps.filter(x=>typeof x==='string').slice(0,6)}catch{}"+s[b:]
@@ -76,8 +78,8 @@ rep("if(left<=0){clearInterval(tick);focusEnd=0;","if(left<=0){clearInterval(tic
 rep("$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;","$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;")
 # weather particles at end of applyTheme deco build
 # badge in renderHome
-rep(" $('homeUp').innerHTML=(parts.join('')"," badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')")
-mod=open('/home/claude/pupper/mod2.js').read()
+rep("moneyHome();$('homeUp').innerHTML=(parts.join('')","moneyHome(); badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')")
+mod=rd('mod2.js')
 rep("applyTheme();render();clockTick();",mod+"applyTheme();render();clockTick();")
-open('val/app.html','w').write(s)
+open(os.path.join(BASE,'app.html'),'w',encoding='utf-8',newline='\r\n').write(s)
 print(len(s))

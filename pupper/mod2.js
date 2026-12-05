@@ -10,31 +10,39 @@ function scheduleItems(){const out=[],now=Date.now();
   for(const e of S.events){if(!e.time||e.before<0||!occurs(e,ds))continue;const at=doseTime(e.time,ds)-e.before*6e4;
    if(at>now-6e4)out.push({id:e.id+'@'+ds,at,title:(e.kind==='alarm'?'⏰ ':e.kind==='appt'?'📅 ':'🔔 ')+e.t,body:(e.before?BEF[e.before]+' · ':'')+fmtT(e.time)+(i?' · '+fmtD(ds):'')})}
   for(const md of S.meds)for(const tm of md.times){const at=doseTime(tm,ds);if(at>now&&!takenNear(md,at))out.push({id:'med:'+md.id+'@'+ds+tm,at,title:'💊 Time for '+md.name,body:(md.dose?md.dose+' · ':'')+S.pup.name+' is cheering you on'})}
-  if(window.surpriseFor){const x=surpriseFor(ds);if(x){const at=new Date(parseD(ds));at.setHours(x.hour,x.min,0,0);if(+at>now)out.push({id:'surp@'+ds,at:+at,title:`${x.k[1]} A surprise delivery!`,body:`${S.pup.name} is holding something for you. Come see!`})}}
-  if(S.notif.affirm!==false&&window.affOfDay){const at=doseTime('08:30',ds);if(at>now)out.push({id:'affirm@'+ds,at,title:'Your daily reminder 💖',body:affOfDay(parseD(ds))})}
+  if(typeof surpriseFor==='function'){const x=surpriseFor(ds);if(x){const at=new Date(parseD(ds));at.setHours(x.hour,x.min,0,0);if(+at>now)out.push({id:'surp@'+ds,at:+at,title:`${x.k[1]} A surprise delivery!`,body:`${S.pup.name} is holding something for you. Come see!`})}}
+  if(S.notif.affirm!==false&&typeof affOf==='function'){const at=doseTime('08:30',ds);if(at>now)out.push({id:'affirm@'+ds,at,title:'Your daily reminder 💖',body:affOf(affDayIdx())})}
   if(S.notif.daily){const at=doseTime(S.notif.dailyAt||'10:00',ds);if(at>now)out.push({id:'daily@'+ds,at,title:S.pup.name+' misses you 🐶',body:['Got a minute for one tiny quest?','Drink some water with me?','Come say hi! My tail is wagging.','How are you feeling today?','You are doing better than you think.'][(parseD(ds).getDate())%5]})}}
  if(S.streaks&&S.streaks.length)for(let i=0;i<14;i++){const ds=addD(day(),i),at=doseTime(S.notif.streakAt||'20:00',ds);if(at<=now)continue;const left=S.streaks.filter(p=>i>0||!p.days[day()]);if(!left.length)continue;out.push({id:'stk@'+ds+left.length,at,title:'🔥 Keep your streaks going',body:'Still to send: '+left.slice(0,5).map(p=>p.name).join(', ')+(left.length>5?' and more':'')})}
  for(const md of S.meds)if(md.left!=null&&md.left<=5){const at=doseTime('10:00',addD(day(),doseTime('10:00')>now?0:1));out.push({id:'refill:'+md.id+'@'+day(at>now?undefined:undefined)+md.left,at,title:'💊 Refill '+md.name+' soon',body:'About '+md.left+' left. A quick call or app refill now saves stress later.'})}
  const C=cycleInfo();if(S.notif.cycle&&C.next){const at=doseTime('09:00',addD(C.next,-2));if(at>now)out.push({id:'cyc@'+C.next,at,title:'🌸 Period may start in about 2 days',body:'Maybe pack supplies. Be gentle with yourself.'})}
+ for(const b of (S.money.bills||[])){
+  if(!b.rep||b.rep==='none'){billRem(out,now,b,b.due);continue}
+  let ds=billDue(b),g=0;while(g++<40&&ds<=addD(day(),40)){billRem(out,now,b,ds);ds=nextRep(ds,b.rep)}}
+ for(const o of (S.money.owed||[])){if(o.paid||!o.due)continue;const at=doseTime('09:00',o.due);
+  if(at>now)out.push({id:'owe:'+o.id+'@'+o.due,at,title:((o.dir||'in')==='in'?'💸 ':'💸 You owe ')+o.t+(o.dir==='out'?'':' owes you'),body:fmtMoney(o.amt)+((o.dir||'in')==='in'?' · a gentle nudge is fine':' · due '+fmtD(o.due))})}
+ for(const p of (S.streaks||[])){const bd=stkBday(p);if(bd==null||bd>14)continue;
+  const at=doseTime('09:00',addD(day(),bd));
+  if(at>now)out.push({id:'bday:'+p.id+'@'+bd,at,title:'🎂 '+(bd===0?p.name+"'s birthday is today":p.name+"'s birthday in "+bd+' days'),body:bd===0?'Send something sweet 💛':'A little plan now keeps it easy.'})}
  return out.sort((a,b)=>a.at-b.at).slice(0,450)}
 async function pushSchedule(){if(!S.notif.on)return;try{await api('schedule',{items:scheduleItems()})}catch{}}
 async function subscribe(){const {key}=await api('vapid');let sub=await swReg.pushManager.getSubscription();
  if(!sub)sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});await api('subscribe',{sub:sub.toJSON()})}
 async function resync(){if(S.notif.on&&permOK()&&swReg?.pushManager){try{await subscribe();await pushSchedule()}catch{}}}
 async function enableNotif(){
- if(isIOS&&!standalone){$('nSteps').hidden=false;notifUI();return toast('First add Pupper to your Home Screen')}
+ if(isIOS&&!standalone){$('nSteps').hidden=false;notifUI();return toast('First add Pawsitive to your Home Screen')}
  if(!('Notification' in window)||!swReg||!swReg.pushManager)return toast("This browser can't show notifications");
  const perm=await Notification.requestPermission();
- if(perm!=='granted'){notifUI();return toast('Notifications are blocked. Allow them in Settings → Notifications → Pupper')}
+ if(perm!=='granted'){notifUI();return toast('Notifications are blocked. Allow them in Settings → Notifications → Pawsitive')}
  try{await subscribe();S.notif.on=true;save();await pushSchedule();
   await api('test',{title:S.pup.name+' says hi! 🐶',body:"Notifications are on. I'll remind you about your stuff."});toast('Notifications on!');chime()}
  catch{toast("Couldn't turn on notifications. Try again in a moment.")}
  notifUI()}
 function notifUI(){const on=S.notif.on&&permOK(),st=$('nStatus');if(!st)return;
- if(on)st.textContent='On. Reminders, alarms, meds and your daily hello pop up on your phone even when Pupper is closed.';
- else if(isIOS&&!standalone){st.textContent='To get reminders on your iPhone, first add Pupper to your Home Screen (iOS 16.4 or newer).';$('nSteps').hidden=false}
- else if('Notification' in window&&Notification.permission==='denied')st.textContent='Notifications are blocked. Turn them on in your phone Settings → Notifications → Pupper.';
- else st.textContent='Off. Turn them on so reminders reach you when Pupper is closed.';
+ if(on)st.textContent='On. Reminders, alarms, meds and your daily hello pop up on your phone even when Pawsitive is closed.';
+ else if(isIOS&&!standalone){st.textContent='To get reminders on your iPhone, first add Pawsitive to your Home Screen (iOS 16.4 or newer).';$('nSteps').hidden=false}
+ else if('Notification' in window&&Notification.permission==='denied')st.textContent='Notifications are blocked. Turn them on in your phone Settings → Notifications → Pawsitive.';
+ else st.textContent='Off. Turn them on so reminders reach you when Pawsitive is closed.';
  $('nOn').textContent=on?'Notifications are on ✓':'Turn on notifications';$('nOn').disabled=on;$('nTest').hidden=!on;
  $('nDaily').checked=!!S.notif.daily;$('nCyc').checked=!!S.notif.cycle;if(document.activeElement!==$('nDailyAt'))$('nDailyAt').value=S.notif.dailyAt||'10:00'}
 function notifBanner(){return S.notif.on&&permOK()?'':'<button class="chip" data-gonotif="1" style="margin-bottom:6px">🔔 Turn on phone reminders</button>'}
@@ -76,7 +84,7 @@ async function getWeather(){const W=S.wx;if(W.lat==null)return;
  const j=await fetch(u).then(r=>r.json());if(!j.current)throw 0;WX={t:Date.now(),unit:W.unit,cur:j.current,daily:j.daily};try{localStorage.setItem('pupper-wx',JSON.stringify(WX))}catch{}applyTheme();renderWx()}
 function locate(){if(!navigator.geolocation)return toast('Location is not available here');$('wStatus').textContent='Finding you…';
  navigator.geolocation.getCurrentPosition(p=>{S.wx.on=true;S.wx.lat=+p.coords.latitude.toFixed(2);S.wx.lon=+p.coords.longitude.toFixed(2);save();getWeather().then(()=>toast('Weather is on ☀️')).catch(()=>toast("Couldn't load the weather"))},
-  ()=>{$('wStatus').textContent='Location was blocked. Allow it in Settings → Privacy & Security → Location Services → Safari Websites (or Pupper).'},{timeout:15000,maximumAge:36e5})}
+  ()=>{$('wStatus').textContent='Location was blocked. Allow it in Settings → Privacy & Security → Location Services → Safari Websites (or Pawsitive).'},{timeout:15000,maximumAge:36e5})}
 function advice(c,hi,lo,rain){const f=S.wx.unit==='c'?x=>x*9/5+32:x=>x;
  if(isSnow(c))return'Snow! Warm socks and a cozy drink. I want to play in it!';if(rain>=50||isRain(c))return'Grab an umbrella or a hood today ☔';
  if(f(lo)<35)return'Brr! Bundle up in your warmest coat.';if(f(hi)>88)return'Hot one! Drink extra water and find some shade.';if(f(hi)>=60&&rain<30)return'Lovely out. A short walk would feel nice.';return'Maybe bring a light jacket.'}
