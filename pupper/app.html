@@ -1802,16 +1802,18 @@ function chatURL(p){const a=APPS[p.app]||APPS.text,h=String(p.handle||'').trim()
 let hand=null;
 function recordHand(app,ids){hand={app,ids:(ids||[]).slice(),t:Date.now()};try{sessionStorage.setItem('paws-hand',JSON.stringify(hand))}catch{}}
 function handOff(app,ids,url){recordHand(app,ids);location.href=url||(APPLAUNCH[app]||APPLAUNCH.snap)}
-function markIds(ids,on){const t=on||day();let n=0;for(const id of ids){const p=(S.streaks||[]).find(x=>x.id===id);if(p&&!(p.days&&p.days[t])){(p.days=p.days||{})[t]=1;n++}}return n}
+function markIds(ids,on,t){t=t||on||day();let n=0;for(const id of ids){const p=(S.streaks||[]).find(x=>x.id===id);if(p&&!(p.days&&p.days[t])){(p.days=p.days||{})[t]=1;n++}}return n}
+function markSent(ids,on){const t=on||day(),before={streaks:JSON.parse(JSON.stringify(S.streaks||[])),habits:S.stats.habits};
+ const n=markIds(ids,t);if(!n)return null;
+ S.stats.habits+=n;save();renderStreaks();renderStkHome();renderFriendsExtras();
+ return {n,undo(){S.streaks=before.streaks;S.stats.habits=before.habits;save();renderStreaks();renderStkHome();renderFriendsExtras()}}}
 function handBack(){let h=hand;try{const j=JSON.parse(sessionStorage.getItem('paws-hand')||'null');if(j)h=j}catch{}
  try{sessionStorage.removeItem('paws-hand')}catch{}hand=null;
  const age=h?Date.now()-(h.t||0):0;
  if(!h||age<1200||age>18e5)return false;
- const t=day(new Date(h.t)),before=JSON.parse(JSON.stringify(S.streaks||[]));
- const n=markIds(h.ids||[],t);
- if(!n)return false;
- S.stats.habits+=n;save();renderStreaks();renderStkHome();renderFriendsExtras();
- sfx('success');toast(n+' sent ✓ streaks safe');undoable('Undo sent',()=>{S.streaks=before;save();renderStreaks();renderStkHome();renderFriendsExtras()});
+ const r=markSent(h.ids||[],day(new Date(h.t)));
+ if(!r)return false;
+ sfx('success');toast(r.n+' sent ✓ streaks safe');undoable('Undo sent',r.undo);
  return true}
 function renderMyAcc(){const el=$('myAccList');if(!el||el.contains(document.activeElement))return;const A=S.me.acc||{};
  el.innerHTML=Object.keys(APPS).filter(k=>k!=='call').map(k=>{const a=APPS[k],num=k==='text'||k==='whatsapp';
@@ -1843,6 +1845,7 @@ function renderStreaks(){const L=S.streaks||[],t=day(),done=p=>!!(p.days&&p.days
    <div class="t" data-stkedit="${p.id}" title="Tap to edit">${esc(p.name)}</div>
    <span class="mute" style="font-size:13px">${esc(bits.join(' · '))}</span>
    ${late?'<div class="mute" style="font-size:13px">💛 A quick hi would make their day</div>':''}
+   ${!link?`<div class="mute" style="font-size:12px">${p.handle?'That handle has no chat link':'Tap to add their handle, then the chat opens'}</div>`:''}
    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${link?`<a href="${link}" target="_blank" rel="noopener" data-stkopen="${p.id}" class="mini" style="display:inline-flex;align-items:center;padding:0 10px;border:2px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:800;min-height:34px">Open</a>`:''}<button class="mini ${on?'pri':''}" data-stk="${p.id}">${on?'Sent ✓':'Sent?'}</button><button class="mini" data-stkdel="${p.id}" aria-label="Remove">✕</button></div></div></div>`}).join('')
  :'<p class="mute">Keep streaks and friendships going without the stress. Add someone below.</p>'}
 let stkEdit=null;
@@ -2068,12 +2071,11 @@ function applyImport(list,defApp){
  return {added,merged}}
 function leftToday(){const t=day();return (S.streaks||[]).filter(p=>!(p.days&&p.days[t])).length}
 function markAll(app){
- const t=day(),before=JSON.parse(JSON.stringify(S.streaks||[]));
- const n=markIds((S.streaks||[]).filter(p=>(!app||(p.app||'snap')===app)&&!(p.days&&p.days[t])).map(p=>p.id),t);
- if(!n){sfx('toggle');toast(app?'That app is all caught up ✓':'Everyone is done today ✓');return}
- S.stats.habits+=n;save();renderStreaks();renderStkHome();renderFriendsExtras();
- if(n>0)reward(Math.min(12,n*2),Math.min(12,n),`${n} sent ✓ streaks safe`);
- undoable(`Marked ${n} sent`,()=>{S.streaks=before;save();renderStreaks();renderStkHome();renderFriendsExtras()});
+ const t=day();
+ const r=markSent((S.streaks||[]).filter(p=>(!app||(p.app||'snap')===app)&&!(p.days&&p.days[t])).map(p=>p.id),t);
+ if(!r){sfx('toggle');toast(app?'That app is all caught up ✓':'Everyone is done today ✓');return}
+ reward(Math.min(12,r.n*2),Math.min(12,r.n),`${r.n} sent ✓ streaks safe`);
+ undoable(`Marked ${r.n} sent`,r.undo);
  act('dance',1);sfx('success')}
 function renderStkHome(){
  const el=$('stkHome');if(!el)return;
