@@ -1180,7 +1180,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function hearts(n){const box=$('pupbox');for(let i=0;i<n;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';
  h.style.left=(35+Math.random()*30)+'%';h.style.top=(30+Math.random()*20)+'%';h.style.animationDelay=i*.12+'s';box.appendChild(h);setTimeout(()=>h.remove(),1600)}}
 function reward(b,xp,msg){const l0=level();S.bones+=b;S.pup.xp+=xp;S.pup.joy=Math.min(100,S.pup.joy+b/2);const l1=level();
- if(l1>l0){toast(`${S.pup.name} grew up! Now: ${LVL[l1]} 🎉`);sfx('levelup');setTimeout(()=>act('dance',1),300)}else{toast(`${msg} +${b}🦴`);setTimeout(()=>act(pick(['hop','wave','love']),1),200)}
+ if(l1>l0){toast(`${S.pup.name} grew up! Now: ${LVL[l1]} 🎉`);setTimeout(()=>sfx('levelup'),420);setTimeout(()=>act('dance',1),300)}else{toast(`${msg} +${b}🦴`);setTimeout(()=>act(pick(['hop','wave','love']),1),200)}
  hearts(3);save();render()}
 const SZ={1:['Tiny',5],2:['Medium',10],3:['Big',20]};
 
@@ -1305,7 +1305,7 @@ $('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if
 $('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';sfx('pop');save();render()};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hair],[data-place],[data-belly],[data-species],[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
- if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;sfx('success');t.done=true;t.doneOn=day();S.stats.quests++;logDay('q');S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
+ if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done){sfx('toggle');return}t.done=true;sfx('success');t.doneOn=day();S.stats.quests++;logDay('q');S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
  else if(d.del){const i=S.tasks.findIndex(x=>x.id===d.del),it=S.tasks[i];S.tasks.splice(i,1);save();render();undoable('Quest removed',()=>S.tasks.splice(i,0,it))}
  else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];sfx('toggle');save();render()}else{h.days[day()]=1;S.stats.habits++;logDay('h');sfx('success');reward(4,4,'Nice!')}}
  else if(d.hdel){const i=S.habits.findIndex(x=>x.id===d.hdel),it=S.habits[i];S.habits.splice(i,1);save();render();undoable('Habit removed',()=>S.habits.splice(i,0,it))}
@@ -1722,7 +1722,7 @@ $('giftBtn').onclick=()=>{if(S.gift===day())return;S.gift=day();giftOpen=true;co
 function jarUI(){const today=S.jar.filter(j=>j.d===day()).length;$('jarCount').textContent=S.jar.length?`${S.jar.length} good thing${S.jar.length==1?'':'s'} in the jar${today?` · ${today} today`:''}`:'The jar is empty. Add the first one!'}
 $('jarForm').onsubmit=e=>{e.preventDefault();const t=$('jarIn').value.trim();if(!t)return;const today=S.jar.filter(j=>j.d===day()).length;S.jar.push({t,d:day()});sfx('pop');logDay('g');S.jar=S.jar.slice(-1000);$('jarIn').value='';S.stats.good++;
  if(today<3)reward(3,2,'Into the jar!');else{toast('Into the jar! 🫙');save();jarUI()}};
-$('jarShake').onclick=()=>{if(!S.jar.length)return toast('Add something good first');const j=pick(S.jar),o=$('jarOut');o.hidden=false;o.textContent=`“${j.t}” · ${fmtD(j.d)}`;act('tilt');sfx('sparkle')};
+$('jarShake').onclick=()=>{if(!S.jar.length){sfx('error');return toast('Add something good first')}const j=pick(S.jar),o=$('jarOut');o.hidden=false;o.textContent=`“${j.t}” · ${fmtD(j.d)}`;act('tilt');sfx('sparkle')};
 S.visits[day()]=1;
 // ===== money: bills, who owes who, gentle budgeting =====
 const MCATS=['🏠 Home','🛒 Groceries','🍔 Food out','🚗 Transport','💊 Health','🎁 Gifts','🐾 Pet','✨ Fun','📄 Bills','📦 Other'];
@@ -1971,7 +1971,7 @@ document.addEventListener('visibilitychange',()=>{
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sfx)return sfx(b.dataset.sfx);
  if(b.closest('.tabs'))return sfx('swipe');
- if(b.matches('[data-buy],[data-decor],[data-place],[data-done],[data-hab],[data-mood],[data-markall],[data-trick],[data-bpay],[data-opay],[data-take],#aTook,#feed,#hpFeed,#play,#oneThing,#impPasteGo,#copyBk,#restoreBtn,#waterPlus,#giftBtn,#jarShake,#surpBtn,#stkAll,#affSaid'))return;
+ if(b.matches('[data-buy],[data-decor],[data-place],[data-done],[data-hab],[data-mood],[data-markall],[data-trick],[data-bpay],[data-opay],[data-take],[data-stk],#aTook,#feed,#hpFeed,#play,#oneThing,#impPasteGo,#copyBk,#restoreBtn,#waterPlus,#giftBtn,#jarShake,#surpBtn,#stkAll,#affSaid'))return;
  if(b.closest('form'))return;sfx('tap')},true);
 applyTheme();render();clockTick();setTimeout(checkAlarms,1500);
 setInterval(()=>{if(!focusEnd&&!busy){render()}},60000);
