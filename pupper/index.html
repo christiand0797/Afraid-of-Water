@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#c9d8c5" id="tc">
 <title>Pawsitive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Fredoka:wght@500;700&family=Patrick+Hand&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Fredoka:wght@500;700&family=Patrick+Hand&family=Dancing+Script:wght@700&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, encouraging, never guilt-trippy — a friend, not a boss
    IDEA: a pocket virtual-pet game where real-life chores feed and grow the puppy
@@ -30,6 +30,30 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
 .pri{background:var(--coral);color:#fff}.gold{background:var(--gold);color:#3b2a00}
 .view{display:none}.view.on{display:block;animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Pixel handheld look */
+body.pixel{--r:3px}
+body.pixel .card,body.pixel .bubble,body.pixel .item,body.pixel .abox,body.pixel .auth .box{border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
+body.pixel .bubble::after{display:none}
+body.pixel button{border:3px solid var(--ink);border-radius:4px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.35)}
+body.pixel button:active{box-shadow:inset 3px 3px 0 rgba(0,0,0,.22);transform:translate(1px,1px)}
+body.pixel .tabs button,body.pixel .sw button,body.pixel .chk{box-shadow:none}
+body.pixel .tabs button{border:0}
+body.pixel input,body.pixel textarea,body.pixel select{border:3px solid var(--ink);border-radius:4px}
+body.pixel .chip{border:2px solid var(--ink);border-radius:4px}
+body.pixel .bar{border:2px solid var(--ink);border-radius:2px;height:16px}
+body.pixel .bar i{border-radius:0;background-image:repeating-linear-gradient(90deg,transparent 0 7px,rgba(0,0,0,.18) 7px 9px)}
+body.pixel .chk{border-radius:3px}
+body.pixel .tabs{border-top:4px solid var(--ink)}
+body.pixel .toast{border-radius:4px;border:3px solid var(--bg)}
+body.pixel .scene{border-bottom:6px solid var(--ink);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--ink) 25%,transparent)}
+body.pixel .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;background:repeating-conic-gradient(rgba(0,0,0,.07) 0 25%,transparent 0 50%) 0 0/12px 12px}
+body.pixel .sun,body.pixel .moon{border-radius:0;clip-path:polygon(30% 0,70% 0,70% 10%,90% 10%,90% 30%,100% 30%,100% 70%,90% 70%,90% 90%,70% 90%,70% 100%,30% 100%,30% 90%,10% 90%,10% 70%,0 70%,0 30%,10% 30%,10% 10%,30% 10%)}
+body.pixel .cloud,body.pixel .cloud::before{border-radius:0}
+body.pixel .flake,body.pixel .drop{border-radius:0}
+body.pixel .ring,body.pixel .ring>div,body.pixel .cring,body.pixel .cring>div,body.pixel .breath{border-radius:12px}
+body.pixel .dec svg,body.pixel .item svg{shape-rendering:crispEdges}
+body.pixel .eh,body.pixel .ec,body.pixel .brow,body.pixel .mouth path,body.pixel .tongue path:first-child{stroke-width:6}
+body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:center;transform:scale(1.15)}
 </style>
 </head>
 <body>
@@ -375,6 +399,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <h3 style="margin-top:20px">App theme</h3>
     <div class="themes" id="themes"></div>
     <div class="lab">Accent color</div><div class="sw"><input type="color" id="accC" aria-label="Accent color"><button id="accReset" class="mini" style="width:auto;border-radius:12px;box-shadow:none">Theme default</button></div>
+    <div class="lab">Look</div><div class="seg" id="g-style"></div>
     <div class="lab">Font</div><div class="seg" id="g-font"></div>
     <div class="lab">Roundness</div><input type="range" id="round" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
     <div class="lab">Light or dark</div><div class="seg" id="g-scheme"></div>
@@ -418,8 +443,8 @@ const EYES=['#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6'];
 const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222'];
 const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask']],
  tail:[['curly','Curly'],['fluffy','Fluffy'],['stubby','Stubby']],bg:[['auto','Auto day/night'],['meadow','Meadow'],['beach','Beach'],['room','Cozy room'],['snow','Snowy'],['night','Starry night']],
- font:[['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
-const FONTS={friendly:['Nunito','"Baloo 2"'],bubbly:['Fredoka','Fredoka'],hand:['"Patrick Hand"','"Patrick Hand"'],clean:['system-ui','system-ui']};
+ style:[['pixel','Pixel handheld'],['smooth','Smooth']],font:[['pixel','Pixel'],['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
+const FONTS={pixel:['"Pixelify Sans"','"Pixelify Sans"'],friendly:['Nunito','"Baloo 2"'],bubbly:['Fredoka','Fredoka'],hand:['"Patrick Hand"','"Patrick Hand"'],clean:['system-ui','system-ui']};
 const THEMES=[{id:'earth',n:'Terracotta & sage',a:'#c2683d',sky:'#c9d8c5',g:'#8a9a5b',bg:'#f6efe6'},{id:'canyon',n:'Red canyon',a:'#b3472f',sky:'#f2cfae',g:'#a8693f',bg:'#fbf1e7'},
  {id:'desert',n:'Desert sand',a:'#b5653a',sky:'#f0dcc0',g:'#c9a66b',bg:'#faf3e8'},{id:'forest',n:'Forest moss',a:'#5f7f4a',sky:'#d3dfc9',g:'#6b8f4e',bg:'#f3f4ec'},
  {id:'clay',n:'Clay & cream',a:'#a0522d',sky:'#ead7c3',g:'#9c8c5a',bg:'#fbf5ee'},{id:'stone',n:'River stone',a:'#6f7f86',sky:'#d9dfdc',g:'#8c9a7b',bg:'#f2f1ec'},
@@ -496,7 +521,7 @@ const WALLS=['#ffd9c7','#d4f2e2','#e4dcff','#d6ecff','#fff1c2','#ffd6e8','#3b3f6
 const fresh=()=>({ts:0,name:'',bones:10,
   pup:{name:'Biscuit',food:80,joy:80,xp:0,last:Date.now(),wear:[],owned:[],played:0,persona:'playful',snack:'peanut butter',born:day()},
   look:{fur:'#f2c48d',ear:'#b97a4a',earStyle:'floppy',pattern:'patch',tail:'curly',eye:'#3a2a22',collar:'#c2683d'},
-  theme:{id:'earth',accent:'',font:'friendly',round:16,scheme:'auto',bg:'auto',sound:'on'},
+  theme:{id:'earth',style:'pixel',accent:'',font:'pixel',round:16,scheme:'auto',bg:'auto',sound:'on'},
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[]});
@@ -563,7 +588,7 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04;
   :'<path class="tail" d="M148 152 q26 -6 24 -32 q-2 -10 -10 -8" stroke="var(--ear)" stroke-width="11" fill="none" stroke-linecap="round"/>';
  const P=L.pattern,socks=P==='socks'?'var(--ear)':'#fff1de';
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="194" rx="62" ry="8" fill="rgba(0,0,0,.15)"/>
- <g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
+ ${S.theme.style!=='smooth'?'<defs><filter id="px" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-10" y="-30" width="220" height="240"><feFlood x="-9" y="-29" width="1.2" height="1.2"/><feComposite x="-10" y="-30" width="3.2" height="3.2"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1.6"/></filter></defs>':''}<g ${S.theme.style!=='smooth'?'filter="url(#px)"':''}><g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
  ${layer(wear,BACKW)}${tail}
  <ellipse cx="100" cy="152" rx="52" ry="38" fill="var(--fur)"/><ellipse cx="100" cy="160" rx="30" ry="24" fill="#fff1de" opacity=".85"/>
  ${P==='spots'?'<ellipse cx="66" cy="144" rx="11" ry="8" fill="var(--ear)"/><ellipse cx="134" cy="160" rx="9" ry="7" fill="var(--ear)"/><ellipse cx="128" cy="136" rx="6" ry="5" fill="var(--ear)"/>':''}
@@ -583,7 +608,7 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04;
  <ellipse class="yawn" cx="100" cy="121" rx="8" ry="10" fill="#6b2f36"/>
  <circle class="cheek" cx="70" cy="106" r="7" fill="#ffb3b3"/><circle class="cheek" cx="130" cy="106" r="7" fill="#ffb3b3"/>
  ${wearSVG(wear)}</g>
- <text class="zz" x="146" y="48" font-size="20" font-weight="800" fill="#7b6cff">z z</text></g></g></g></svg>`}
+ <text class="zz" x="146" y="48" font-size="20" font-weight="800" fill="#7b6cff">z z</text></g></g></g></g></svg>`}
 function pupVars(el){const L=S.look;el.style.setProperty('--fur',L.fur);el.style.setProperty('--ear',L.ear);el.style.setProperty('--eye',L.eye);el.style.setProperty('--collar',L.collar)}
 
 // ---- actions & behaviour ----
@@ -612,7 +637,7 @@ const SZ={1:['Tiny',5],2:['Medium',10],3:['Big',20]};
 function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],r=document.documentElement.style;
  r.setProperty('--coral',T.accent||th.a);r.setProperty('--sky',th.sky);r.setProperty('--grass',th.g);
  r.setProperty('--bg',th.dark?th.bg:`light-dark(${th.bg},#1b1a16)`);
- const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
+ document.body.classList.toggle('pixel',T.style!=='smooth');const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
  r.colorScheme=T.scheme!=='auto'?T.scheme:(th.dark?'dark':'');
  const h=new Date().getHours(),bg=T.bg==='auto'?(h>=20||h<6?'night':(th.dark?'night':'meadow')):T.bg;
  const sc=$('scene');sc.className='scene bg-'+bg+(bg==='night'?' dk':'');
@@ -651,7 +676,7 @@ function renderStudio(){const L=S.look,T=S.theme,p=S.pup;const pv=$('preview');p
  const SC={head:'Hats',face:'Glasses',neck:'Neck',body:'Outfits',back:'Capes & wings'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  $('shop').innerHTML=SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
- $('g-bg').innerHTML=segHTML('bg',T.bg);$('g-font').innerHTML=segHTML('font',T.font);$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('g-sound').innerHTML=segHTML('sound',T.sound);
+ $('g-bg').innerHTML=segHTML('bg',T.bg);$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'pixel');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('g-sound').innerHTML=segHTML('sound',T.sound);
  $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
  $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round}
 function render(){decay();const p=S.pup,lv=level();
