@@ -8,7 +8,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$ROOT/bundletool.jar}"
 AAB="${1:-$ROOT/android/app/build/outputs/bundle/release/app-release.aab}"
-OUT="${2:-$ROOT/dist/pawsitive-1.0.0-universal.apk}"
+VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*"\([^"]*\)".*/\1/p' "$ROOT/android/app/build.gradle" | head -1)"
+VERSION="${VERSION:-1.0.0}"
+OUT="${2:-$ROOT/dist/pawsitive-$VERSION-universal.apk}"
 APKS="${TMPDIR:-/tmp}/pawsitive-universal.apks"
 
 # Java needs Windows paths under Git Bash; cygpath is a no-op elsewhere.
@@ -33,7 +35,20 @@ if [ ! -f "$AAB" ]; then
 fi
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-${LOCALAPPDATA:+$LOCALAPPDATA/Android/Sdk}}}"
-APKSIGNER_JAR="$(ls -d "$SDK"/build-tools/*/lib/apksigner.jar 2>/dev/null | sort -V | tail -1 || true)"
+APKSIGNER_JAR=""
+BEST_BUILD_TOOLS=0
+for jar in "$SDK"/build-tools/*/lib/apksigner.jar; do
+  [ -f "$jar" ] || continue
+  version="$(basename "$(dirname "$(dirname "$jar")")")"
+  major="${version%%.*}"; rest="${version#*.}"; minor="${rest%%.*}"; patch="${rest#*.}"
+  patch="${patch%%[!0-9]*}"; major="${major:-0}"; minor="${minor:-0}"; patch="${patch:-0}"
+  case "$major$minor$patch" in *[!0-9]*|'') continue ;; esac
+  key=$((10#$major * 1000000 + 10#$minor * 1000 + 10#$patch))
+  if [ "$key" -gt "$BEST_BUILD_TOOLS" ]; then
+    BEST_BUILD_TOOLS=$key
+    APKSIGNER_JAR="$jar"
+  fi
+done
 if [ -z "$APKSIGNER_JAR" ]; then
   echo "apksigner.jar not found under $SDK/build-tools (set ANDROID_HOME)" >&2
   exit 1
