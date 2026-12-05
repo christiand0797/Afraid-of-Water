@@ -17,6 +17,8 @@ jobs:
   android:
     name: Android App Bundle
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,13 +42,13 @@ jobs:
       - run: npm run sync:android
 
       - name: Decode signing key
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/pawsitive.keystore"
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/mobile/android/pawsitive.keystore"
 
       - name: Build release bundle and debug APK
         working-directory: mobile/android
         env:
-          PAWS_ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/pawsitive.keystore', runner.temp) || '' }}
+          PAWS_ANDROID_KEYSTORE: ${{ github.workspace }}/mobile/android/pawsitive.keystore
           PAWS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           PAWS_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           PAWS_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}

@@ -6,7 +6,8 @@ def releaseKeystore = System.getenv("PAWS_ANDROID_KEYSTORE")
 def releaseStorePassword = System.getenv("PAWS_ANDROID_KEYSTORE_PASSWORD")
 def releaseKeyAlias = System.getenv("PAWS_ANDROID_KEY_ALIAS")
 def releaseKeyPassword = System.getenv("PAWS_ANDROID_KEY_PASSWORD")
-def hasReleaseSigning = releaseKeystore && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+def releaseKeystoreFile = releaseKeystore ? file(releaseKeystore) : null
+def hasReleaseSigning = releaseKeystoreFile && releaseKeystoreFile.exists() && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
 android {
     namespace = "com.christiand0797.pawsitive"
@@ -27,7 +28,7 @@ android {
     signingConfigs {
         release {
             if (hasReleaseSigning) {
-                storeFile file(releaseKeystore)
+                storeFile releaseKeystoreFile
                 storePassword releaseStorePassword
                 keyAlias releaseKeyAlias
                 keyPassword releaseKeyPassword
