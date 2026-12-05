@@ -978,8 +978,28 @@ function tone(f1,f2,dur,type='triangle',vol=.12,delay=0){if(S.theme.sound!=='on'
   const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}catch{}}
 const woof=()=>{const sp=S.look.species||'dog';if(sp==='cat'){tone(500,900,.18,'sine',.09);tone(900,520,.28,'sine',.09,.18)}else if(sp==='bird'){tone(2200,2800,.07,'sine',.07);tone(2400,3000,.07,'sine',.07,.1);tone(2600,3200,.08,'sine',.07,.2)}else if(sp==='dog'){tone(420,220,.12,'sawtooth',.07);tone(460,240,.14,'sawtooth',.07,.16)}else{tone(700,1100,.08,'triangle',.08);tone(900,1300,.08,'triangle',.08,.12)}};
-const boop=()=>tone(600,900,.12);
+const boop=()=>{tone(620,940,.1,'sine',.06);tone(930,1200,.07,'sine',.035,.05)};
 const chime=()=>{tone(660,660,.15,'sine',.1);tone(880,880,.2,'sine',.1,.12);tone(1320,1320,.3,'sine',.08,.24)};
+function noiseBurst(dur=.1,vol=.05,delay=0,freq=1500,q=.9){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const t0=ac.currentTime+delay,len=Math.max(1,Math.ceil(ac.sampleRate*dur)),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+ const g=ac.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+ src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t0);src.stop(t0+dur)}catch{}}
+// small, soft, synthesized effects: no audio files to load
+const SFX={
+ tap:()=>tone(620,900,.055,'sine',.045),
+ pop:()=>tone(340,700,.09,'triangle',.055),
+ coin:()=>{tone(988,988,.07,'triangle',.06);tone(1319,1319,.14,'triangle',.05,.07)},
+ success:()=>[523,659,784].forEach((f,i)=>tone(f,f*1.01,.12,'sine',.06,i*.07)),
+ levelup:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f*1.02,.17,'triangle',.07,i*.09)),
+ error:()=>{tone(260,170,.13,'square',.04);tone(200,140,.11,'square',.035,.09)},
+ swipe:()=>noiseBurst(.09,.028,0,1100,1.3),
+ crunch:()=>{noiseBurst(.05,.075,0,2600,1);noiseBurst(.05,.06,.08,2000,1);noiseBurst(.04,.05,.16,2400,1)},
+ heart:()=>{tone(880,1180,.1,'sine',.05);tone(1100,1500,.14,'sine',.04,.09)},
+ sparkle:()=>[1250,1550,1900].forEach((f,i)=>tone(f,f*1.04,.08,'sine',.035,i*.045)),
+ toggle:()=>tone(760,540,.07,'triangle',.045)};
+const sfx=n=>{if(S.theme.sound!=='on')return;const f=SFX[n];if(f)try{f()}catch{}};
 
 // ---- puppy drawing ----
 const level=()=>Math.min(LVL.length-1,Math.floor(Math.sqrt(S.pup.xp/40)));
@@ -1225,7 +1245,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function hearts(n){const box=$('pupbox');for(let i=0;i<n;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';
  h.style.left=(35+Math.random()*30)+'%';h.style.top=(30+Math.random()*20)+'%';h.style.animationDelay=i*.12+'s';box.appendChild(h);setTimeout(()=>h.remove(),1600)}}
 function reward(b,xp,msg){const l0=level();S.bones+=b;S.pup.xp+=xp;S.pup.joy=Math.min(100,S.pup.joy+b/2);const l1=level();
- if(l1>l0){toast(`${S.pup.name} grew up! Now: ${LVL[l1]} 🎉`);chime();setTimeout(()=>act('dance'),300)}else{toast(`${msg} +${b}🦴`);boop();setTimeout(()=>act(pick(['hop','wave','love'])),200)}
+ if(l1>l0){toast(`${S.pup.name} grew up! Now: ${LVL[l1]} 🎉`);sfx('levelup');setTimeout(()=>act('dance'),300)}else{toast(`${msg} +${b}🦴`);setTimeout(()=>act(pick(['hop','wave','love'])),200)}
  hearts(3);save();render()}
 const SZ={1:['Tiny',5],2:['Medium',10],3:['Big',20]};
 
@@ -1337,38 +1357,38 @@ box.onclick=()=>{if(rub>40)return;if(mood()==='sleep'&&!focusEnd){lastPoke=Date.
 
 // ---- care ----
 $('feed').onclick=()=>{if(S.bones<5)return toast('Do a tiny quest to earn bones!');if(S.pup.food>=100){act('shake');return toast(`${S.pup.name} is full!`)}
- S.bones-=5;S.pup.food=Math.min(100,S.pup.food+30);hearts(4);toast(`Nom nom… ${S.pup.snack||'treats'}!`);tone(500,700,.08);tone(500,700,.08,'triangle',.12,.15);act('tongue');save();render()};
+ S.bones-=5;S.pup.food=Math.min(100,S.pup.food+30);hearts(4);toast(`Nom nom… ${S.pup.snack||'treats'}!`);sfx('crunch');act('tongue');save();render()};
 $('play').onclick=()=>{if(Date.now()-S.pup.played<20*6e4){act('yawn');return toast(`${S.pup.name} is catching their breath. Try again soon!`)}
- S.pup.played=Date.now();S.pup.joy=Math.min(100,S.pup.joy+20);hearts(5);toast('Fetch! 🎾');act('zoom');save();render()};
-$('oneThing').onclick=()=>toast(pick(['Drink some water 💧','Stretch for 30 seconds','Open a window or step outside','Eat a snack','Wash your face','Text someone "hi"','Lie down and pet the puppy (tap them!)']));
+ S.pup.played=Date.now();S.pup.joy=Math.min(100,S.pup.joy+20);hearts(5);sfx('heart');toast('Fetch! 🎾');act('zoom');save();render()};
+$('oneThing').onclick=()=>{sfx('sparkle');toast(pick(['Drink some water 💧','Stretch for 30 seconds','Open a window or step outside','Eat a snack','Wash your face','Text someone "hi"','Lie down and pet the puppy (tap them!)']))};
 
 // ---- lists ----
 let size=1;
 $('sizeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.s;[...$('sizeSeg').children].forEach(x=>x.classList.toggle('on',x===b))};
-$('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if(!t)return;S.tasks.unshift({id:uid(),t,s:size,done:false,steps:[],later:when==='later'});$('taskIn').value='';save();render()};
-$('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if(!t)return;S.dump.unshift({id:uid(),t});$('dumpIn').value='';save();render()};
-$('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';save();render()};
+$('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if(!t)return;S.tasks.unshift({id:uid(),t,s:size,done:false,steps:[],later:when==='later'});$('taskIn').value='';sfx('pop');save();render()};
+$('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if(!t)return;S.dump.unshift({id:uid(),t});$('dumpIn').value='';sfx('pop');save();render()};
+$('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';sfx('pop');save();render()};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hair],[data-place],[data-belly],[data-species],[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
- if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.stats.quests++;logDay('q');S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
+ if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;sfx('success');t.done=true;t.doneOn=day();S.stats.quests++;logDay('q');S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
  else if(d.del){const i=S.tasks.findIndex(x=>x.id===d.del),it=S.tasks[i];S.tasks.splice(i,1);save();render();undoable('Quest removed',()=>S.tasks.splice(i,0,it))}
- else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;S.stats.habits++;logDay('h');reward(4,4,'Nice!')}}
+ else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];sfx('toggle');save();render()}else{h.days[day()]=1;S.stats.habits++;logDay('h');sfx('success');reward(4,4,'Nice!')}}
  else if(d.hdel){const i=S.habits.findIndex(x=>x.id===d.hdel),it=S.habits[i];S.habits.splice(i,1);save();render();undoable('Habit removed',()=>S.habits.splice(i,0,it))}
  else if(d.dq){const it=S.dump.find(x=>x.id===d.dq);S.dump=S.dump.filter(x=>x.id!==d.dq);if(it)S.tasks.unshift({id:uid(),t:it.t,s:1,done:false,steps:[]});toast('Moved to quests');save();render()}
  else if(d.dd){const i=S.dump.findIndex(x=>x.id===d.dd),it=S.dump[i];S.dump.splice(i,1);save();render();undoable('Thought removed',()=>S.dump.splice(i,0,it))}
- else if(d.mood){const first=!S.moods[day()];S.moods[day()]={v:+d.mood,note:$('moodNote').value.trim()};
+ else if(d.mood){sfx('heart');const first=!S.moods[day()];S.moods[day()]={v:+d.mood,note:$('moodNote').value.trim()};
   if(first)S.stats.moods++;if(first)reward(5,3,+d.mood<=2?'Thanks for checking in. That took courage.':'Thanks for checking in!');else{save();render()}}
  else if(d.buy){const k=d.buy,p=S.pup,c=SHOP.find(x=>x[0]===k)[2];
   const putOn=()=>{p.wear=p.wear.filter(w=>SLOT[w]!==SLOT[k]);p.wear.push(k)};
-  if(p.owned.includes(k)){if(p.wear.includes(k))p.wear=p.wear.filter(w=>w!==k);else putOn()}else{if(S.bones<c)return toast(`Need ${c-S.bones} more bones`);S.bones-=c;p.owned.push(k);putOn();toast('So stylish! ✨');chime()}save();render()}
+  if(p.owned.includes(k)){if(p.wear.includes(k))p.wear=p.wear.filter(w=>w!==k);else putOn();sfx('pop')}else{if(S.bones<c){sfx('error');return toast(`Need ${c-S.bones} more bones`)}S.bones-=c;p.owned.push(k);putOn();toast('So stylish! ✨');sfx('coin')}save();render()}
  else if(d.decor){const k=d.decor,R=S.room,x=DMAP[k],c=x[3],sl=x[4];R.place=R.place||{};
-  if(R.owned.includes(k)){if(R.place[sl]===k)delete R.place[sl];else R.place[sl]=k}else{if(S.bones<c)return toast(`Need ${c-S.bones} more bones`);S.bones-=c;R.owned.push(k);R.place[sl]=k;toast('Added to the room! 🏠');chime()}S.theme.bg='room';applyTheme();save();render()}
+  if(R.owned.includes(k)){if(R.place[sl]===k)delete R.place[sl];else R.place[sl]=k;sfx('pop')}else{if(S.bones<c){sfx('error');return toast(`Need ${c-S.bones} more bones`)}S.bones-=c;R.owned.push(k);R.place[sl]=k;toast('Added to the room! 🏠');sfx('coin')}S.theme.bg='room';applyTheme();save();render()}
  else if(d.dcat){decCat=d.dcat;renderStudio()}
  else if(d.scat){shopCat=d.scat;renderStudio();if(d.jump)setTimeout(()=>$(d.jump)?.scrollIntoView({block:'start'}),60)}
  else if(d.wall){S.room.wall=d.wall;S.theme.bg='room';applyTheme();save();renderStudio()}
  else if(d.floor){S.room.floor=d.floor;S.theme.bg='room';applyTheme();save();renderStudio()}
- else if(d.place){const pl=PLACES.find(x=>x[0]===d.place);S.places=S.places||[];if(pl[2]&&!S.places.includes(pl[0])){if(S.bones<pl[2])return toast(`Need ${pl[2]-S.bones} more bones`);S.bones-=pl[2];S.places.push(pl[0]);toast(`Unlocked ${pl[1]}! ✨`);chime()}S.theme.bg=pl[0];applyTheme();save();render();renderStudio()}
- else if(d.trick){go('home');setTimeout(()=>act(d.trick),250)}
+ else if(d.place){const pl=PLACES.find(x=>x[0]===d.place);S.places=S.places||[];if(pl[2]&&!S.places.includes(pl[0])){if(S.bones<pl[2]){sfx('error');return toast(`Need ${pl[2]-S.bones} more bones`)}S.bones-=pl[2];S.places.push(pl[0]);toast(`Unlocked ${pl[1]}! ✨`);sfx('coin')}S.theme.bg=pl[0];applyTheme();save();render();renderStudio()}
+ else if(d.trick){sfx('pop');go('home');setTimeout(()=>act(d.trick),250)}
  else if(d.set){const[g,v]=d.set.split(':');if(g in S.look||g==='coat'){S.look[g]=v;if(g!=='coat')S.look.breed='mutt'}else if(g==='persona'){S.pup.persona=v;toast(`${S.pup.name} feels ${PERS[v].n.toLowerCase()}!`)}else{S.theme[g]=v;if(g==='style')S.theme.styleSet=1}
   applyTheme();save();render();renderStudio();if(g==='sound'&&v==='on')woof()}
  else if(d.species){const sp=d.species;S.look.species=sp;const first=sp==='dog'?BREEDS[0]:CRITTERS[sp][0];Object.assign(S.look,first[2]);normLook(S.look);S.look.breed=first[0];toast(`Say hi to your ${PETWORD[sp]}! ✨`);save();render();renderStudio();setTimeout(()=>{act('hop');woof()},200)}
@@ -1389,7 +1409,7 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.id==='round'){S.theme.round=+t.value;applyTheme();save()}});
 document.addEventListener('change',e=>{const t=e.target;if(['furC','hairC','hairC2','earC','accC','bellyC'].includes(t.id)){render();return}
  const s=t.dataset?.step;if(!s)return;const[id,i]=s.split(':'),tk=S.tasks.find(x=>x.id===id);if(!tk)return;
- tk.steps[i].d=t.checked;if(t.checked){S.bones+=1;toast('Step done +1🦴');boop()}save();render()});
+ tk.steps[i].d=t.checked;if(t.checked){S.bones+=1;toast('Step done +1🦴');sfx('success')}save();render()});
 $('accReset').onclick=()=>{S.theme.accent='';applyTheme();save();renderStudio()};
 $('moodNote').onchange=()=>{const m=S.moods[day()];if(m){m.note=$('moodNote').value.trim();save()}};
 $('sName').oninput=e=>{S.name=e.target.value.trim();save();$('hello').textContent=S.name?`Hi, ${S.name}!`:'Hi there!'};
@@ -1499,7 +1519,7 @@ function renderMeds(){$('medList').innerHTML=S.meds.length?S.meds.map(md=>`<div 
  <div class="row" style="gap:6px;margin-top:6px"><button class="mini" data-undo="${md.id}">Undo last</button><button class="mini" data-mics="${md.id}">📲 iPhone alarm</button><button class="mini" data-mdel="${md.id}">Remove</button></div>${medChart(md)}</div>`).join(''):'<p class="mute">No medications added yet.</p>'}
 $('addMed').onsubmit=e=>{e.preventDefault();const times=[$('mT1').value,$('mT2').value].filter(Boolean).sort();if(!times.length)return;
  S.meds.push({id:uid(),name:$('mN').value.trim(),dose:$('mD').value.trim(),times,log:[],left:$('mLeft').value===''?null:Math.max(0,parseInt($('mLeft').value,10)||0)});$('mLeft').value='';$('mN').value='';$('mD').value='';$('mT2').value='';toast('Medication added');save();render()};
-function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());S.stats.meds++;if(md.left!=null&&md.left>0){md.left--;if(md.left===7||md.left===3)setTimeout(()=>toast(`Only ${md.left} ${md.name} left. Time to refill soon 💊`),1500)}logDay('m');md.log=md.log.slice(-500);reward(4,3,`${md.name} logged`)}
+function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());S.stats.meds++;if(md.left!=null&&md.left>0){md.left--;if(md.left===7||md.left===3)setTimeout(()=>toast(`Only ${md.left} ${md.name} left. Time to refill soon 💊`),1500)}logDay('m');md.log=md.log.slice(-500);sfx('success');reward(4,3,`${md.name} logged`)}
 
 // ===== iPhone calendar export (.ics) =====
 const icsEsc=x=>String(x).replace(/[\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
@@ -1737,7 +1757,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-stkedit]')
  stkEdit=p.id;stkFill(p);const d=$('stkForm').closest('details');if(d)d.open=true;
  $('stkForm').scrollIntoView({behavior:'smooth',block:'center'});$('stkName').focus()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stk],[data-stkdel]');if(!b)return;
- if(b.dataset.stk){const p=S.streaks.find(x=>x.id===b.dataset.stk);if(!p)return;if(p.days[day()]){delete p.days[day()];save();renderStreaks()}else{p.days[day()]=1;S.stats.habits++;reward(2,2,`${(APPS[p.app]||APPS.text)[2]} ${p.name} done!`);renderStreaks()}}
+ if(b.dataset.stk){const p=S.streaks.find(x=>x.id===b.dataset.stk);if(!p)return;if(p.days[day()]){delete p.days[day()];sfx('toggle');save();renderStreaks()}else{p.days[day()]=1;S.stats.habits++;sfx('success');reward(2,2,`${(APPS[p.app]||APPS.text)[2]} ${p.name} done!`);renderStreaks()}}
  else{S.streaks=S.streaks.filter(x=>x.id!==b.dataset.stkdel);save();renderStreaks()}});
 // ===== keep-coming-back (gentle): daily gift, stickers, good things jar =====
 const STICK=[['q1','First quest','⭐','Finish a quest',s=>s.stats.quests>=1],['q10','Quest pro','🏅','Finish 10 quests',s=>s.stats.quests>=10],['q50','Unstoppable','🏆','Finish 50 quests',s=>s.stats.quests>=50],
@@ -1761,9 +1781,9 @@ $('giftBtn').onclick=()=>{if(S.gift===day())return;S.gift=day();giftOpen=true;co
  S.bones+=b;$('giftBox').textContent='🦴';$('giftT').textContent=`+${b} bones${extra||'!'}`;$('giftS').textContent=extra?'Find it in Style & room.':'Come back tomorrow for another surprise.';$('giftBtn').hidden=true;
  hearts(5);chime();act('dance');save();$('bones').textContent='🦴 '+S.bones;setTimeout(()=>{giftOpen=false;$('giftCard').hidden=true;$('giftBtn').hidden=false;$('giftBox').textContent='🎁'},4500)};
 function jarUI(){const today=S.jar.filter(j=>j.d===day()).length;$('jarCount').textContent=S.jar.length?`${S.jar.length} good thing${S.jar.length==1?'':'s'} in the jar${today?` · ${today} today`:''}`:'The jar is empty. Add the first one!'}
-$('jarForm').onsubmit=e=>{e.preventDefault();const t=$('jarIn').value.trim();if(!t)return;const today=S.jar.filter(j=>j.d===day()).length;S.jar.push({t,d:day()});logDay('g');S.jar=S.jar.slice(-1000);$('jarIn').value='';S.stats.good++;
+$('jarForm').onsubmit=e=>{e.preventDefault();const t=$('jarIn').value.trim();if(!t)return;const today=S.jar.filter(j=>j.d===day()).length;S.jar.push({t,d:day()});sfx('pop');logDay('g');S.jar=S.jar.slice(-1000);$('jarIn').value='';S.stats.good++;
  if(today<3)reward(3,2,'Into the jar!');else{toast('Into the jar! 🫙');save();jarUI()}};
-$('jarShake').onclick=()=>{if(!S.jar.length)return toast('Add something good first');const j=pick(S.jar),o=$('jarOut');o.hidden=false;o.textContent=`“${j.t}” · ${fmtD(j.d)}`;act('tilt');tone(700,500,.1)};
+$('jarShake').onclick=()=>{if(!S.jar.length)return toast('Add something good first');const j=pick(S.jar),o=$('jarOut');o.hidden=false;o.textContent=`“${j.t}” · ${fmtD(j.d)}`;act('tilt');sfx('sparkle')};
 S.visits[day()]=1;
 // ===== money: bills, who owes who, gentle budgeting =====
 const MCATS=['🏠 Home','🛒 Groceries','🍔 Food out','🚗 Transport','💊 Health','🎁 Gifts','🐾 Pet','✨ Fun','📄 Bills','📦 Other'];
@@ -1833,25 +1853,25 @@ $('billForm').onsubmit=e=>{e.preventDefault();
  if(!t||!(amt>=0)||!due)return toast('Add a name, an amount and a date');
  const rec={t:t.slice(0,60),amt:Math.round(amt*100)/100,cat:$('bC').value||'📄 Bills',rep:$('bR').value||'none',due};
  if(editBill){const b=S.money.bills.find(x=>x.id===editBill);if(b)Object.assign(b,rec);editBill=null;$('bGo').textContent='Add bill';toast('Bill updated ✎')}
- else{S.money.bills.push(Object.assign({id:uid(),paid:{}},rec));toast('Bill added ✓')}
+ else{S.money.bills.push(Object.assign({id:uid(),paid:{}},rec));sfx('pop');toast('Bill added ✓')}
  S.money.bills.sort((a,b)=>String(a.due).localeCompare(String(b.due)));
  $('billForm').reset();save();renderMoney();renderHome();moneyHome()};
 $('owForm').onsubmit=e=>{e.preventDefault();
  const t=$('oT').value.trim(),amt=parseFloat($('oA').value);
  if(!t||!(amt>=0))return toast('Add a name and an amount');
- S.money.owed.push({id:uid(),t:t.slice(0,40),amt:Math.round(amt*100)/100,dir:$('oDir').value,due:$('oD').value||'',paid:false});
+ S.money.owed.push({id:uid(),t:t.slice(0,40),amt:Math.round(amt*100)/100,dir:$('oDir').value,due:$('oD').value||'',paid:false});sfx('pop');
  $('owForm').reset();save();renderMoney();moneyHome();toast('Added to the list')};
 $('spForm').onsubmit=e=>{e.preventDefault();
  const t=$('spT').value.trim(),amt=parseFloat($('spA').value);
  if(!t||!(amt>=0))return toast('Add what it was and how much');
  S.money.spent.unshift({id:uid(),t:t.slice(0,60),amt:Math.round(amt*100)/100,cat:$('spC').value||'📦 Other',d:day()});
- S.money.spent=S.money.spent.slice(0,600);$('spForm').reset();save();renderMoney();toast('Logged ✓')};
+ S.money.spent=S.money.spent.slice(0,600);$('spForm').reset();sfx('coin');save();renderMoney();toast('Logged ✓')};
 $('mBudget').onchange=e=>{S.money.budget=Math.max(0,Math.round((parseFloat(e.target.value)||0)*100)/100);save();renderMoney()};
 const goMoneyBtn=$('goMoney');if(goMoneyBtn)goMoneyBtn.onclick=()=>go('money');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bpay],[data-bdel],[data-bedit],[data-opay],[data-odel],[data-spdel]');if(!b)return;const d=b.dataset;
  if(d.bpay){const x=S.money.bills.find(y=>y.id===d.bpay);if(!x)return;const due=billDue(x);x.paid=x.paid||{};
-  if(x.paid[due]){delete x.paid[due];save();renderMoney();renderHome();moneyHome()}
-  else{x.paid[due]=1;const ks=Object.keys(x.paid).sort();if(ks.length>60)for(const k of ks.slice(0,20))delete x.paid[k];
+  if(x.paid[due]){delete x.paid[due];sfx('toggle');save();renderMoney();renderHome();moneyHome()}
+  else{x.paid[due]=1;sfx('coin');const ks=Object.keys(x.paid).sort();if(ks.length>60)for(const k of ks.slice(0,20))delete x.paid[k];
    reward(4,3,x.rep&&x.rep!=='none'?'Paid ✓ Next one is handled':'Paid ✓ nice');renderMoney();renderHome();moneyHome()}}
  else if(d.bdel){const i=S.money.bills.findIndex(y=>y.id===d.bdel),it=S.money.bills[i];if(i<0)return;
   S.money.bills.splice(i,1);save();renderMoney();renderHome();moneyHome();undoable('Bill removed',()=>{S.money.bills.splice(i,0,it);renderMoney()})}
@@ -1860,7 +1880,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bpay],[dat
   if([...$('bC').options].some(o=>o.value===x.cat||o.textContent===x.cat))$('bC').value=x.cat;
   $('bGo').textContent='Save bill';const det=$('billAdd');if(det)det.open=true;
   $('billForm').scrollIntoView({behavior:'smooth',block:'center'});$('bT').focus()}
- else if(d.opay){const o=S.money.owed.find(y=>y.id===d.opay);if(!o)return;o.paid=!o.paid;save();renderMoney();moneyHome();if(o.paid)toast('Settled ✓')}
+ else if(d.opay){const o=S.money.owed.find(y=>y.id===d.opay);if(!o)return;o.paid=!o.paid;sfx(o.paid?'coin':'toggle');save();renderMoney();moneyHome();if(o.paid)toast('Settled ✓')}
  else if(d.odel){const i=S.money.owed.findIndex(y=>y.id===d.odel),it=S.money.owed[i];if(i<0)return;
   S.money.owed.splice(i,1);save();renderMoney();moneyHome();undoable('Removed',()=>{S.money.owed.splice(i,0,it);renderMoney()})}
  else if(d.spdel){const i=S.money.spent.findIndex(y=>y.id===d.spdel),it=S.money.spent[i];if(i<0)return;
@@ -1954,7 +1974,7 @@ function markAll(app){
  S.stats.habits+=n;save();renderStreaks();renderStkHome();renderFriendsExtras();
  if(n>0)reward(Math.min(12,n*2),Math.min(12,n),`${n} sent ✓ streaks safe`);
  undoable(`Marked ${n} sent`,()=>{S.streaks=before;save();renderStreaks();renderStkHome();renderFriendsExtras()});
- act('dance');chime()}
+ act('dance');sfx('success')}
 function renderStkHome(){
  const el=$('stkHome');if(!el)return;
  const L=S.streaks||[],t=day(),left=L.filter(p=>!(p.days&&p.days[t]));
@@ -1990,11 +2010,11 @@ $('goFriends').onclick=()=>go('friends');
 $('impBtn').onclick=()=>$('impFile').click();
 $('impFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const list=parsePeopleText(String(r.result||''));if(!list.length)return toast('No names found in that file');
-  const res=applyImport(list,$('impPhone').value||'text');toast(`Added ${res.added} friend${res.added===1?'':'s'}${res.merged?' · updated '+res.merged:''}`)}catch{toast("Couldn't read that file")}};
+  const res=applyImport(list,$('impPhone').value||'text');sfx('sparkle');toast(`Added ${res.added} friend${res.added===1?'':'s'}${res.merged?' · updated '+res.merged:''}`)}catch{toast("Couldn't read that file")}};
  r.onerror=()=>toast("Couldn't read that file");r.readAsText(f);e.target.value=''};
 $('impPasteGo').onclick=()=>{const t=$('impPaste').value.trim();if(!t)return toast('Paste some names first');
  const list=parsePeopleText(t);if(!list.length)return toast('No names found there');
- const res=applyImport(list,$('impPhone').value||'text');$('impPaste').value='';toast(`Added ${res.added} friend${res.added===1?'':'s'}${res.merged?' · updated '+res.merged:''}`)};
+ const res=applyImport(list,$('impPhone').value||'text');$('impPaste').value='';sfx('sparkle');toast(`Added ${res.added} friend${res.added===1?'':'s'}${res.merged?' · updated '+res.merged:''}`)};
 document.addEventListener('click',e=>{
  const o=e.target.closest('[data-openapp]');if(o){const u=APPLAUNCH[o.dataset.openapp]||APPLAUNCH.snap;location.href=u;return}
  if(e.target.closest('[data-markall]')){markAll();const b=$('backBar');if(b)b.hidden=true}
@@ -2009,6 +2029,10 @@ document.addEventListener('visibilitychange',()=>{
   const list=parsePeopleText(txt);if(!list.length)return;
   const res=applyImport(list,'text');try{history.replaceState(null,'',location.pathname+location.search)}catch{}
   toast(`Added ${res.added} friend${res.added===1?'':'s'} from the link`)}catch{}})();
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.closest('.tabs'))return sfx('swipe');
+ if(b.matches('[data-buy],[data-decor],[data-place],[data-done],[data-hab],[data-mood],[data-markall],[data-trick],[data-bpay],[data-opay],#feed,#play,#oneThing,#impPasteGo,#copyBk,#restoreBtn'))return;
+ if(b.closest('form'))return;sfx('tap')},true);
 // ===== installable app: notifications, schedule, badge, weather =====
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
