@@ -76,7 +76,7 @@ function authInit(){const a=document.getElementById('auth');
   if(pw.length<8){err.textContent='Passwords need at least 8 characters.';return}
   if(authMode==='register'&&pw!==document.getElementById('aPass2').value){err.textContent="Those passwords don't match.";return}
   btn.disabled=true;err.textContent='';
-  try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(ME);
+  try{btn.textContent='One sec…';const kept=await stretch(u,pw);let r=await api(authMode,{username:u,password:kept});while(r&&r.need2fa){const code=prompt('Two-step sign-in: type the 6-digit code from your authenticator app');if(!code)throw Object.assign(new Error(),{msg:'Sign-in needs your 6-digit code.'});try{r=await api(authMode,{username:u,password:kept,code})}catch(x){if(x.status===403){toast(x.msg||'Code didn\'t match');r={need2fa:true};continue}throw x}}if(!r.token)throw Object.assign(new Error(),{msg:'Could not sign in.'});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(ME);
    a.hidden=true;document.body.style.overflow='';document.getElementById('aPass').value='';document.getElementById('aPass2').value='';
    if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}applyTheme();render()}else if(!S.name)S.name=''
    setSync(true);await resumeSession();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}

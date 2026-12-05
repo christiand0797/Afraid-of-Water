@@ -53,6 +53,7 @@ function init(env) {
     "CREATE TABLE IF NOT EXISTS pup_accounts (username TEXT PRIMARY KEY, uid TEXT UNIQUE, salt TEXT, hash TEXT, created INTEGER, fails INTEGER DEFAULT 0, lock_until INTEGER DEFAULT 0)",
     "CREATE TABLE IF NOT EXISTS pup_sessions (tok TEXT PRIMARY KEY, uid TEXT, created INTEGER, last INTEGER)",
     "CREATE INDEX IF NOT EXISTS pup_sessions_uid ON pup_sessions (uid)",
+    "CREATE TABLE IF NOT EXISTS pup_tfa (uid TEXT PRIMARY KEY, enc TEXT, on_ INTEGER DEFAULT 0, created INTEGER)",
     "CREATE TABLE IF NOT EXISTS pup_rl (k TEXT PRIMARY KEY, n INTEGER, reset INTEGER)",
     "CREATE TABLE IF NOT EXISTS pup_plaid (item_id TEXT PRIMARY KEY, ukey TEXT, enc TEXT, inst TEXT, cursor TEXT, created INTEGER, synced INTEGER DEFAULT 0)",
     "CREATE TABLE IF NOT EXISTS pup_tx (id TEXT PRIMARY KEY, ukey TEXT, item_id TEXT, account_id TEXT, date TEXT, name TEXT, amount REAL, cat TEXT, pending INTEGER)",
@@ -65,6 +66,22 @@ function init(env) {
 }
 const kvGet = async (env, k) => (await env.DB.prepare("SELECT v FROM pup_kv WHERE k = ?").bind(k).first())?.v ?? null;
 const kvSet = (env, k, v) => env.DB.prepare("INSERT OR REPLACE INTO pup_kv (k, v) VALUES (?, ?)").bind(k, v).run();
+
+// ---------- two-step sign-in (TOTP, RFC 6238) ----------
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const b32e = (u) => { let bits = 0, v = 0, o = ""; for (const x of u) { v = (v << 8) | x; bits += 8; while (bits >= 5) { o += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } } if (bits) o += B32[(v << (5 - bits)) & 31]; return o; };
+const b32d = (s) => { let bits = 0, v = 0; const o = []; for (const c of s.replace(/=+$/, "").toUpperCase()) { const i = B32.indexOf(c); if (i < 0) continue; v = (v << 5) | i; bits += 5; if (bits >= 8) { o.push((v >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(o); };
+async function totp(secret, step) {
+  const k = await crypto.subtle.importKey("raw", b32d(secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const msg = new Uint8Array(8); let c = step; for (let i = 7; i >= 0; i--) { msg[i] = c & 255; c = Math.floor(c / 256); }
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, msg)), o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, "0");
+}
+async function totpOk(secret, code) { code = String(code || "").replace(/\D/g, ""); if (code.length !== 6) return false; const s = Math.floor(Date.now() / 30000); for (const d of [-1, 0, 1]) if (sameStr(await totp(secret, s + d), code)) return true; return false; }
+async function tfaSeed(env) { if (env.TFA_KEY) return env.TFA_KEY; let k = await kvGet(env, "tfaseed"); if (!k) { await env.DB.prepare("INSERT OR IGNORE INTO pup_kv (k, v) VALUES ('tfaseed', ?)").bind(rand(32)).run(); k = await kvGet(env, "tfaseed"); } return k; }
+async function tfaKey(env) { const base = await crypto.subtle.importKey("raw", te.encode("pawsitive-2fa:" + (await tfaSeed(env))), "HKDF", false, ["deriveKey"]); return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: te.encode("pawsitive-2fa-v1"), info: te.encode("totp") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+async function tseal(env, t) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64e(iv) + "." + b64e(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await tfaKey(env), te.encode(t))); }
+async function tunseal(env, s) { const [iv, ct] = s.split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(iv) }, await tfaKey(env), b64d(ct))); }
 
 // ---------- rate limiting (per IP or per account, fixed window) ----------
 async function limited(env, key, max, windowMs) {
@@ -354,7 +371,7 @@ async function api(req, env, path) {
   let b = {};
   if (Number(req.headers.get("content-length") || 0) > 1_200_000) return json({ error: "too big" }, 413);
   if (req.method === "POST") { try { b = await req.json(); } catch { return json({ error: "Something went wrong. Try again." }, 400); } }
-  else if (!(path === "/api/state" || path === "/api/me" || path === "/api/plaid/status" || path === "/api/sessions" || path === "/api/mail/status")) return json({ error: "not found" }, 404);
+  else if (!(path === "/api/state" || path === "/api/me" || path === "/api/plaid/status" || path === "/api/sessions" || path === "/api/mail/status" || path === "/api/2fa/status")) return json({ error: "not found" }, 404);
 
   if (path === "/api/register" || path === "/api/login") {
     const u = cleanUser(b.username), pw = b.password;
@@ -374,6 +391,12 @@ async function api(req, env, path) {
       const fails = (acct.fails || 0) + 1;
       await env.DB.prepare("UPDATE pup_accounts SET fails = ?, lock_until = ? WHERE username = ?").bind(fails >= 8 ? 0 : fails, fails >= 8 ? Date.now() + 15 * 6e4 : 0, u).run();
       return json({ error: fails >= 8 ? "Too many tries. Wait 15 minutes, then try again." : "Wrong username or password." }, 401);
+    }
+    const tf = await env.DB.prepare("SELECT enc FROM pup_tfa WHERE uid = ? AND on_ = 1").bind(acct.uid).first();
+    if (tf) {
+      if (!b.code) return json({ need2fa: true });
+      if (await limited(env, "2fa:" + acct.uid, 10, 15 * 6e4)) return json({ error: "Too many code tries. Wait 15 minutes." }, 429);
+      if (!(await totpOk(await tunseal(env, tf.enc), b.code))) return json({ error: "That code didn't match. Use the newest 6-digit code.", need2fa: true }, 403);
     }
     await env.DB.prepare("UPDATE pup_accounts SET fails = 0, lock_until = 0 WHERE username = ?").bind(u).run();
     return json({ token: await newSession(env, acct.uid), username: u });
@@ -400,6 +423,28 @@ async function api(req, env, path) {
       env.DB.prepare("UPDATE pup_accounts SET salt = ?, hash = ? WHERE uid = ?").bind(salt, await pwHash(b.password, salt), me.uid),
       env.DB.prepare("DELETE FROM pup_sessions WHERE uid = ? AND tok != ?").bind(me.uid, me.tokHash),
     ]);
+    return json({ ok: true });
+  }
+  if (path === "/api/2fa/status") { const r = await env.DB.prepare("SELECT on_ FROM pup_tfa WHERE uid = ?").bind(me.uid).first(); return json({ on: !!r?.on_ }); }
+  if (path === "/api/2fa/setup") {
+    const cur = await env.DB.prepare("SELECT on_ FROM pup_tfa WHERE uid = ?").bind(me.uid).first();
+    if (cur?.on_) return json({ error: "Two-step sign-in is already on." }, 400);
+    const secret = b32e(crypto.getRandomValues(new Uint8Array(20)));
+    await env.DB.prepare("INSERT OR REPLACE INTO pup_tfa (uid, enc, on_, created) VALUES (?, ?, 0, ?)").bind(me.uid, await tseal(env, secret), Date.now()).run();
+    return json({ secret, uri: `otpauth://totp/Pawsitive:${encodeURIComponent(me.username)}?secret=${secret}&issuer=Pawsitive&digits=6&period=30` });
+  }
+  if (path === "/api/2fa/enable") {
+    const r = await env.DB.prepare("SELECT enc FROM pup_tfa WHERE uid = ?").bind(me.uid).first();
+    if (!r) return json({ error: "Start setup first." }, 400);
+    if (await limited(env, "2fa:" + me.uid, 10, 15 * 6e4)) return json({ error: "Too many tries. Wait 15 minutes." }, 429);
+    if (!(await totpOk(await tunseal(env, r.enc), b.code))) return json({ error: "That code didn't match. Try the newest one." }, 403);
+    await env.DB.prepare("UPDATE pup_tfa SET on_ = 1 WHERE uid = ?").bind(me.uid).run();
+    return json({ ok: true });
+  }
+  if (path === "/api/2fa/disable") {
+    const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE uid = ?").bind(me.uid).first();
+    if (!acct || !b || !okPass(b.password) || !sameStr(await pwHash(b.password, acct.salt), acct.hash)) return json({ error: "That password isn't right." }, 403);
+    await env.DB.prepare("DELETE FROM pup_tfa WHERE uid = ?").bind(me.uid).run();
     return json({ ok: true });
   }
   if (path === "/api/logout-all") {
@@ -432,6 +477,9 @@ async function api(req, env, path) {
   }
   if (path.startsWith("/api/plaid/")) {
     if (!plaidOn(env)) return json({ on: false });
+    // Plaid's terms: only people the developer personally knows. PLAID_ALLOW is a comma-separated list of usernames.
+    const allow = String(env.PLAID_ALLOW || "").toLowerCase().split(/[\s,]+/).filter(Boolean);
+    if (!allow.includes(me.username)) return json({ on: false, invite: true });
     if (await limited(env, "plaid:" + me.uid, 60, 3600_000)) return json({ error: "Slow down a little and try again soon." }, 429);
     try {
       if (path === "/api/plaid/status") return json(await plaidSummary(env, me.uid));
@@ -467,6 +515,7 @@ async function api(req, env, path) {
     const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE uid = ?").bind(me.uid).first();
     if (!acct || !okPass(b.password) || !sameStr(await pwHash(b.password, acct.salt), acct.hash)) return json({ error: "That password isn't right." }, 403);
     if (plaidOn(env)) { const { results: its } = await env.DB.prepare("SELECT enc FROM pup_plaid WHERE ukey = ?").bind(me.uid).all(); for (const it of its) { try { await plaid(env, "/item/remove", { access_token: await unseal(env, it.enc) }); } catch {} } }
+    await env.DB.prepare("DELETE FROM pup_tfa WHERE uid = ?").bind(me.uid).run();
     await env.DB.batch(["pup_plaid", "pup_tx", "pup_accts", "pup_mail", "pup_msgs"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ukey = ?`).bind(me.uid)));
     await env.DB.batch(["pup_users", "pup_subs", "pup_sched", "pup_sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ${t === "pup_sessions" ? "uid" : "ukey"} = ?`).bind(me.uid))
       .concat([env.DB.prepare("DELETE FROM pup_accounts WHERE uid = ?").bind(me.uid)]));

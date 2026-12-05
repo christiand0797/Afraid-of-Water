@@ -1,0 +1,7 @@
+.dev.vars
+.env
+*.keystore
+*.jks
+*.p12
+node_modules/
+.wrangler/

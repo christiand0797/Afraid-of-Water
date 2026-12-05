@@ -1,0 +1,14 @@
+# Weekly security and version updates for the mobile app's packages and the CI actions.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      capacitor:
+        patterns: ["@capacitor/*"]
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
