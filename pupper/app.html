@@ -487,6 +487,26 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
     <p class="mute" style="margin:4px 0 8px" id="stickCount"></p>
     <div id="stickers" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center"></div>
   </div>
+  <div class="card" id="lookCard">
+    <h3 style="font-size:20px">Look &amp; feel</h3>
+    <p class="mute" style="margin:4px 0 0">How the whole app looks. Your pet's own colors, clothes and room are in the Pet tab.</p>
+    <div class="themes" id="themes"></div>
+    <div class="lab">Accent color</div>
+    <div class="sw" id="accSw"></div>
+    <div class="sw"><input type="color" id="accC" aria-label="Pick any accent color"><button id="accReset" class="mini" style="width:auto;border-radius:12px;box-shadow:none">Theme default</button></div>
+    <div class="lab">Animated colors</div><div class="seg" id="g-fx"></div>
+    <p class="mute" style="margin:-2px 0 8px;font-size:13px">Rainbow, sparkles and bubbles move on their own. Off is the calm choice.</p>
+    <div class="lab">Pixel or smooth</div><div class="seg" id="g-style"></div>
+    <div class="lab">Font</div><div class="seg" id="g-font"></div>
+    <div class="lab">Roundness</div><input type="range" id="round" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
+    <div class="lab">Text size</div><div class="seg" id="g-size"></div>
+    <div class="lab">Light or dark</div><div class="seg" id="g-scheme"></div><p class="mute" id="schemeNote" style="margin:-2px 0 10px;font-size:13px"></p>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Your pet</h3>
+    <p class="mute" style="margin:4px 0 8px">Name, kind, fur and hair colors, outfits, room and places.</p>
+    <button id="meStudio" style="width:100%">Customize your pet ✨</button>
+  </div>
   <div class="card">
     <h3 style="font-size:20px">Reminders on your phone</h3>
     <p class="mute" id="nStatus" style="margin:4px 0 8px"></p>
@@ -512,13 +532,12 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
   <div class="card">
     <h3 style="font-size:20px">Settings</h3>
     <label class="mute">Your name<input id="sName" maxlength="30"></label>
-    <button id="meStudio" style="width:100%;margin-top:10px">Open Style Studio ✨</button>
+    <div class="lab" style="margin-top:14px">Sounds</div><div class="seg" id="g-sound"></div>
     <div class="row" style="margin-top:10px"><span class="mute grow" id="acctName"></span><button id="logoutBtn" style="flex:none">Log out</button></div>
     <details style="margin-top:10px"><summary class="mute" style="font-weight:800;cursor:pointer">🔒 Privacy &amp; security</summary>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button id="pwChange" class="mini">Change password</button><button id="logoutAll" class="mini">Log out on all devices</button><button id="pinSet" class="mini">App lock PIN</button><button id="tfaBtn" class="mini">Two-step sign-in</button></div>
     <p class="mute" style="font-size:13px;margin:8px 0 0">Your password is scrambled on your phone before it is sent, and only a salted hash is stored. Sessions are random keys you can revoke here. Bank links (if on) are encrypted and never reach the app.</p></details>
     <button id="delAcct" class="mini" style="margin-top:10px;background:none;color:var(--mute);text-decoration:underline">Delete my account and data</button>
-    <div class="lab" style="margin-top:14px">Sounds</div><div class="seg" id="g-sound2"></div>
     <p class="mute" id="syncNote" style="margin:10px 0 6px">Saved on this device.</p>
     <details><summary class="mute" style="cursor:pointer">Backup &amp; restore</summary>
       <button id="copyBk" style="margin-top:8px;width:100%">Copy backup</button>
@@ -675,7 +694,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 </section>
 <section class="view" id="v-studio">
   <div class="card studio">
-    <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Style Studio</h2><button data-scat="hair" data-jump="shopCats" aria-label="Jump to wardrobe" title="Wardrobe">👕</button><button id="studioBack">Done</button></div>
+    <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Pet Studio</h2><button data-scat="hair" data-jump="shopCats" aria-label="Jump to wardrobe" title="Wardrobe">👕</button><button id="studioBack">Done</button></div>
       <div class="preview m-happy" id="preview"></div></div>
     <label class="lab" style="display:block">Your pet's name<input id="sPupTop" maxlength="20" placeholder="Name your pet"></label>
     <h3 style="margin-top:14px">Animal</h3>
@@ -710,19 +729,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <p class="mute" style="margin:2px 0">Unlock new places with bones. Decor shows in indoor places.</p>
     <div class="chips" id="g-bg"></div>
     <div class="lab">Weather effects</div><div class="seg" id="g-wxfx"></div>
-    <h3 style="margin-top:20px">App theme</h3>
-    <div class="themes" id="themes"></div>
-    <div class="lab">Accent color</div>
-    <div class="sw" id="accSw"></div>
-    <div class="sw"><input type="color" id="accC" aria-label="Pick any accent color"><button id="accReset" class="mini" style="width:auto;border-radius:12px;box-shadow:none">Theme default</button></div>
-    <div class="lab">Animated colors</div><div class="seg" id="g-fx"></div>
-    <p class="mute" style="margin:-2px 0 8px;font-size:13px">Rainbow, sparkles and bubbles move on their own. Off is the calm choice.</p>
-    <div class="lab">Look</div><div class="seg" id="g-style"></div>
-    <div class="lab">Font</div><div class="seg" id="g-font"></div>
-    <div class="lab">Roundness</div><input type="range" id="round" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
-    <div class="lab">Text size</div><div class="seg" id="g-size"></div>
-    <div class="lab">Light or dark</div><div class="seg" id="g-scheme"></div><p class="mute" id="schemeNote" style="margin:-2px 0 10px;font-size:13px"></p>
-    <div class="lab">Sounds</div><div class="seg" id="g-sound"></div>
+    <p class="mute" style="margin:16px 0 0">The app's own theme, font and colors moved to <b>Me → Look &amp; feel</b>. Everything on this page is for your pet.</p>
   </div>
 </section>
 <footer class="sig">Made By A Good Boyfriend.</footer>
@@ -1535,11 +1542,15 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
  const SC={hair:'Hair',head:'Hats',face:'Glasses',neck:'Neck',jewel:'Jewelry',body:'Outfits',feet:'Shoes',back:'Back'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  const hc=(L.hair||'#7a4a2a');$('shop').innerHTML=(shopCat==='hair'?`<div style="grid-column:1/-1;margin-bottom:2px"><div class="lab">Hair color</div><div class="sw">${HAIRC.map(([n,c])=>`<button data-hair="${c}" class="${hc===c?'on':''}" style="background:${c}" aria-label="${n} hair"></button>`).join('')}<input type="color" id="hairC2" value="${hc}" aria-label="Custom hair color"></div></div>`:'')+SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar};--hair:${L.hair||'#7a4a2a'}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
- S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'detail');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-fx').innerHTML=segHTML('fx',T.fx||'off');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('schemeNote').textContent=(THEMES.find(x=>x.id===T.id)||THEMES[0]).dark?'Night palettes stay dark even if you pick Light.':'';$('g-sound').innerHTML=segHTML('sound',T.sound);if($('g-sound2'))$('g-sound2').innerHTML=segHTML('sound',S.theme.sound);
+ S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');
+}
+// Me tab → Look & feel: the app's own theme, separate from the pet studio.
+function renderLook(){const T=S.theme;if(!$('themes'))return;
  $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
  $('accSw').innerHTML=ACCENTS.map(c=>`<button data-acc="${c}" class="${T.accent===c?'on':''}" style="background:${c}" aria-label="Accent ${c}"></button>`).join('');
- $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round}
-function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){console.warn(e)}const gs2=$('g-sound2');if(gs2)gs2.innerHTML=segHTML('sound',S.theme.sound);const p=S.pup,lv=level();
+ $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round;
+ $('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'detail');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-fx').innerHTML=segHTML('fx',T.fx||'off');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('schemeNote').textContent=(THEMES.find(x=>x.id===T.id)||THEMES[0]).dark?'Night palettes stay dark even if you pick Light.':'';$('g-sound').innerHTML=segHTML('sound',T.sound)}
+function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){console.warn(e)}const p=S.pup,lv=level();
  $('hello').textContent=S.name?`Hi, ${S.name}!`:'Hi there!';$('bones').textContent='🦴 '+S.bones;renderPup();$('say').textContent=say();
  $('pname').textContent=p.name;$('lvl').textContent=`${PERS[p.persona].n} · ${LVL[lv]}`;
  $('bf').style.width=p.food+'%';$('mf').textContent=Math.round(p.food)+'%';$('bj').style.width=p.joy+'%';$('mj').textContent=Math.round(p.joy)+'%';
@@ -1559,11 +1570,11 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
  if(document.activeElement!==$('moodNote'))$('moodNote').value=tm?.note||'';
  $('week').innerHTML=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const m=S.moods[day(d)];return `<span><i>${m?F[m.v-1]:'·'}</i>${d.toLocaleDateString(undefined,{weekday:'short'})}</span>`}).join('');
  if(document.activeElement!==$('sName'))$('sName').value=S.name;
- if($('v-pup')?.classList.contains('on'))renderStudio();renderExtra()}
+ if($('v-pup')?.classList.contains('on'))renderStudio();if($('v-me')?.classList.contains('on'))renderLook();renderExtra()}
 
 // ---- navigation ----
 function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='friends'&&typeof mailLoad==='function'&&!MAIL)mailLoad();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='me')renderLook();if(v==='friends'&&typeof mailLoad==='function'&&!MAIL)mailLoad();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
  if(!toStudio)scrollTo({top:(v==='home'||v==='pup')?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
@@ -1933,7 +1944,7 @@ if(new Date().getMonth()===11&&!S.pup.owned.includes('santa')&&S.xmas!==new Date
  const H=$('v-health');H.prepend($('moods').closest('.card'));H.append($('jarForm').closest('.card'));H.append(document.querySelector('.breath').closest('.card'));
  const Q=$('v-quests');const f=document.createElement('div');f.className='card';f.innerHTML='<div class="row"><div class="grow"><h3 style="font-size:20px">Need to focus?</h3><div class="mute">Your pet naps while you work. Even 5 minutes counts.</div></div><button class="pri" id="qFocus" style="flex:none">Focus nap ⏳</button></div>';
  Q.insertBefore(f,Q.children[1]);Q.append($('stkList').closest('.card'));$('qFocus').onclick=()=>go('focus');
- $('studioBtn').textContent='Style & wardrobe ↓';$('hpFeed').onclick=()=>$('feed').click();$('hpVisit').onclick=()=>go('pup');})();
+ $('studioBtn').textContent='Customize your pet ↓';$('hpFeed').onclick=()=>$('feed').click();$('hpVisit').onclick=()=>go('pup');})();
 function renderHomePet(){const p=S.pup,m=mood();$('hpName').textContent=p.name+(m==='sleep'?' 💤':m==='sad'?' 🥺':m==='happy'?' 😊':'');$('hpStat').textContent=`Tummy ${Math.round(p.food)}% · Happy ${Math.round(p.joy)}% · ${LVL[level()]}`}
 // ===== getting started checklist =====
 function startItems(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
