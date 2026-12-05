@@ -42,8 +42,10 @@ $('nOn').onclick=enableNotif;
 $('nTest').onclick=()=>api('test',{title:'Woof! 🐶',body:'This is what your reminders look like.'}).then(r=>toast(r.sent?'Sent! Check your notifications':'No device subscribed yet')).catch(()=>toast('Could not send'));
 $('nDaily').onchange=e=>{S.notif.daily=e.target.checked;save()};$('nCyc').onchange=e=>{S.notif.cycle=e.target.checked;save()};
 $('nDailyAt').onchange=e=>{if(e.target.value){S.notif.dailyAt=e.target.value;save()}};
-$('codeBtn').onclick=async()=>{const c=$('codeIn').value.trim().toLowerCase();if(!/^[a-z0-9]{16,40}$/.test(c))return toast("That code doesn't look right");
- const old=UK;UK=c;S.ts=0;try{if(await pullState()){localStorage.setItem(UK_KEY,UK);toast('Loaded! Welcome back');resync()}else{UK=old;toast('No data found for that code')}}catch{UK=old;toast('Could not reach the server')}};
+$('logoutBtn').onclick=async()=>{try{const sub=await swReg?.pushManager?.getSubscription();await api('logout',{endpoint:sub?.endpoint});await sub?.unsubscribe()}catch{}
+ try{localStorage.removeItem(KEY)}catch{}S=fix({});signedOut();applyTheme();render();toast('Logged out')};
+$('delAcct').onclick=async()=>{const pw=prompt('This permanently deletes your account, puppy, notes and health logs. Type your password to confirm.');if(!pw)return;
+ try{await api('delete-account',{password:await stretch(ME,pw)});try{localStorage.removeItem(KEY)}catch{}S=fix({});signedOut();applyTheme();render();toast('Your account and data were deleted')}catch(x){toast(x.msg||'Could not delete. Try again.')}};
 
 // weather (Open-Meteo, no key needed)
 const WC={0:['☀️','Clear'],1:['🌤️','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],45:['🌫️','Foggy'],48:['🌫️','Foggy'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌦️','Drizzle'],56:['🌧️','Freezing drizzle'],57:['🌧️','Freezing drizzle'],61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],66:['🌧️','Freezing rain'],67:['🌧️','Freezing rain'],71:['🌨️','Light snow'],73:['🌨️','Snow'],75:['❄️','Heavy snow'],77:['🌨️','Snow grains'],80:['🌦️','Showers'],81:['🌧️','Showers'],82:['⛈️','Heavy showers'],85:['🌨️','Snow showers'],86:['❄️','Snow showers'],95:['⛈️','Thunderstorms'],96:['⛈️','Thunderstorms'],99:['⛈️','Thunderstorms']};

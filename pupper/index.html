@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pawsitive">
-<meta name="theme-color" content="#8fd3f4" id="tc">
+<meta name="theme-color" content="#c9d8c5" id="tc">
 <title>Pawsitive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Fredoka:wght@500;700&family=Patrick+Hand&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
    PICTURE: the puppy living in a backdrop scene at the top, always moving, reacting to her day
    COLOUR and TYPE: fully themeable — theme sets sky, ground, accent; font + roundness are user choices
    LAYOUT: app shell — scene, meters, cards, fixed bottom tab bar with safe-area padding */
-:root{color-scheme:light dark;--coral:#ff7a6b;--sky:#8fd3f4;--grass:#7ccf7a;--bg:light-dark(#fff8f1,#14162b);--card:light-dark(#fff,#1f2240);--ink:light-dark(#2b2233,#f3eefc);--mute:light-dark(#7a6e85,#a9a3c4);--soft:light-dark(color-mix(in srgb,var(--coral) 12%,#fff),color-mix(in srgb,var(--coral) 20%,#1f2240));--line:light-dark(color-mix(in srgb,var(--coral) 16%,#f3ece6),#30345e);--gold:#ffbf3c;--r:16px;--font:Nunito;--hfont:"Baloo 2"}
+:root{color-scheme:light dark;--coral:#c2683d;--sky:#c9d8c5;--grass:#8a9a5b;--bg:light-dark(#f6efe6,#1b1a16);--card:light-dark(#fffaf3,#26241e);--ink:light-dark(#3b2f26,#f1e9dc);--mute:light-dark(#857566,#b3a796);--soft:light-dark(color-mix(in srgb,var(--coral) 12%,#fff),color-mix(in srgb,var(--coral) 20%,#26241e));--line:light-dark(color-mix(in srgb,var(--coral) 16%,#efe5d8),#3a362d);--gold:#d9a441;--r:16px;--font:Nunito;--hfont:"Baloo 2"}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font),system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -39,7 +39,7 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
 .bg-beach{background:linear-gradient(#9ee3ff 56%,#4fb8e6 56% 63%,#f7d79a 63%)}
 .bg-room{background:linear-gradient(var(--wall,#ffd9c7) 62%,var(--floor,#c48b5e) 62%)}
 .bg-snow{background:linear-gradient(#cfe3f5 62%,#fff 62%)}
-.bg-night{background:radial-gradient(2px 2px at 20% 20%,#fff,transparent),radial-gradient(2px 2px at 72% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 34%,#fff,transparent),radial-gradient(2px 2px at 88% 42%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 46%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 50%,#fff,transparent),linear-gradient(#1c2452 62%,#2c5d47 62%)}
+.bg-night{background:radial-gradient(2px 2px at 20% 20%,#fff,transparent),radial-gradient(2px 2px at 72% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 34%,#fff,transparent),radial-gradient(2px 2px at 88% 42%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 46%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 50%,#fff,transparent),linear-gradient(#2b2d38 62%,#3f4a33 62%)}
 .scene .top{position:relative;z-index:2;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;color:#1d2a3a}
 .scene.dk .top{color:#fff}
 .now{font-weight:800;font-size:14px;opacity:.85}
@@ -107,7 +107,7 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{border-radius:99px;min-height:40px;font-size:14px;border:2px solid var(--line);background:var(--card)}
 .chip.on{background:var(--coral);border-color:var(--coral);color:#fff}.chip:disabled{opacity:.5}
-.hab.on{background:#7ccf7a;border-color:#7ccf7a;color:#123}
+.hab.on{background:#9cb380;border-color:#9cb380;color:#1f2a14}
 </style>
 <main class="wrap">
 <section class="view on" id="v-home">
@@ -118,7 +118,7 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
     <div class="meters">
       <div class="meter"><b>Tummy <span id="mf"></span></b><div class="bar"><i id="bf" style="background:var(--gold)"></i></div></div>
       <div class="meter"><b>Happy <span id="mj"></span></b><div class="bar"><i id="bj" style="background:var(--coral)"></i></div></div>
-      <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#7ccf7a"></i></div></div>
+      <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#8a9a5b"></i></div></div>
     </div>
     <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; room ✨</button></div>
     <p class="mute" style="margin:12px 0 0">Tricks (more unlock as your pup grows):</p>
@@ -415,15 +415,15 @@ const KEY='pupper-v1';
 // ---- catalogs ----
 const FUR=[['Golden','#f2c48d','#b97a4a'],['Cream','#fbe7c6','#e0b98a'],['Chocolate','#9a6644','#5e3a22'],['Black','#45434c','#25232a'],['Snow','#ffffff','#e3d6c8'],['Gray','#b8bcc6','#7d8290'],['Red','#d9824a','#a2532a'],['Bubblegum','#ffc2d9','#ff8ab8'],['Sky','#bfe0ff','#78aee8'],['Mint','#c8f2dc','#7fcfa5']];
 const EYES=['#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6'];
-const COLLARS=['#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222'];
+const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222'];
 const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask']],
  tail:[['curly','Curly'],['fluffy','Fluffy'],['stubby','Stubby']],bg:[['auto','Auto day/night'],['meadow','Meadow'],['beach','Beach'],['room','Cozy room'],['snow','Snowy'],['night','Starry night']],
  font:[['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
 const FONTS={friendly:['Nunito','"Baloo 2"'],bubbly:['Fredoka','Fredoka'],hand:['"Patrick Hand"','"Patrick Hand"'],clean:['system-ui','system-ui']};
-const THEMES=[{id:'meadow',n:'Sunny meadow',a:'#ff7a6b',sky:'#8fd3f4',g:'#7ccf7a',bg:'#fff8f1'},{id:'candy',n:'Cotton candy',a:'#ff5fa8',sky:'#ffc8e4',g:'#b8f0d0',bg:'#fff4fa'},
- {id:'ocean',n:'Ocean breeze',a:'#2f8fff',sky:'#9ee3ff',g:'#6fd6c4',bg:'#f2fbff'},{id:'lav',n:'Lavender dream',a:'#8c6cff',sky:'#d9ccff',g:'#a8e6a3',bg:'#f8f5ff'},
- {id:'peach',n:'Sunset peach',a:'#ff8a3c',sky:'#ffc49b',g:'#9ad67a',bg:'#fff6ee'},{id:'matcha',n:'Matcha calm',a:'#4f9e6b',sky:'#cfe8d5',g:'#8ccf8c',bg:'#f5faf3'},
- {id:'berry',n:'Berry jam',a:'#d6336c',sky:'#f7c6d9',g:'#c9e8a4',bg:'#fff5f8'},{id:'midnight',n:'Midnight',a:'#ffbf3c',sky:'#1c2452',g:'#2c5d47',bg:'#14162b',dark:1}];
+const THEMES=[{id:'earth',n:'Terracotta & sage',a:'#c2683d',sky:'#c9d8c5',g:'#8a9a5b',bg:'#f6efe6'},{id:'canyon',n:'Red canyon',a:'#b3472f',sky:'#f2cfae',g:'#a8693f',bg:'#fbf1e7'},
+ {id:'desert',n:'Desert sand',a:'#b5653a',sky:'#f0dcc0',g:'#c9a66b',bg:'#faf3e8'},{id:'forest',n:'Forest moss',a:'#5f7f4a',sky:'#d3dfc9',g:'#6b8f4e',bg:'#f3f4ec'},
+ {id:'clay',n:'Clay & cream',a:'#a0522d',sky:'#ead7c3',g:'#9c8c5a',bg:'#fbf5ee'},{id:'stone',n:'River stone',a:'#6f7f86',sky:'#d9dfdc',g:'#8c9a7b',bg:'#f2f1ec'},
+ {id:'olive',n:'Olive grove',a:'#7a7f3a',sky:'#e3e4cc',g:'#8f9450',bg:'#f6f5ea'},{id:'midnight',n:'Campfire night',a:'#d9a441',sky:'#2b2a24',g:'#3f4a33',bg:'#1b1a16',dark:1}];
 const PERS={playful:{n:'Playful',acts:['hop','zoom','spin','dance','tilt','wave'],likes:'fetch, zoomies and squeaky toys',lines:['Ball? BALL? Did someone say ball?','Do a quest, then we PLAY, deal?','I have so much energy. Want some?']},
  cuddly:{n:'Cuddly',acts:['love','tilt','wave','sit','love'],likes:'belly rubs, blankets and your lap',lines:["Can I sit on your feet while you work?","You're my favorite human. Officially.",'Rub my ears? Just a little?']},
  sleepy:{n:'Sleepy',acts:['yawn','sit','yawn','tilt','love'],likes:'sunbeams, pillows and slow mornings',lines:["*yawn* I'll cheer you on from this pillow.",'Naps are productive. Trust me.','Slow and cozy wins the race.']},
@@ -495,8 +495,8 @@ const WALLS=['#ffd9c7','#d4f2e2','#e4dcff','#d6ecff','#fff1c2','#ffd6e8','#3b3f6
 // ---- state ----
 const fresh=()=>({ts:0,name:'',bones:10,
   pup:{name:'Biscuit',food:80,joy:80,xp:0,last:Date.now(),wear:[],owned:[],played:0,persona:'playful',snack:'peanut butter',born:day()},
-  look:{fur:'#f2c48d',ear:'#b97a4a',earStyle:'floppy',pattern:'patch',tail:'curly',eye:'#3a2a22',collar:'#ff7a6b'},
-  theme:{id:'meadow',accent:'',font:'friendly',round:16,scheme:'auto',bg:'auto',sound:'on'},
+  look:{fur:'#f2c48d',ear:'#b97a4a',earStyle:'floppy',pattern:'patch',tail:'curly',eye:'#3a2a22',collar:'#c2683d'},
+  theme:{id:'earth',accent:'',font:'friendly',round:16,scheme:'auto',bg:'auto',sound:'on'},
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[]});
@@ -611,7 +611,7 @@ const SZ={1:['Tiny',5],2:['Medium',10],3:['Big',20]};
 // ---- theme ----
 function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],r=document.documentElement.style;
  r.setProperty('--coral',T.accent||th.a);r.setProperty('--sky',th.sky);r.setProperty('--grass',th.g);
- r.setProperty('--bg',th.dark?'#14162b':`light-dark(${th.bg},#14162b)`);
+ r.setProperty('--bg',th.dark?th.bg:`light-dark(${th.bg},#1b1a16)`);
  const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
  r.colorScheme=T.scheme!=='auto'?T.scheme:(th.dark?'dark':'');
  const h=new Date().getHours(),bg=T.bg==='auto'?(h>=20||h<6?'night':(th.dark?'night':'meadow')):T.bg;
@@ -621,7 +621,7 @@ function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],
  let d='';if(bg==='night')d='<div class="moon"></div>';else if(bg==='room')d='<div class="win"></div>'+(has('lights')?'<div class="lights"></div>':'')+(has('rug')?'<div class="rug"></div>':'')+Object.entries(PL).filter(([sl,k])=>DMAP[k]&&DSLOT[sl]).map(([sl,k])=>decHTML(k)).join('');else d='<div class="sun"></div>';
  if(bg==='meadow'||bg==='beach')d+=[0,1,2].map(i=>`<div class="cloud" style="top:${40+i*38}px;animation-duration:${38+i*14}s;animation-delay:-${i*13}s;transform:scale(${1-i*.2})"></div>`).join('');
  if(bg==='snow')d+=[...Array(14)].map(()=>`<div class="flake" style="left:${Math.random()*100}%;animation-duration:${5+Math.random()*5}s;animation-delay:-${Math.random()*8}s"></div>`).join('');
- $('deco').innerHTML=d;$('tc').content=bg==='night'?'#1c2452':bg==='beach'?'#9ee3ff':bg==='room'?'#ffd9c7':bg==='snow'?'#cfe3f5':th.sky}
+ $('deco').innerHTML=d;$('tc').content=bg==='night'?'#2b2d38':bg==='beach'?'#9ee3ff':bg==='room'?'#ffd9c7':bg==='snow'?'#cfe3f5':th.sky}
 
 // ---- render ----
 function taskHTML(t){const steps=t.steps.length?`<ul class="steps">${t.steps.map((s,i)=>`<li><input type="checkbox" data-step="${t.id}:${i}" ${s.d?'checked':''} aria-label="step"><span>${esc(s.t)}</span></li>`).join('')}</ul>`:'';

@@ -33,22 +33,35 @@ rep('''  <div class="card">
   <div class="card">
     <h3 style="font-size:20px">Hard day corner</h3>''')
 rep('''      <button id="restoreBtn" style="margin-top:8px;width:100%">Restore</button>''','''      <button id="restoreBtn" style="margin-top:8px;width:100%">Restore</button>
-      <p class="mute" style="margin:12px 0 4px">New phone? Enter the sync code from the old one:</p>
-      <div class="row"><input id="codeIn" placeholder="Sync code" autocomplete="off" autocapitalize="off"><button id="codeBtn" style="flex:none">Load</button></div>''')
+''')
+rep('<button id="meStudio" style="width:100%;margin-top:10px">Open Style Studio ✨</button>','<button id="meStudio" style="width:100%;margin-top:10px">Open Style Studio ✨</button>\n    <div class="row" style="margin-top:10px"><span class="mute grow" id="acctName"></span><button id="logoutBtn" style="flex:none">Log out</button></div>\n    <button id="delAcct" class="mini" style="margin-top:10px;background:none;color:var(--mute);text-decoration:underline">Delete my account and data</button>')
+rep('<nav class="tabs" id="tabs">','''<style>
+.auth{position:fixed;inset:0;z-index:30;background:linear-gradient(var(--sky) 55%,var(--grass) 55%);display:grid;place-items:center;padding:20px;padding-top:calc(20px + env(safe-area-inset-top));overflow:auto}
+.auth[hidden]{display:none}.auth .box{background:var(--card);border-radius:28px;padding:22px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.auth img{width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 10px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.auth label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<div class="auth" id="auth" hidden><div class="box">
+  <img src="/apple-touch-icon.png" alt="">
+  <h1 style="font-size:32px;text-align:center">Pawsitive</h1>
+  <p class="mute" style="text-align:center;margin:4px 0 12px">A puppy that helps you take care of you.</p>
+  <div class="seg"><button type="button" id="aReg" class="on">New here</button><button type="button" id="aLog">I have an account</button></div>
+  <form id="aForm" autocomplete="on">
+    <label>Username<input id="aUser" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required minlength="3" maxlength="24"></label>
+    <label>Password<input id="aPass" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200"></label>
+    <label id="aPass2Row">Password again<input id="aPass2" type="password" autocomplete="new-password" maxlength="200"></label>
+    <p id="aErr" style="color:#d6336c;font-weight:700;min-height:1.2em;margin:10px 0 4px"></p>
+    <button class="pri" id="aGo" style="width:100%">Create my account</button>
+  </form>
+  <p class="mute" style="font-size:12px;margin:12px 0 0;text-align:center">Your data is private to your account. Passwords are stored scrambled (hashed), never as plain text.</p>
+</div></div>
+<nav class="tabs" id="tabs">''')
 # copy updates
 rep('Alarms ring while Pawsitive is open. Tap 📲 to also add it to your iPhone Calendar so your phone alerts you even when Pawsitive is closed.','With notifications on (in Me), reminders and alarms pop up on your phone even when Pawsitive is closed. Tap 📲 to also copy one into your iPhone Calendar.')
 rep('Reminders ring while Pawsitive is open; 📲 adds a daily alarm to your iPhone.','With notifications on, your phone reminds you at each dose time, even when Pupper is closed.')
 # sync layer
 a=s.index('let ref=null,timer=0;');b=s.index("$('syncNote').textContent='Saved to your account, so it follows you to any device.'}catch{}})();")+len("$('syncNote').textContent='Saved to your account, so it follows you to any device.'}catch{}})();")
-s=s[:a]+r'''let timer=0,sTimer=0,UK='';const UK_KEY='pupper-ukey';try{UK=localStorage.getItem(UK_KEY)||''}catch{}
-if(!/^[a-z0-9]{16,40}$/.test(UK)){UK=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{localStorage.setItem(UK_KEY,UK)}catch{}}
-const api=(p,b)=>fetch('/api/'+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:UK,...b})}:undefined).then(r=>r.ok?r.json():Promise.reject(r.status));
-function setSync(ok){const el=document.getElementById('syncNote');if(el)el.textContent=ok?'Synced to the cloud. Your sync code: '+UK+' (save it to restore on a new phone).':'Saved on this phone. It will sync when you are back online.'}
-function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
-  clearTimeout(timer);timer=setTimeout(()=>api('state',{state:S}).then(()=>setSync(true)).catch(()=>setSync(false)),1200);
-  clearTimeout(sTimer);sTimer=setTimeout(()=>pushSchedule(),1800)}
-async function pullState(){const r=await fetch('/api/state?key='+UK).then(r=>r.json());if(r&&r.state&&r.ts>(S.ts||0)){S=fix(r.state);applyTheme();render();return true}return false}
-setTimeout(()=>pullState().then(got=>{if(!got)save();setSync(true)}).catch(()=>setSync(false)),0);'''+s[b:]
+s=s[:a]+open('/home/claude/pupper/sync.js').read()+s[b:]
 # AI steps
 a=s.index("try{const sample=window.claude?.use");b=s.index("}}catch{}",a)+len("}}catch{}")
 s=s[:a]+"try{const r=await api('steps',{task:t.t});if(Array.isArray(r.steps))steps=r.steps.filter(x=>typeof x==='string').slice(0,6)}catch{}"+s[b:]

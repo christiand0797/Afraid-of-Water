@@ -14,7 +14,31 @@ const b64e = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(
 const b64d = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0));
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json" } });
-const okKey = (k) => typeof k === "string" && /^[a-z0-9]{16,40}$/.test(k);
+// ---------- accounts ----------
+const rand = (n) => b64e(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async (t) => b64e(await crypto.subtle.digest("SHA-256", te.encode(t)));
+// The app already stretches the password on the phone (PBKDF2, 210k rounds); this adds a per-user salted hash on top.
+async function pwHash(password, salt) {
+  const k = await crypto.subtle.importKey("raw", te.encode(password), "PBKDF2", false, ["deriveBits"]);
+  return b64e(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: b64d(salt), iterations: 10000 }, k, 256));
+}
+function sameStr(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+async function newSession(env, uid) {
+  const tok = rand(32);
+  await env.DB.prepare("INSERT INTO pup_sessions (tok, uid, created, last) VALUES (?, ?, ?, ?)").bind(await sha(tok), uid, Date.now(), Date.now()).run();
+  return tok;
+}
+async function whoAmI(req, env) {
+  const m = (req.headers.get("authorization") || "").match(/^Bearer ([A-Za-z0-9_-]{20,100})$/);
+  if (!m) return null;
+  const row = await env.DB.prepare("SELECT s.uid, s.last, a.username FROM pup_sessions s JOIN pup_accounts a ON a.uid = s.uid WHERE s.tok = ?").bind(await sha(m[1])).first();
+  if (!row || Date.now() - row.last > 180 * 864e5) return null;
+  if (Date.now() - row.last > 864e5) await env.DB.prepare("UPDATE pup_sessions SET last = ? WHERE tok = ?").bind(Date.now(), await sha(m[1])).run();
+  return { uid: row.uid, username: row.username, tokHash: await sha(m[1]) };
+}
+const cleanUser = (u) => String(u || "").trim().toLowerCase();
+const okUser = (u) => /^[a-z0-9_.]{3,24}$/.test(u);
+const okPass = (p) => typeof p === "string" && /^[A-Za-z0-9_-]{43}$/.test(p);
 
 // ---------- database ----------
 let ready = null;
@@ -26,6 +50,8 @@ function init(env) {
     "CREATE TABLE IF NOT EXISTS pup_sched (ukey TEXT, id TEXT, at INTEGER, title TEXT, body TEXT, sent INTEGER DEFAULT 0, PRIMARY KEY (ukey, id))",
     "CREATE INDEX IF NOT EXISTS pup_sched_due ON pup_sched (sent, at)",
     "CREATE TABLE IF NOT EXISTS pup_ics (id TEXT PRIMARY KEY, name TEXT, body TEXT, created INTEGER)",
+    "CREATE TABLE IF NOT EXISTS pup_accounts (username TEXT PRIMARY KEY, uid TEXT UNIQUE, salt TEXT, hash TEXT, created INTEGER, fails INTEGER DEFAULT 0, lock_until INTEGER DEFAULT 0)",
+    "CREATE TABLE IF NOT EXISTS pup_sessions (tok TEXT PRIMARY KEY, uid TEXT, created INTEGER, last INTEGER)",
   ].map((s) => env.DB.prepare(s))).catch((e) => { ready = null; throw e; }));
 }
 const kvGet = async (env, k) => (await env.DB.prepare("SELECT v FROM pup_kv WHERE k = ?").bind(k).first())?.v ?? null;
@@ -146,17 +172,54 @@ async function api(req, env, path) {
     await kvSet(env, "origin", new URL(req.url).origin);
     return json({ key: (await vapidKeys(env)).pub });
   }
+  let b = {};
+  if (req.method === "POST") { try { b = await req.json(); } catch { return json({ error: "Something went wrong. Try again." }, 400); } }
+  else if (!(path === "/api/state" || path === "/api/me")) return json({ error: "not found" }, 404);
+
+  if (path === "/api/register" || path === "/api/login") {
+    const u = cleanUser(b.username), pw = b.password;
+    if (!okUser(u)) return json({ error: "Usernames are 3 to 24 letters, numbers, dots or underscores." }, 400);
+    if (!okPass(pw)) return json({ error: "Please update the app and try again." }, 400);
+    const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE username = ?").bind(u).first();
+    if (path === "/api/register") {
+      if (acct) return json({ error: "That username is taken. Try another one." }, 409);
+      const uid = rand(18).toLowerCase().replace(/[^a-z0-9]/g, "").padEnd(24, "x").slice(0, 24), salt = rand(16);
+      await env.DB.prepare("INSERT INTO pup_accounts (username, uid, salt, hash, created) VALUES (?, ?, ?, ?, ?)").bind(u, uid, salt, await pwHash(pw, salt), Date.now()).run();
+      return json({ token: await newSession(env, uid), username: u });
+    }
+    if (!acct) { await pwHash(pw, rand(16)); return json({ error: "Wrong username or password." }, 401); }
+    if (acct.lock_until > Date.now()) return json({ error: "Too many tries. Wait 15 minutes, then try again." }, 429);
+    if (!sameStr(await pwHash(pw, acct.salt), acct.hash)) {
+      const fails = (acct.fails || 0) + 1;
+      await env.DB.prepare("UPDATE pup_accounts SET fails = ?, lock_until = ? WHERE username = ?").bind(fails >= 8 ? 0 : fails, fails >= 8 ? Date.now() + 15 * 6e4 : 0, u).run();
+      return json({ error: fails >= 8 ? "Too many tries. Wait 15 minutes, then try again." : "Wrong username or password." }, 401);
+    }
+    await env.DB.prepare("UPDATE pup_accounts SET fails = 0, lock_until = 0 WHERE username = ?").bind(u).run();
+    return json({ token: await newSession(env, acct.uid), username: u });
+  }
+
+  const me = await whoAmI(req, env);
+  if (!me) return json({ error: "signed out" }, 401);
+  b.key = me.uid;
+
+  if (path === "/api/me") return json({ username: me.username });
+  if (path === "/api/logout") {
+    const st = [env.DB.prepare("DELETE FROM pup_sessions WHERE tok = ?").bind(me.tokHash)];
+    if (typeof b.endpoint === "string") st.push(env.DB.prepare("DELETE FROM pup_subs WHERE endpoint = ? AND ukey = ?").bind(b.endpoint, me.uid));
+    await env.DB.batch(st);
+    return json({ ok: true });
+  }
+  if (path === "/api/delete-account") {
+    const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE uid = ?").bind(me.uid).first();
+    if (!acct || !okPass(b.password) || !sameStr(await pwHash(b.password, acct.salt), acct.hash)) return json({ error: "That password isn't right." }, 401);
+    await env.DB.batch(["pup_users", "pup_subs", "pup_sched", "pup_sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ${t === "pup_sessions" ? "uid" : "ukey"} = ?`).bind(me.uid))
+      .concat([env.DB.prepare("DELETE FROM pup_accounts WHERE uid = ?").bind(me.uid)]));
+    return json({ ok: true });
+  }
   if (path === "/api/state" && req.method === "GET") {
-    const k = new URL(req.url).searchParams.get("key");
-    if (!okKey(k)) return json({ error: "bad key" }, 400);
-    const row = await env.DB.prepare("SELECT state, ts FROM pup_users WHERE ukey = ?").bind(k).first();
+    const row = await env.DB.prepare("SELECT state, ts FROM pup_users WHERE ukey = ?").bind(me.uid).first();
     return json(row ? { state: JSON.parse(row.state), ts: row.ts } : {});
   }
-  if (req.method !== "POST") return json({ error: "not found" }, 404);
-  let b;
-  try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
-  if (path !== "/api/steps" && !okKey(b.key)) return json({ error: "bad key" }, 400);
-
   if (path === "/api/state") {
     if (!b.state || typeof b.state !== "object") return json({ error: "bad request" }, 400);
     const s = JSON.stringify(b.state);
@@ -195,8 +258,12 @@ async function api(req, env, path) {
           { role: "user", content: task },
         ],
       });
-      const m = String(r?.response || "").match(/\[[\s\S]*\]/);
-      return json({ steps: m ? JSON.parse(m[0]) : [] });
+      const out = typeof r?.response === "string" ? r.response : JSON.stringify(r?.response ?? "");
+      let steps = [];
+      const m = out.match(/\[[\s\S]*\]/);
+      if (m) { try { steps = JSON.parse(m[0]); } catch {} }
+      if (!steps.length) steps = out.split("\n").map((l) => l.replace(/^[\s\-*\d.)"]+|[",]+$/g, "").trim()).filter((l) => l.length > 2 && l.length < 80);
+      return json({ steps: steps.filter((x) => typeof x === "string").slice(0, 6) });
     } catch (e) { console.log("steps failed", String(e)); return json({ steps: [] }); }
   }
   if (path === "/api/ics") {
