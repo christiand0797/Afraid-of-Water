@@ -16,8 +16,9 @@ android {
         applicationId "com.christiand0797.pawsitive"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1.0"
+        // CI stamps every build: versionCode = 10 + GitHub run number, so each upload is newer than the last
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger() + 10)
+        versionName "1.2." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

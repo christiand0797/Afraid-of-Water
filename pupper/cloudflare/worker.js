@@ -57,6 +57,9 @@ function init(env) {
     "CREATE TABLE IF NOT EXISTS pup_plaid (item_id TEXT PRIMARY KEY, ukey TEXT, enc TEXT, inst TEXT, cursor TEXT, created INTEGER, synced INTEGER DEFAULT 0)",
     "CREATE TABLE IF NOT EXISTS pup_tx (id TEXT PRIMARY KEY, ukey TEXT, item_id TEXT, account_id TEXT, date TEXT, name TEXT, amount REAL, cat TEXT, pending INTEGER)",
     "CREATE INDEX IF NOT EXISTS pup_tx_user ON pup_tx (ukey, date)",
+    "CREATE TABLE IF NOT EXISTS pup_mail (id TEXT PRIMARY KEY, ukey TEXT, provider TEXT, email TEXT, enc TEXT, created INTEGER, synced INTEGER, err TEXT)",
+    "CREATE TABLE IF NOT EXISTS pup_msgs (id TEXT PRIMARY KEY, ukey TEXT, acct TEXT, from_name TEXT, from_addr TEXT, subject TEXT, snippet TEXT, date INTEGER, unread INTEGER, cat TEXT, link TEXT)",
+    "CREATE INDEX IF NOT EXISTS pup_msgs_user ON pup_msgs (ukey, date)",
     "CREATE TABLE IF NOT EXISTS pup_accts (account_id TEXT PRIMARY KEY, ukey TEXT, item_id TEXT, name TEXT, mask TEXT, type TEXT, subtype TEXT, cur REAL, avail REAL, ts INTEGER)",
   ].map((s) => env.DB.prepare(s))).catch((e) => { ready = null; throw e; }));
 }
@@ -124,6 +127,113 @@ async function plaidSummary(env, uid) {
   const since = new Date(Date.now() - 95 * 864e5).toISOString().slice(0, 10);
   const { results: tx } = await env.DB.prepare("SELECT id, account_id, date, name, amount, cat, pending FROM pup_tx WHERE ukey = ? AND date >= ? ORDER BY date DESC LIMIT 1500").bind(uid, since).all();
   return { on: true, items, accts, tx };
+}
+
+// ---------- Email (Gmail + Outlook, read-only) ----------
+// Needs Worker secrets GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET and/or MS_CLIENT_ID/MS_CLIENT_SECRET.
+// Refresh tokens are AES-GCM encrypted at rest; message bodies are never fetched, only sender, subject, date and a short snippet.
+const MAILP = {
+  google: { auth: "https://accounts.google.com/o/oauth2/v2/auth", token: "https://oauth2.googleapis.com/token", scope: "openid email https://www.googleapis.com/auth/gmail.readonly", id: "GOOGLE_CLIENT_ID", sec: "GOOGLE_CLIENT_SECRET", extra: { access_type: "offline", prompt: "consent", include_granted_scopes: "true" } },
+  microsoft: { auth: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", token: "https://login.microsoftonline.com/common/oauth2/v2.0/token", scope: "openid email offline_access User.Read Mail.Read", id: "MS_CLIENT_ID", sec: "MS_CLIENT_SECRET", extra: { prompt: "select_account" } },
+};
+const mailOn = (env, p) => !!(env[MAILP[p].id] && env[MAILP[p].sec]);
+let mailKeyC = null;
+async function mailKey(env) {
+  if (mailKeyC) return mailKeyC;
+  const seed = env.MAIL_KEY || env.GOOGLE_CLIENT_SECRET || env.MS_CLIENT_SECRET;
+  const base = await crypto.subtle.importKey("raw", te.encode(seed), "HKDF", false, ["deriveKey", "deriveBits"]);
+  return (mailKeyC = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: te.encode("pawsitive-mail-v1"), info: te.encode("refresh-token") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]));
+}
+async function mseal(env, t) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64e(iv) + "." + b64e(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await mailKey(env), te.encode(t))); }
+async function munseal(env, s) { const [iv, ct] = s.split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(iv) }, await mailKey(env), b64d(ct))); }
+async function hmacKey(env) { return crypto.subtle.importKey("raw", te.encode("state:" + (env.MAIL_KEY || env.GOOGLE_CLIENT_SECRET || env.MS_CLIENT_SECRET)), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); }
+async function signState(env, obj) { const p = b64e(te.encode(JSON.stringify(obj))); return p + "." + b64e(await crypto.subtle.sign("HMAC", await hmacKey(env), te.encode(p))); }
+async function readState(env, s) { const [p, sig] = String(s || "").split("."); if (!p || !sig) return null; if (!(await crypto.subtle.verify("HMAC", await hmacKey(env), b64d(sig), te.encode(p)))) return null; const o = JSON.parse(new TextDecoder().decode(b64d(p))); return o.exp > Date.now() ? o : null; }
+const mailRedirect = (req) => new URL(req.url).origin + "/oauth/mail";
+async function mailToken(env, p, body) {
+  const r = await fetch(MAILP[p].token, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: env[MAILP[p].id], client_secret: env[MAILP[p].sec], ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) { const e = new Error(j.error || "token"); e.code = j.error; throw e; }
+  return j;
+}
+const jwtEmail = (idt) => { try { return JSON.parse(new TextDecoder().decode(b64d(idt.split(".")[1]))).email || ""; } catch { return ""; } };
+function mailCat(m) {
+  const t = (m.subject + " " + m.from_name + " " + m.from_addr + " " + m.snippet).toLowerCase(), f = m.from_addr.toLowerCase(), L = m.labels || "";
+  if (/verification code|security code|sign[- ]in|new login|password reset|one-time|2fa|confirm your/.test(t)) return "security";
+  if (/instagram|facebookmail|snapchat|tiktok|twitter|x\.com|pinterest|reddit|discord|linkedin|threads|bereal|whatsapp|messenger/.test(f)) return "social";
+  if (/bill|invoice|payment (is )?due|statement|autopay|past due|amount due|minimum payment|your payment|utility/.test(t)) return "bills";
+  if (/schedule|shift|payroll|pay ?stub|timesheet|time off|direct deposit|w-2|interview|onboarding|work ?day|adp|gusto|paycom|ukg|homebase|when i work/.test(t)) return "work";
+  if (/order|shipped|delivered|delivery|tracking|receipt|purchase|refund|your package|out for delivery/.test(t)) return "orders";
+  if (/appointment|reminder|reservation|booking|confirmed for|rsvp|invitation/.test(t)) return "plans";
+  if (L.includes("CATEGORY_SOCIAL")) return "social";
+  if (L.includes("CATEGORY_PROMOTIONS") || m.unsub || /% off|sale|deal|newsletter|unsubscribe|promo|coupon/.test(t)) return "promos";
+  if (L.includes("CATEGORY_UPDATES")) return "updates";
+  return "personal";
+}
+async function gmailSync(env, uid, a, access) {
+  const H = { authorization: "Bearer " + access };
+  const list = await (await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q=newer_than:30d -in:chats", { headers: H })).json();
+  const ids = (list.messages || []).map((x) => x.id);
+  if (!ids.length) return [];
+  const boundary = "pawsb" + rand(6);
+  const body = ids.map((id) => `--${boundary}\r\nContent-Type: application/http\r\n\r\nGET /gmail/v1/users/me/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date&metadataHeaders=List-Unsubscribe\r\n\r\n`).join("") + `--${boundary}--`;
+  const r = await fetch("https://gmail.googleapis.com/batch/gmail/v1", { method: "POST", headers: { ...H, "content-type": "multipart/mixed; boundary=" + boundary }, body });
+  const txt = await r.text(), out = [];
+  for (const part of txt.split(/\r?\n--batch_[^\r\n]*/)) {
+    const i = part.indexOf("{"); if (i < 0) continue;
+    let j; try { j = JSON.parse(part.slice(i, part.lastIndexOf("}") + 1)); } catch { continue; }
+    if (!j.id) continue;
+    const hd = Object.fromEntries((j.payload?.headers || []).map((h) => [h.name.toLowerCase(), h.value]));
+    const fm = /^(.*?)\s*<([^>]+)>/.exec(hd.from || "") || [null, "", hd.from || ""];
+    out.push({ id: "g:" + j.id, link: "https://mail.google.com/mail/u/?authuser=" + encodeURIComponent(a.email) + "#all/" + j.threadId, from_name: fm[1].replace(/"/g, "").slice(0, 60), from_addr: (fm[2] || "").slice(0, 80), subject: String(hd.subject || "(no subject)").slice(0, 140), snippet: String(j.snippet || "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").slice(0, 160), date: Number(j.internalDate) || Date.now(), unread: (j.labelIds || []).includes("UNREAD") ? 1 : 0, labels: (j.labelIds || []).join(","), unsub: !!hd["list-unsubscribe"] });
+  }
+  return out;
+}
+async function outlookSync(env, uid, a, access) {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const r = await fetch(`https://graph.microsoft.com/v1.0/me/messages?$top=100&$orderby=receivedDateTime desc&$filter=receivedDateTime ge ${since}&$select=id,from,subject,bodyPreview,receivedDateTime,isRead,webLink,inferenceClassification,categories`, { headers: { authorization: "Bearer " + access } });
+  const j = await r.json();
+  return (j.value || []).map((m) => ({ id: "m:" + m.id.slice(-60), link: m.webLink || "https://outlook.live.com/mail/", from_name: String(m.from?.emailAddress?.name || "").slice(0, 60), from_addr: String(m.from?.emailAddress?.address || "").slice(0, 80), subject: String(m.subject || "(no subject)").slice(0, 140), snippet: String(m.bodyPreview || "").slice(0, 160), date: Date.parse(m.receivedDateTime) || Date.now(), unread: m.isRead ? 0 : 1, labels: m.inferenceClassification === "other" ? "CATEGORY_PROMOTIONS" : "", unsub: false }));
+}
+async function mailSync(env, uid) {
+  const { results: accts } = await env.DB.prepare("SELECT * FROM pup_mail WHERE ukey = ?").bind(uid).all();
+  for (const a of accts) {
+    try {
+      const t = await mailToken(env, a.provider, { grant_type: "refresh_token", refresh_token: await munseal(env, a.enc) });
+      if (t.refresh_token) await env.DB.prepare("UPDATE pup_mail SET enc = ? WHERE id = ?").bind(await mseal(env, t.refresh_token), a.id).run();
+      const msgs = a.provider === "google" ? await gmailSync(env, uid, a, t.access_token) : await outlookSync(env, uid, a, t.access_token);
+      const st = [env.DB.prepare("DELETE FROM pup_msgs WHERE ukey = ? AND acct = ?").bind(uid, a.id)];
+      for (const m of msgs) st.push(env.DB.prepare("INSERT OR REPLACE INTO pup_msgs (id, ukey, acct, from_name, from_addr, subject, snippet, date, unread, cat, link) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(m.id + ":" + uid.slice(0, 6), uid, a.id, m.from_name, m.from_addr, m.subject, m.snippet, m.date, m.unread, mailCat(m), m.link));
+      st.push(env.DB.prepare("UPDATE pup_mail SET synced = ?, err = NULL WHERE id = ?").bind(Date.now(), a.id));
+      for (let i = 0; i < st.length; i += 90) await env.DB.batch(st.slice(i, i + 90));
+    } catch (e) {
+      console.log("mail sync", a.provider, e.code || e.message);
+      await env.DB.prepare("UPDATE pup_mail SET err = ? WHERE id = ?").bind(e.code === "invalid_grant" ? "reconnect" : "error", a.id).run();
+    }
+  }
+}
+async function mailSummary(env, uid) {
+  const { results: accounts } = await env.DB.prepare("SELECT id, provider, email, synced, err FROM pup_mail WHERE ukey = ?").bind(uid).all();
+  const { results: msgs } = await env.DB.prepare("SELECT acct, from_name, from_addr, subject, snippet, date, unread, cat, link FROM pup_msgs WHERE ukey = ? ORDER BY date DESC LIMIT 600").bind(uid).all();
+  return { on: { google: mailOn(env, "google"), microsoft: mailOn(env, "microsoft") }, accounts, msgs };
+}
+async function mailCallback(req, env) {
+  const u = new URL(req.url), back = (q) => Response.redirect(u.origin + "/?mail=" + q + "#mail", 302);
+  await init(env);
+  const st = await readState(env, u.searchParams.get("state"));
+  if (!st || u.searchParams.get("error")) return back(u.searchParams.get("error") === "access_denied" ? "cancelled" : "failed");
+  try {
+    const t = await mailToken(env, st.p, { grant_type: "authorization_code", code: u.searchParams.get("code") || "", redirect_uri: mailRedirect(req) });
+    if (!t.refresh_token) return back("norefresh");
+    let email = t.id_token ? jwtEmail(t.id_token) : "";
+    if (!email && st.p === "microsoft") { const me = await (await fetch("https://graph.microsoft.com/v1.0/me", { headers: { authorization: "Bearer " + t.access_token } })).json(); email = me.mail || me.userPrincipalName || ""; }
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM pup_mail WHERE ukey = ?").bind(st.u).first();
+    if ((n?.n || 0) >= 5) return back("toomany");
+    const id = (await sha(st.u + ":" + st.p + ":" + email)).slice(0, 22);
+    await env.DB.prepare("INSERT OR REPLACE INTO pup_mail (id, ukey, provider, email, enc, created, synced, err) VALUES (?, ?, ?, ?, ?, ?, 0, NULL)").bind(id, st.u, st.p, String(email).slice(0, 120), await mseal(env, t.refresh_token), Date.now()).run();
+    try { await mailSync(env, st.u); } catch {}
+    return back("ok");
+  } catch (e) { console.log("mail cb", e.code || e.message); return back("failed"); }
 }
 
 // ---------- Web Push (RFC 8291 aes128gcm + RFC 8292 VAPID) ----------
@@ -244,7 +354,7 @@ async function api(req, env, path) {
   let b = {};
   if (Number(req.headers.get("content-length") || 0) > 1_200_000) return json({ error: "too big" }, 413);
   if (req.method === "POST") { try { b = await req.json(); } catch { return json({ error: "Something went wrong. Try again." }, 400); } }
-  else if (!(path === "/api/state" || path === "/api/me" || path === "/api/plaid/status" || path === "/api/sessions")) return json({ error: "not found" }, 404);
+  else if (!(path === "/api/state" || path === "/api/me" || path === "/api/plaid/status" || path === "/api/sessions" || path === "/api/mail/status")) return json({ error: "not found" }, 404);
 
   if (path === "/api/register" || path === "/api/login") {
     const u = cleanUser(b.username), pw = b.password;
@@ -300,6 +410,26 @@ async function api(req, env, path) {
     const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM pup_sessions WHERE uid = ?").bind(me.uid).first();
     return json({ count: r?.n || 0 });
   }
+  if (path.startsWith("/api/mail/")) {
+    if (await limited(env, "mail:" + me.uid, 120, 3600_000)) return json({ error: "Slow down a little and try again soon." }, 429);
+    if (path === "/api/mail/status") return json(await mailSummary(env, me.uid));
+    if (path === "/api/mail/start") {
+      const p = b.provider === "microsoft" ? "microsoft" : "google";
+      if (!mailOn(env, p)) return json({ error: "That email connection isn't switched on yet." }, 400);
+      const state = await signState(env, { u: me.uid, p, n: rand(8), exp: Date.now() + 15 * 6e4 });
+      const q = new URLSearchParams({ client_id: env[MAILP[p].id], redirect_uri: mailRedirect(req), response_type: "code", scope: MAILP[p].scope, state, ...MAILP[p].extra });
+      return json({ url: MAILP[p].auth + "?" + q });
+    }
+    if (path === "/api/mail/sync") { await mailSync(env, me.uid); return json(await mailSummary(env, me.uid)); }
+    if (path === "/api/mail/remove") {
+      const a = await env.DB.prepare("SELECT * FROM pup_mail WHERE id = ? AND ukey = ?").bind(String(b.id || ""), me.uid).first();
+      if (!a) return json({ error: "not found" }, 404);
+      try { const tok = await munseal(env, a.enc); if (a.provider === "google") await fetch("https://oauth2.googleapis.com/revoke?token=" + encodeURIComponent(tok), { method: "POST" }); } catch {}
+      await env.DB.batch([env.DB.prepare("DELETE FROM pup_mail WHERE id = ?").bind(a.id), env.DB.prepare("DELETE FROM pup_msgs WHERE acct = ? AND ukey = ?").bind(a.id, me.uid)]);
+      return json(await mailSummary(env, me.uid));
+    }
+    return json({ error: "not found" }, 404);
+  }
   if (path.startsWith("/api/plaid/")) {
     if (!plaidOn(env)) return json({ on: false });
     if (await limited(env, "plaid:" + me.uid, 60, 3600_000)) return json({ error: "Slow down a little and try again soon." }, 429);
@@ -337,7 +467,7 @@ async function api(req, env, path) {
     const acct = await env.DB.prepare("SELECT * FROM pup_accounts WHERE uid = ?").bind(me.uid).first();
     if (!acct || !okPass(b.password) || !sameStr(await pwHash(b.password, acct.salt), acct.hash)) return json({ error: "That password isn't right." }, 403);
     if (plaidOn(env)) { const { results: its } = await env.DB.prepare("SELECT enc FROM pup_plaid WHERE ukey = ?").bind(me.uid).all(); for (const it of its) { try { await plaid(env, "/item/remove", { access_token: await unseal(env, it.enc) }); } catch {} } }
-    await env.DB.batch(["pup_plaid", "pup_tx", "pup_accts"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ukey = ?`).bind(me.uid)));
+    await env.DB.batch(["pup_plaid", "pup_tx", "pup_accts", "pup_mail", "pup_msgs"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ukey = ?`).bind(me.uid)));
     await env.DB.batch(["pup_users", "pup_subs", "pup_sched", "pup_sessions"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE ${t === "pup_sessions" ? "uid" : "ukey"} = ?`).bind(me.uid))
       .concat([env.DB.prepare("DELETE FROM pup_accounts WHERE uid = ?").bind(me.uid)]));
     return json({ ok: true });
@@ -435,6 +565,7 @@ async function route(req, env) {
     if (pathname === "/icon-512.png") return asset("icon-512.png", "image/png");
     if (pathname === "/apple-touch-icon.png" || pathname === "/apple-touch-icon-precomposed.png") return asset("icon-180.png", "image/png");
     if (pathname.startsWith("/api/")) return api(req, env, pathname);
+    if (pathname === "/oauth/mail") return mailCallback(req, env);
     const ics = pathname.match(/^\/ics\/([0-9a-f-]{36})\/([a-z0-9-]+\.ics)$/);
     if (ics) {
       await init(env);

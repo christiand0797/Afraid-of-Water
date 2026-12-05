@@ -79,7 +79,7 @@ rep("$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;
 # weather particles at end of applyTheme deco build
 # badge in renderHome
 rep("moneyHome();$('homeUp').innerHTML=(parts.join('')","moneyHome(); badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')")
-mod=rd('mod2.js')+'\n'+rd('money2.js')+'\n'+rd('work.js')
+mod=rd('mod2.js')+'\n'+rd('money2.js')+'\n'+rd('work.js')+'\n'+rd('mail.js')+'\n'+rd('ui.js')
 rep("applyTheme();render();clockTick();",mod+"applyTheme();render();clockTick();")
 open(os.path.join(BASE,'app.html'),'w',encoding='utf-8',newline='\r\n').write(s)
 print(len(s))

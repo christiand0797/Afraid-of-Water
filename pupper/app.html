@@ -146,6 +146,16 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .wblk{display:block;width:100%;font-style:normal;font-size:10px;font-weight:800;color:#fff;border-radius:6px;padding:3px 0;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.3)}.wblk.off{opacity:.4;text-decoration:line-through}
 .wjob{padding:10px 10px 10px 12px;margin:8px 0;border-radius:14px;background:var(--soft)}.wpay{display:flex;gap:10px;margin:8px 0;font-size:12px}.wpay span{flex:1;display:flex;flex-direction:column;opacity:.85}.wpay b{font-size:14px;opacity:1}
 .wtab{width:100%;border-collapse:collapse;font-size:13px}.wtab th{text-align:left;font-size:12px;opacity:.7}.wtab td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.ctools{display:flex;gap:6px;align-items:center;margin-left:auto;flex:none}.chead{align-items:center}
+.cplus,.cfold{width:36px;height:36px;min-height:36px;min-width:36px;border-radius:50%;padding:0;font-size:22px;line-height:1;font-weight:900;display:grid;place-items:center;flex:none}
+.cplus{background:var(--coral);color:#fff;border:0}.cplus.x{background:var(--soft);color:var(--ink)}
+.cfold{background:none!important;box-shadow:none!important;border:0!important;color:var(--mute);font-size:20px}
+details.addbox>summary{display:none}details.addbox[open]{margin-top:10px;padding:12px;border-radius:16px;background:var(--soft);animation:affpop .25s ease}
+.card.folded>:not(.chead){display:none!important}.card.folded{padding-top:10px;padding-bottom:10px}.card.folded .chead{cursor:pointer}.card.folded .chead h2,.card.folded .chead h3{font-size:18px!important;margin:0}
+button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delete shift"]{width:32px;height:32px;min-height:32px;min-width:32px;padding:0;border-radius:50%;display:inline-grid;place-items:center;font-size:15px}
+#addTask .qopts{display:none}#addTask.typing .qopts,#addTask:focus-within .qopts{display:block}
+.mailchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.mailchips .chip{flex:none}.mailchips b{opacity:.6;margin-left:2px}
+.mailrow{display:block;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:12px;margin:4px 0;background:var(--soft)}.mailrow.unread{border-left:4px solid var(--coral)}.mailrow.unread b{font-weight:900}
 .win{position:absolute;left:8%;top:calc(52px + env(safe-area-inset-top));width:70px;height:62px;border:6px solid #fff;border-radius:8px;background:linear-gradient(#9ee3ff,#c9f0ff);box-shadow:inset 0 0 0 2px #fff}
 .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-50%)}
 .rug{position:absolute;left:50%;bottom:8px;width:260px;height:36px;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(#ff9b8f 0 8px,#ffd0c9 8px 16px);opacity:.8}
@@ -253,6 +263,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <div class="row"><h3 class="grow" style="font-size:20px">Little habits</h3><button id="goHabits" style="min-height:36px">All</button></div>
     <div id="homeHabits" class="chips"></div>
   </div>
+  <button class="chip" id="mailHomeChip" hidden style="margin:0 0 10px;width:100%;justify-content:center"></button>
   <div class="card" id="workCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Work</h3><button class="mini" data-gowork="1">Open 💼</button></div><div id="workHome"></div></div>
   <div class="card" id="moneyCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Money</h3><button id="goMoney" style="min-height:36px">Open</button></div><div id="moneyHome"></div></div>  <div class="card">
     <h3 style="font-size:20px">Good things jar 🫙</h3>
@@ -277,10 +288,9 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
   <div class="card">
     <h2 style="font-size:28px">Quests</h2>
     <p class="mute" style="margin:4px 0 10px">Big scary task? Add it, then tap ✨ Tiny steps and it gets broken into baby steps.</p>
-    <form id="addTask"><input id="taskIn" placeholder="What needs doing?" autocomplete="off" maxlength="140">
-    <div class="seg" id="sizeSeg"><button type="button" data-s="1" class="on">Tiny · 5🦴</button><button type="button" data-s="2">Medium · 10🦴</button><button type="button" data-s="3">Big · 20🦴</button></div>
-    <div class="seg" id="whenSeg"><button type="button" data-w="today" class="on">For today</button><button type="button" data-w="later">Someday</button></div>
-    <button class="pri" style="width:100%">Add quest</button></form>
+    <form id="addTask"><div class="row" style="gap:8px"><input id="taskIn" placeholder="＋ What needs doing?" autocomplete="off" maxlength="140" class="grow"><button class="cplus" aria-label="Add quest">＋</button></div>
+    <div class="qopts"><div class="seg" id="sizeSeg"><button type="button" data-s="1" class="on">Tiny · 5🦴</button><button type="button" data-s="2">Medium · 10🦴</button><button type="button" data-s="3">Big · 20🦴</button></div>
+    <div class="seg" id="whenSeg"><button type="button" data-w="today" class="on">For today</button><button type="button" data-w="later">Someday</button></div></div></form>
   </div>
   <div class="card"><div id="taskList"></div></div>
   <div class="card">
@@ -648,6 +658,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <label class="row" style="margin-top:12px"><span class="grow mute">Streak reminder at</span><select id="stkAt" style="width:auto"><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option><option>23:00</option></select></label>
     <p class="mute" style="margin:6px 0 0;font-size:12px">A last-call reminder goes out at 23:15 if anyone is still waiting.</p>
   </div>
+  <div class="card" id="mailCard"><div class="row"><h3 class="grow" style="font-size:20px">📬 Inbox helper</h3></div><div id="mailBox"><p class="mute">Checking…</p></div></div>
   <div class="card">
     <div id="stkList"></div>
     <details style="margin-top:10px"><summary class="mute" style="cursor:pointer;font-weight:800">Add someone by hand</summary>
@@ -1552,7 +1563,7 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
 
 // ---- navigation ----
 function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='friends'&&typeof mailLoad==='function'&&!MAIL)mailLoad();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
  if(!toStudio)scrollTo({top:(v==='home'||v==='pup')?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
@@ -2560,6 +2571,77 @@ $('wJobAdd').addEventListener('toggle',()=>{if($('wJobAdd').open&&!wEditJob&&!$(
 document.addEventListener('click',e=>{if(e.target.closest('[data-gowork]'))go('work')});
 setInterval(()=>{if(S.work?.clock&&$('wClockT'))$('wClockT').textContent=hrsTxt((Date.now()-S.work.clock.at)/36e5)},30000);
 wFix();
+
+// ===== Inbox helper: Gmail / Outlook, read-only, sorted into simple groups =====
+const MCAT=[['all','📬 All'],['personal','💌 People'],['work','💼 Work'],['bills','🧾 Bills'],['orders','📦 Orders'],['plans','📅 Plans'],['social','📱 Social'],['security','🔐 Codes'],['updates','🔔 Updates'],['promos','🏷️ Promos']];
+let MAIL=null,mF={cat:'all',sender:'',unread:false,q:'',view:'list',acct:''};
+async function mailLoad(force){try{MAIL=await(force?api('mail/sync',{}):api('mail/status'))}catch(x){MAIL=MAIL||{on:{},accounts:[],msgs:[]};if(force)toast(x.msg||'Could not refresh email')}renderMail()}
+function mailFiltered(){const q=mF.q.toLowerCase();return(MAIL?.msgs||[]).filter(m=>(mF.cat==='all'||m.cat===mF.cat)&&(!mF.sender||m.from_addr===mF.sender)&&(!mF.unread||m.unread)&&(!mF.acct||m.acct===mF.acct)&&(!q||(m.subject+' '+m.from_name+' '+m.from_addr+' '+m.snippet).toLowerCase().includes(q)))}
+function mailWhen(t){const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function renderMail(){const el=$('mailBox');if(!el)return;const M=MAIL;
+ if(!M){el.innerHTML='<p class="mute">Checking…</p>';return}
+ const on=M.on||{},accts=M.accounts||[];
+ const conn=`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${on.google?'<button class="mini" data-mailadd="google">＋ Gmail</button>':''}${on.microsoft?'<button class="mini" data-mailadd="microsoft">＋ Outlook / Hotmail</button>':''}${accts.length?'<button class="mini" id="mailSync">↻ Refresh</button>':''}</div>`;
+ if(!on.google&&!on.microsoft&&!accts.length){el.innerHTML='<p class="mute">Email sorting isn\'t switched on for this app yet. When it is, you can connect Gmail or Outlook here and see mail grouped by people, work, bills, orders, social and more.</p>';return}
+ if(!accts.length){el.innerHTML='<p class="mute" style="margin:4px 0">Connect your email and Pawsitive sorts the last 30 days into simple groups. Read-only: it can\'t send, delete or change anything, and only sees sender, subject and a short preview.</p>'+conn;return}
+ const all=M.msgs||[],cnt=c=>c==='all'?all.length:all.filter(m=>m.cat===c).length,unread=all.filter(m=>m.unread).length;
+ const senders={};for(const m of all.filter(m=>mF.cat==='all'||m.cat===mF.cat)){const k=m.from_addr;(senders[k]=senders[k]||{n:0,u:0,name:m.from_name||m.from_addr,addr:k}).n++;if(m.unread)senders[k].u++}
+ const top=Object.values(senders).sort((a,b)=>b.n-a.n);const L=mailFiltered();
+ el.innerHTML=`<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${accts.map(a=>`<span class="tag" title="${esc(a.email)}">${a.provider==='google'?'Gmail':'Outlook'} · ${esc(a.email)}${a.err?` · <b style="color:#c2255c">${a.err==='reconnect'?'reconnect needed':'sync error'}</b>`:''} <button class="mini" data-mailrm="${esc(a.id)}" aria-label="Disconnect" style="min-height:0;padding:0 4px;background:none">×</button></span>`).join('')}</div>${conn}
+ <div class="mailchips">${MCAT.map(([k,n])=>{const c=cnt(k);return c||k==='all'?`<button class="chip ${mF.cat===k?'on':''}" data-mcat="${k}">${n} <b>${c}</b></button>`:''}).join('')}</div>
+ <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap"><input id="mailQ" placeholder="Search mail…" value="${esc(mF.q)}" style="flex:1 1 140px">
+  <select id="mailSender" style="flex:1 1 140px;width:auto"><option value="">All senders</option>${top.slice(0,40).map(s=>`<option value="${esc(s.addr)}" ${mF.sender===s.addr?'selected':''}>${esc(s.name)} (${s.n})</option>`).join('')}</select>
+  ${accts.length>1?`<select id="mailAcct" style="width:auto"><option value="">All inboxes</option>${accts.map(a=>`<option value="${esc(a.id)}" ${mF.acct===a.id?'selected':''}>${esc(a.email)}</option>`).join('')}</select>`:''}</div>
+ <div class="row" style="gap:6px;margin-bottom:6px"><button class="chip ${mF.unread?'on':''}" id="mailUnread">Unread only · ${unread}</button><div class="seg" style="margin:0;flex:1"><button data-mview="list" class="${mF.view==='list'?'on':''}">Messages</button><button data-mview="senders" class="${mF.view==='senders'?'on':''}">By sender</button></div></div>
+ ${mF.view==='senders'?top.slice(0,30).map(s=>`<div class="task mrow" data-msender="${esc(s.addr)}" style="cursor:pointer"><div class="grow"><div class="t">${esc(s.name)}</div><span class="mute" style="font-size:12px">${esc(s.addr)}</span></div><b>${s.n}</b>${s.u?`<span class="tag" style="margin-left:6px">${s.u} new</span>`:''}</div>`).join('')
+  :(L.length?L.slice(0,80).map(m=>`<a class="mailrow ${m.unread?'unread':''}" href="${esc(m.link)}" target="_blank" rel="noopener"><div class="row"><b class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.from_name||m.from_addr)}</b><span class="mute" style="font-size:12px;flex:none">${mailWhen(m.date)}</span></div><div style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.subject)}</div><div class="mute" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(MCAT.find(c=>c[0]===m.cat)||['',''])[1].split(' ')[0]} ${esc(m.snippet)}</div></a>`).join(''):'<p class="mute">Nothing matches these filters.</p>')}
+ <p class="mute" style="font-size:12px;margin:8px 0 0">Last 30 days · tap a message to open it in your mail app.</p>`;
+ const q=$('mailQ');if(q)q.oninput=()=>{mF.q=q.value;const pos=q.selectionStart;renderMail();const n=$('mailQ');n.focus();n.setSelectionRange(pos,pos)};
+ const se=$('mailSender');if(se)se.onchange=()=>{mF.sender=se.value;renderMail()};const ac=$('mailAcct');if(ac)ac.onchange=()=>{mF.acct=ac.value;renderMail()};
+ mailHome()}
+function mailHome(){const c=$('mailHomeChip');if(!c)return;const all=MAIL?.msgs||[];if(!(MAIL?.accounts||[]).length){c.hidden=true;return}
+ const u=all.filter(m=>m.unread),by=k=>u.filter(m=>m.cat===k).length;c.hidden=false;c.innerHTML=`📬 ${u.length} unread${by('personal')?` · 💌 ${by('personal')} people`:''}${by('bills')?` · 🧾 ${by('bills')} bills`:''}${by('work')?` · 💼 ${by('work')} work`:''}`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-mailadd],[data-mailrm],[data-mcat],[data-mview],[data-msender],#mailSync,#mailUnread,#mailHomeChip');if(!b)return;const d=b.dataset;
+ if(d.mailadd){try{const r=await api('mail/start',{provider:d.mailadd});(window.__pawsExternal||((u)=>location.href=u))(r.url)}catch(x){toast(x.msg||'Could not start')}}
+ else if(d.mailrm){if(!confirm('Disconnect this email? Its sorted messages are removed from Pawsitive (your real mail is untouched).'))return;try{MAIL=await api('mail/remove',{id:d.mailrm});renderMail();toast('Disconnected')}catch{toast('Could not disconnect')}}
+ else if(d.mcat){mF.cat=d.mcat;mF.sender='';renderMail()}
+ else if(d.mview){mF.view=d.mview;renderMail()}
+ else if(d.msender){mF.sender=d.msender;mF.view='list';renderMail()}
+ else if(b.id==='mailSync'){toast('Checking mail…');mailLoad(true)}
+ else if(b.id==='mailUnread'){mF.unread=!mF.unread;renderMail()}
+ else if(b.id==='mailHomeChip'){go('friends');setTimeout(()=>$('mailCard')?.scrollIntoView({behavior:'smooth'}),150)}});
+(function(){try{const q=new URLSearchParams(location.search),r=q.get('mail');if(!r)return;history.replaceState(null,'',location.pathname);setTimeout(()=>{go('friends');toast({ok:'Email connected 📬 sorting your inbox…',cancelled:'Email connection cancelled',norefresh:'Please try connecting again',toomany:'You can connect up to 5 inboxes'}[r]||'Could not connect email. Try again.');mailLoad(r==='ok')},600)}catch{}})();
+setTimeout(()=>{if(typeof TOK!=='undefined'&&TOK)mailLoad(false)},2500);
+
+// ===== Tidy layout: fold-away cards and one-tap ＋ add buttons =====
+// Nothing is removed: every card can be folded or opened, and each "add" form
+// sits behind a round ＋ in its card's header (the ＋ turns into × to close it).
+const UIK='paws-ui';let UIS={};try{UIS=JSON.parse(localStorage.getItem(UIK)||'{}')}catch{}
+const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(UIS))}catch{}};
+const UI_OPEN={'v-quests':3,'v-work':2,'v-money':2,'v-me':2,'v-cal':3,'v-health':2,'v-friends':2};
+const ADDRX=/^\s*(＋|\+|add\b|add\s|log\s|new\s)/i;
+function uiHeader(c){const kids=[...c.children];for(const k of kids.slice(0,3)){if(/^H[23]$/.test(k.tagName))return k;if(k.classList.contains('row')&&k.querySelector('h2,h3'))return k}return null}
+function uiAddDetails(c){return [...c.querySelectorAll('details')].find(d=>{const s=d.querySelector(':scope > summary');return s&&ADDRX.test(s.textContent)&&d.closest('.card')===c})}
+function tidyCards(){for(const v of document.querySelectorAll('.view')){const lim=UI_OPEN[v.id];if(lim==null)continue;let n=0;
+ for(const c of v.querySelectorAll(':scope > .card')){if(c.dataset.tidy)continue;let h=uiHeader(c);if(!h)continue;c.dataset.tidy='1';n++;
+  if(h.tagName!=='DIV'){const r=document.createElement('div');r.className='row';h.replaceWith(r);r.appendChild(h);h.classList.add('grow');h=r}
+  h.classList.add('chead');const title=(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),key=v.id+':'+title;
+  const tools=document.createElement('span');tools.className='ctools';h.appendChild(tools);
+  const det=uiAddDetails(c);
+  if(det){det.classList.add('addbox');const pl=document.createElement('button');pl.type='button';pl.className='cplus';pl.setAttribute('aria-label','Add');pl.textContent='＋';tools.appendChild(pl);
+   const sync=()=>{pl.classList.toggle('x',det.open);pl.textContent=det.open?'×':'＋';pl.setAttribute('aria-label',det.open?'Close':'Add')};
+   pl.onclick=e=>{e.stopPropagation();if(c.classList.contains('folded'))uiFold(c,key,false);det.open=!det.open;sync();if(det.open)setTimeout(()=>{const i=det.querySelector('input:not([type=hidden]):not([type=checkbox]),select,textarea');i&&i.focus({preventScroll:true});det.scrollIntoView({behavior:'smooth',block:'nearest'})},60)};
+   det.addEventListener('toggle',sync);sync()}
+  if(c.querySelectorAll(':scope > *').length>1){const fb=document.createElement('button');fb.type='button';fb.className='cfold';fb.setAttribute('aria-label','Fold or open this card');fb.textContent='⌄';tools.appendChild(fb);
+   fb.onclick=e=>{e.stopPropagation();uiFold(c,key,!c.classList.contains('folded'))};
+   const want=key in UIS?UIS[key]:n>lim;if(want)uiFold(c,key,true,true)}}}}
+function uiFold(c,key,fold,quiet){c.classList.toggle('folded',fold);if(!quiet){UIS[key]=fold;uiSave()}const fb=c.querySelector('.cfold');if(fb)fb.textContent=fold?'›':'⌄'}
+// tapping a folded card's title opens it
+document.addEventListener('click',e=>{const h=e.target.closest('.card.folded > .chead');if(!h||e.target.closest('button,a,input,select'))return;const c=h.parentElement;uiFold(c,(c.closest('.view')?.id||'')+':'+(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),false)});
+// after an add form is submitted, fold it away again so the list stays the focus
+document.addEventListener('submit',e=>{const d=e.target.closest('details.addbox');if(d)setTimeout(()=>{if(!e.defaultPrevented)return;d.open=false},0)},true);
+const ti=document.getElementById('taskIn');if(ti){const f=ti.form,up=()=>f.classList.toggle('typing',!!ti.value.trim());ti.addEventListener('input',up);f.addEventListener('submit',()=>setTimeout(up,0))}
+tidyCards();setTimeout(tidyCards,800);
 applyTheme();render();clockTick();setTimeout(checkAlarms,1500);
 setInterval(()=>{if(!focusEnd&&!busy){render()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();render()}});

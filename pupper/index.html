@@ -144,6 +144,16 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .wblk{display:block;width:100%;font-style:normal;font-size:10px;font-weight:800;color:#fff;border-radius:6px;padding:3px 0;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.3)}.wblk.off{opacity:.4;text-decoration:line-through}
 .wjob{padding:10px 10px 10px 12px;margin:8px 0;border-radius:14px;background:var(--soft)}.wpay{display:flex;gap:10px;margin:8px 0;font-size:12px}.wpay span{flex:1;display:flex;flex-direction:column;opacity:.85}.wpay b{font-size:14px;opacity:1}
 .wtab{width:100%;border-collapse:collapse;font-size:13px}.wtab th{text-align:left;font-size:12px;opacity:.7}.wtab td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.ctools{display:flex;gap:6px;align-items:center;margin-left:auto;flex:none}.chead{align-items:center}
+.cplus,.cfold{width:36px;height:36px;min-height:36px;min-width:36px;border-radius:50%;padding:0;font-size:22px;line-height:1;font-weight:900;display:grid;place-items:center;flex:none}
+.cplus{background:var(--coral);color:#fff;border:0}.cplus.x{background:var(--soft);color:var(--ink)}
+.cfold{background:none!important;box-shadow:none!important;border:0!important;color:var(--mute);font-size:20px}
+details.addbox>summary{display:none}details.addbox[open]{margin-top:10px;padding:12px;border-radius:16px;background:var(--soft);animation:affpop .25s ease}
+.card.folded>:not(.chead){display:none!important}.card.folded{padding-top:10px;padding-bottom:10px}.card.folded .chead{cursor:pointer}.card.folded .chead h2,.card.folded .chead h3{font-size:18px!important;margin:0}
+button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delete shift"]{width:32px;height:32px;min-height:32px;min-width:32px;padding:0;border-radius:50%;display:inline-grid;place-items:center;font-size:15px}
+#addTask .qopts{display:none}#addTask.typing .qopts,#addTask:focus-within .qopts{display:block}
+.mailchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.mailchips .chip{flex:none}.mailchips b{opacity:.6;margin-left:2px}
+.mailrow{display:block;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:12px;margin:4px 0;background:var(--soft)}.mailrow.unread{border-left:4px solid var(--coral)}.mailrow.unread b{font-weight:900}
 .win{position:absolute;left:8%;top:calc(52px + env(safe-area-inset-top));width:70px;height:62px;border:6px solid #fff;border-radius:8px;background:linear-gradient(#9ee3ff,#c9f0ff);box-shadow:inset 0 0 0 2px #fff}
 .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-50%)}
 .rug{position:absolute;left:50%;bottom:8px;width:260px;height:36px;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(#ff9b8f 0 8px,#ffd0c9 8px 16px);opacity:.8}
@@ -250,6 +260,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <div class="row"><h3 class="grow" style="font-size:20px">Little habits</h3><button id="goHabits" style="min-height:36px">All</button></div>
     <div id="homeHabits" class="chips"></div>
   </div>
+  <button class="chip" id="mailHomeChip" hidden style="margin:0 0 10px;width:100%;justify-content:center"></button>
   <div class="card" id="workCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Work</h3><button class="mini" data-gowork="1">Open 💼</button></div><div id="workHome"></div></div>
   <div class="card" id="moneyCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Money</h3><button id="goMoney" style="min-height:36px">Open</button></div><div id="moneyHome"></div></div>  <div class="card">
     <h3 style="font-size:20px">Good things jar 🫙</h3>
@@ -274,10 +285,9 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
   <div class="card">
     <h2 style="font-size:28px">Quests</h2>
     <p class="mute" style="margin:4px 0 10px">Big scary task? Add it, then tap ✨ Tiny steps and it gets broken into baby steps.</p>
-    <form id="addTask"><input id="taskIn" placeholder="What needs doing?" autocomplete="off" maxlength="140">
-    <div class="seg" id="sizeSeg"><button type="button" data-s="1" class="on">Tiny · 5🦴</button><button type="button" data-s="2">Medium · 10🦴</button><button type="button" data-s="3">Big · 20🦴</button></div>
-    <div class="seg" id="whenSeg"><button type="button" data-w="today" class="on">For today</button><button type="button" data-w="later">Someday</button></div>
-    <button class="pri" style="width:100%">Add quest</button></form>
+    <form id="addTask"><div class="row" style="gap:8px"><input id="taskIn" placeholder="＋ What needs doing?" autocomplete="off" maxlength="140" class="grow"><button class="cplus" aria-label="Add quest">＋</button></div>
+    <div class="qopts"><div class="seg" id="sizeSeg"><button type="button" data-s="1" class="on">Tiny · 5🦴</button><button type="button" data-s="2">Medium · 10🦴</button><button type="button" data-s="3">Big · 20🦴</button></div>
+    <div class="seg" id="whenSeg"><button type="button" data-w="today" class="on">For today</button><button type="button" data-w="later">Someday</button></div></div></form>
   </div>
   <div class="card"><div id="taskList"></div></div>
   <div class="card">
@@ -624,6 +634,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <label class="row" style="margin-top:12px"><span class="grow mute">Streak reminder at</span><select id="stkAt" style="width:auto"><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option><option>23:00</option></select></label>
     <p class="mute" style="margin:6px 0 0;font-size:12px">A last-call reminder goes out at 23:15 if anyone is still waiting.</p>
   </div>
+  <div class="card" id="mailCard"><div class="row"><h3 class="grow" style="font-size:20px">📬 Inbox helper</h3></div><div id="mailBox"><p class="mute">Checking…</p></div></div>
   <div class="card">
     <div id="stkList"></div>
     <details style="margin-top:10px"><summary class="mute" style="cursor:pointer;font-weight:800">Add someone by hand</summary>
@@ -1415,7 +1426,7 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
 
 // ---- navigation ----
 function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='friends'&&typeof mailLoad==='function'&&!MAIL)mailLoad();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
  if(!toStudio)scrollTo({top:(v==='home'||v==='pup')?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');

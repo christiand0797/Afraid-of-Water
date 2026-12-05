@@ -99,7 +99,9 @@ jobs:
             archive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER + 10)) \
+            MARKETING_VERSION=1.2.$GITHUB_RUN_NUMBER
 
       - name: Zip archive
         working-directory: mobile/ios/App/build
