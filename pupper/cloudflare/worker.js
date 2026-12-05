@@ -251,10 +251,10 @@ async function api(req, env, path) {
     const task = String(b.task || "").slice(0, 200);
     if (!task || !env.AI) return json({ steps: [] });
     try {
-      const r = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      const r = await aiRun(env, {
         max_tokens: 256,
         messages: [
-          { role: "system", content: "You help someone with ADHD and low energy get started on tasks. Reply with ONLY a JSON array of 3 to 6 strings: tiny, concrete, physical first steps, each under 10 words, each starting with a verb, gentle tone. No other text." },
+          { role: "system", content: "You help someone with ADHD and low energy get started on tasks. Reply with ONLY a JSON array of 3 to 6 strings: tiny, concrete, physical first steps, each 4 to 9 words, each starting with a verb, specific to the task, gentle tone. Example for 'do the dishes': [\"Fill the sink with warm water\", \"Wash just the cups first\", \"Put clean cups on the rack\", \"Take a short stretch break\"]. No other text." },
           { role: "user", content: task },
         ],
       });
@@ -302,3 +302,11 @@ export default {
     ctx.waitUntil(runReminders(env));
   },
 };
+// Tries current Workers AI models in order, so one model being retired doesn't break the feature.
+async function aiRun(env, opts) {
+let last;
+for (const m of ["@cf/meta/llama-3.2-3b-instruct", "@cf/ibm-granite/granite-4.0-h-micro", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.2-1b-instruct"]) {
+try { const r = await env.AI.run(m, opts); const t = typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content; if (t) return { response: t }; } catch (e) { last = e; console.log("model failed", m, String(e).slice(0, 140)); }
+}
+throw last || new Error("no model answered");
+}

@@ -44,7 +44,7 @@ rep('<nav class="tabs" id="tabs">','''<style>
 <div class="auth" id="auth" hidden><div class="box">
   <img src="/apple-touch-icon.png" alt="">
   <h1 style="font-size:32px;text-align:center">Pawsitive</h1>
-  <p class="mute" style="text-align:center;margin:4px 0 12px">A puppy that helps you take care of you.</p>
+  <p class="mute" style="text-align:center;margin:4px 0 12px">A little pet that helps you take care of you.</p>
   <div class="seg"><button type="button" id="aReg" class="on">New here</button><button type="button" id="aLog">I have an account</button></div>
   <form id="aForm" autocomplete="on">
     <label>Username<input id="aUser" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required minlength="3" maxlength="24"></label>

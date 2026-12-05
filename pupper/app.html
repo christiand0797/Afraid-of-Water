@@ -53,6 +53,7 @@ body.pixel .cloud,body.pixel .cloud::before{border-radius:0}
 body.pixel .flake,body.pixel .drop{border-radius:0}
 body.pixel .ring,body.pixel .ring>div,body.pixel .cring,body.pixel .cring>div,body.pixel .breath{border-radius:12px}
 body.pixel .dec svg,body.pixel .item svg{shape-rendering:crispEdges}
+.sp-bird .mouth,.sp-bird .tongue,.sp-bird .yawn{display:none}.sp-raccoon .eh,.sp-raccoon .ec{stroke:#f4f2ee}
 body.pixel .eh,body.pixel .ec,body.pixel .brow,body.pixel .mouth path,body.pixel .tongue path:first-child{stroke-width:7}
 body.pixel .pupbox svg,body.pixel .preview svg,body.pixel .item svg{image-rendering:pixelated}
 body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:center;transform:scale(1.3)}
@@ -139,7 +140,13 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 <main class="wrap">
 <section class="view on" id="v-home">
   <div class="bubble" id="say">…</div>
-  <div class="card" id="giftCard" hidden style="text-align:center"><div style="font-size:46px;line-height:1.1" id="giftBox">🎁</div><h3 style="font-size:20px;margin-top:6px" id="giftT">Your puppy found something for you!</h3><p class="mute" id="giftS" style="margin:4px 0 10px">A little gift for showing up today.</p><button class="pri" id="giftBtn" style="width:100%">Open it</button></div>
+  <div class="card" id="homePet" style="padding:12px 16px"><div class="row"><div class="grow"><b id="hpName" style="font-size:18px"></b><div class="mute" id="hpStat"></div></div><button class="gold mini" id="hpFeed" style="min-height:40px">Feed</button><button class="mini" id="hpVisit" style="min-height:40px">Visit 🐾</button></div></div>
+  <div class="card" id="startCard" hidden>
+    <div class="row"><h3 class="grow" style="font-size:20px">Getting started</h3><button class="mini" id="startHide" style="background:none;box-shadow:none;border:0">Hide</button></div>
+    <p class="mute" style="margin:2px 0 6px" id="startSub"></p>
+    <div id="startList"></div>
+  </div>
+  <div class="card" id="giftCard" hidden style="text-align:center"><div style="font-size:46px;line-height:1.1" id="giftBox">🎁</div><h3 style="font-size:20px;margin-top:6px" id="giftT">Your pet found something for you!</h3><p class="mute" id="giftS" style="margin:4px 0 10px">A little gift for showing up today.</p><button class="pri" id="giftBtn" style="width:100%">Open it</button></div>
   <div class="card">
     <div class="row" style="margin-bottom:10px"><h2 class="grow" style="font-size:22px" id="pname">Biscuit</h2><span class="mute" id="lvl"></span></div>
     <div class="meters">
@@ -229,7 +236,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 <section class="view" id="v-focus">
   <div class="card" style="text-align:center">
     <h2 style="font-size:28px">Focus nap</h2>
-    <p class="mute" style="margin:4px 0 0">Your puppy naps while you focus. Even 5 minutes is a win.</p>
+    <p class="mute" style="margin:4px 0 0">Your pet naps while you focus. Even 5 minutes is a win.</p>
     <div class="ring" id="ring" style="--p:0"><div><span><b id="clock">5:00</b><br><span class="mute" id="fstate">pick a time</span></span></div></div>
     <div class="seg" id="durSeg"><button data-m="5" class="on">5 min</button><button data-m="15">15 min</button><button data-m="25">25 min</button></div>
     <div class="row"><button class="pri grow" id="fgo">Start</button><button id="fstop">Stop</button></div>
@@ -250,6 +257,8 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <div class="moods" id="moods"></div>
     <input id="moodNote" placeholder="Anything on your mind? (optional)" maxlength="200">
     <div class="week" id="week"></div>
+    <div id="moodChart" style="margin-top:12px"></div>
+    <p class="mute" id="moodInsight" style="margin:6px 0 0"></p>
   </div>
   <div class="card">
     <h3 style="font-size:20px">Sticker book</h3>
@@ -395,10 +404,12 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   <div class="card studio">
     <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Style Studio</h2><button id="studioBack">Done</button></div>
       <div class="preview m-happy" id="preview"></div></div>
-    <label class="lab" style="display:block">Puppy's name<input id="sPupTop" maxlength="20" placeholder="Name your puppy"></label>
-    <h3 style="margin-top:14px">Breed</h3>
+    <label class="lab" style="display:block">Your pet's name<input id="sPupTop" maxlength="20" placeholder="Name your pet"></label>
+    <h3 style="margin-top:14px">Animal</h3>
+    <div class="chips" id="species"></div>
+    <h3 style="margin-top:14px">Kind</h3>
     <div class="chips" id="breeds"></div>
-    <h3 style="margin-top:14px">Puppy look</h3>
+    <h3 style="margin-top:14px">Look</h3>
     <div class="lab">Haircut</div><div class="seg" id="g-coat"></div>
     <div class="lab">Fur</div><div class="sw" id="furSw"></div>
     <div class="lab">Ears &amp; patches color</div><div class="sw"><input type="color" id="earC" aria-label="Ear color"></div>
@@ -429,7 +440,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <div class="lab">Font</div><div class="seg" id="g-font"></div>
     <div class="lab">Roundness</div><input type="range" id="round" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
     <div class="lab">Light or dark</div><div class="seg" id="g-scheme"></div>
-    <div class="lab">Puppy sounds</div><div class="seg" id="g-sound"></div>
+    <div class="lab">Pet sounds</div><div class="seg" id="g-sound"></div>
   </div>
 </section>
 <footer class="sig">Made By A Good Boyfriend.</footer>
@@ -439,8 +450,8 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 <div class="row"><button class="grow" id="aSnooze">Snooze 5 min</button><button class="grow gold" id="aOk">Got it</button></div></div></div>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.tabs button{background:none;display:flex;flex-direction:column;align-items:center;font-size:12px;padding:4px 0;min-height:52px;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;white-space:nowrap;padding:4px 0;min-height:52px;color:var(--mute)}
 .tabs button i{font-style:normal;font-size:22px;line-height:1.2}.tabs button.on{color:var(--coral)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;transition:.3s;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
@@ -454,7 +465,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 <div class="auth" id="auth" hidden><div class="box">
   <img src="/apple-touch-icon.png" alt="">
   <h1 style="font-size:32px;text-align:center">Pawsitive</h1>
-  <p class="mute" style="text-align:center;margin:4px 0 12px">A puppy that helps you take care of you.</p>
+  <p class="mute" style="text-align:center;margin:4px 0 12px">A little pet that helps you take care of you.</p>
   <div class="seg"><button type="button" id="aReg" class="on">New here</button><button type="button" id="aLog">I have an account</button></div>
   <form id="aForm" autocomplete="on">
     <label>Username<input id="aUser" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required minlength="3" maxlength="24"></label>
@@ -467,10 +478,11 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 </div></div>
 <nav class="tabs" id="tabs">
   <button data-v="home" class="on"><i>🏡</i>Home</button>
-  <button data-v="quests"><i>⭐</i>Tasks</button>
+  <button data-v="quests"><i>⭐</i>To-do</button>
   <button data-v="cal"><i>📅</i>Calendar</button>
-  <button data-v="health"><i>💊</i>Health</button>
-  <button data-v="me"><i>💛</i>Me</button>
+  <button data-v="health"><i>💗</i>Health</button>
+  <button data-v="pup"><i>🐾</i>Pet</button>
+  <button data-v="me"><i>⚙️</i>Me</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -501,6 +513,40 @@ const BREEDS=[['golden','Golden Retriever',{fur:'#e3b06b',ear:'#c98b45',earStyle
  ['shihtzu','Shih Tzu',{fur:'#f3e6d3',ear:'#b88a5a',earStyle:'floppy',pattern:'patch',tail:'fluffy',eye:'#3a2a22',coat:'long'}],
  ['bernese','Bernese',{fur:'#2b2a2e',ear:'#2b2a2e',earStyle:'floppy',pattern:'blaze',tail:'fluffy',eye:'#6b4423',coat:'fluffy'}],
  ['mutt','Mixed / custom',null]];
+const SPECIES=[['dog','🐶 Dog'],['cat','🐱 Cat'],['bunny','🐰 Bunny'],['raccoon','🦝 Raccoon'],['bird','🐦 Bird'],['fox','🦊 Fox'],['hamster','🐹 Hamster']];
+const CRITTERS={
+ cat:[['tabby','Orange tabby',{fur:'#e8a15a',ear:'#c2702f',pattern:'stripes',eye:'#6fa83c',coat:'short'}],['tux','Tuxedo',{fur:'#2e2c33',ear:'#2e2c33',pattern:'blaze',eye:'#d4a72c',coat:'short'}],['siamese','Siamese',{fur:'#f3e7d3',ear:'#6b4a3a',pattern:'mask',eye:'#4b8fd6',coat:'short'}],['calico','Calico',{fur:'#fbf3e6',ear:'#e08a3c',pattern:'spots',eye:'#c98a1c',coat:'short'}],['graytabby','Gray tabby',{fur:'#9ea4ad',ear:'#6f757e',pattern:'stripes',eye:'#d4a72c',coat:'short'}],['blackcat','Black cat',{fur:'#2a2830',ear:'#2a2830',pattern:'none',eye:'#e0b23a',coat:'short'}],['fluffcat','Fluffy Persian',{fur:'#f1ebe4',ear:'#d9cfc5',pattern:'none',eye:'#c98a1c',coat:'fluffy'}]],
+ bunny:[['whitebun','White bunny',{fur:'#fbf8f2',ear:'#fbf8f2',earStyle:'perky',pattern:'none',eye:'#c94a5a',coat:'short'}],['brownbun','Brown bunny',{fur:'#a9784f',ear:'#a9784f',earStyle:'perky',pattern:'none',eye:'#3a2a22',coat:'short'}],['lop','Lop-eared',{fur:'#e9d6bb',ear:'#cfae86',earStyle:'floppy',pattern:'none',eye:'#3a2a22',coat:'fluffy'}],['dutch','Dutch',{fur:'#fbf8f2',ear:'#3a3436',earStyle:'perky',pattern:'mask',eye:'#3a2a22',coat:'short'}]],
+ raccoon:[['raccoon','Raccoon',{fur:'#9b9aa0',ear:'#4a4950',pattern:'none',eye:'#3a2a22',coat:'fluffy'}],['palecoon','Pale raccoon',{fur:'#c3bfb8',ear:'#6f6b66',pattern:'none',eye:'#3a2a22',coat:'fluffy'}]],
+ bird:[['bluebird','Bluebird',{fur:'#6aa6e8',ear:'#3d6fc2',pattern:'none',eye:'#3a2a22',coat:'short'}],['canary','Canary',{fur:'#f7d54a',ear:'#e2b62b',pattern:'none',eye:'#3a2a22',coat:'short'}],['cardinal','Cardinal',{fur:'#d6403a',ear:'#a62a26',pattern:'none',eye:'#3a2a22',coat:'short'}],['parakeet','Parakeet',{fur:'#8fd36a',ear:'#3f8f4f',pattern:'none',eye:'#3a2a22',coat:'short'}],['cockatiel','Cockatiel',{fur:'#e9e2d0',ear:'#f2c94c',pattern:'none',eye:'#3a2a22',coat:'short'}]],
+ fox:[['redfox','Red fox',{fur:'#e07a32',ear:'#3a2a22',pattern:'none',eye:'#c98a1c',coat:'fluffy'}],['arctic','Arctic fox',{fur:'#f4f4f2',ear:'#c8c8cc',pattern:'none',eye:'#3a2a22',coat:'fluffy'}]],
+ hamster:[['golden','Golden hamster',{fur:'#e8b36f',ear:'#e8b36f',pattern:'none',eye:'#3a2a22',coat:'short'}],['whiteham','White hamster',{fur:'#fbf6ee',ear:'#fbf6ee',pattern:'none',eye:'#c94a5a',coat:'short'}],['dwarf','Dwarf gray',{fur:'#a8a39b',ear:'#a8a39b',pattern:'stripes',eye:'#3a2a22',coat:'short'}]]};
+const PETWORD={dog:'puppy',cat:'kitty',bunny:'bunny',raccoon:'raccoon',bird:'birdie',fox:'fox',hamster:'hamster'};
+function earsFor(sp,st){
+ if(sp==='cat')return'<g class="earL"><path d="M58 70 L64 34 L90 54Z" fill="var(--ear)"/><path d="M64 62 L66 44 L80 54Z" fill="#ffb3c1"/></g><g class="earR"><path d="M142 70 L136 34 L110 54Z" fill="var(--ear)"/><path d="M136 62 L134 44 L120 54Z" fill="#ffb3c1"/></g>';
+ if(sp==='bunny')return st==='floppy'?'<g class="earL"><ellipse cx="54" cy="104" rx="13" ry="34" fill="var(--ear)" transform="rotate(12 54 72)"/></g><g class="earR"><ellipse cx="146" cy="104" rx="13" ry="34" fill="var(--ear)" transform="rotate(-12 146 72)"/></g>'
+  :'<g class="earL"><ellipse cx="80" cy="24" rx="11" ry="32" fill="var(--ear)" transform="rotate(-10 80 56)"/><ellipse cx="80" cy="27" rx="5" ry="22" fill="#ffb3c1" transform="rotate(-10 80 56)"/></g><g class="earR"><ellipse cx="120" cy="24" rx="11" ry="32" fill="var(--ear)" transform="rotate(10 120 56)"/><ellipse cx="120" cy="27" rx="5" ry="22" fill="#ffb3c1" transform="rotate(10 120 56)"/></g>';
+ if(sp==='raccoon')return'<g class="earL"><circle cx="64" cy="56" r="13" fill="var(--ear)"/><circle cx="64" cy="57" r="7" fill="#e9e6e0"/></g><g class="earR"><circle cx="136" cy="56" r="13" fill="var(--ear)"/><circle cx="136" cy="57" r="7" fill="#e9e6e0"/></g>';
+ if(sp==='bird')return'<path d="M96 50 Q90 30 100 24 Q101 36 106 28 Q112 36 104 50Z" fill="var(--ear)"/>';
+ if(sp==='fox')return'<g class="earL"><path d="M52 76 L56 20 L94 52Z" fill="var(--fur)"/><path d="M56 20 L55 38 L68 30Z" fill="var(--ear)"/><path d="M62 64 L62 40 L82 52Z" fill="#fff1de"/></g><g class="earR"><path d="M148 76 L144 20 L106 52Z" fill="var(--fur)"/><path d="M144 20 L145 38 L132 30Z" fill="var(--ear)"/><path d="M138 64 L138 40 L118 52Z" fill="#fff1de"/></g>';
+ if(sp==='hamster')return'<g class="earL"><circle cx="66" cy="54" r="11" fill="var(--fur)"/><circle cx="66" cy="55" r="6" fill="#ffb3c1"/></g><g class="earR"><circle cx="134" cy="54" r="11" fill="var(--fur)"/><circle cx="134" cy="55" r="6" fill="#ffb3c1"/></g>';
+ return ears(st)}
+function tailFor(sp,dogTail,P){
+ if(sp==='cat')return'<path class="tail" d="M148 162 q36 -4 30 -42 q-2 -16 -14 -14" stroke="var(--fur)" stroke-width="9" fill="none" stroke-linecap="round"/>'+(P==='stripes'?'<path class="tail" d="M148 162 q36 -4 30 -42 q-2 -16 -14 -14" stroke="var(--ear)" stroke-width="9" fill="none" stroke-dasharray="5 9"/>':'');
+ if(sp==='bunny')return'<circle class="tail" cx="150" cy="172" r="13" fill="#fffaf3"/>';
+ if(sp==='raccoon')return'<path class="tail" d="M146 160 q36 -2 32 -42" stroke="var(--fur)" stroke-width="20" fill="none" stroke-linecap="round"/><path class="tail" d="M146 160 q36 -2 32 -42" stroke="#2b2a30" stroke-width="20" fill="none" stroke-dasharray="7 9"/>';
+ if(sp==='bird')return'<g class="tail"><ellipse cx="152" cy="172" rx="8" ry="20" fill="var(--ear)" transform="rotate(50 152 172)"/><ellipse cx="146" cy="180" rx="7" ry="18" fill="var(--ear)" transform="rotate(72 146 180)"/></g>';
+ if(sp==='fox')return'<g class="tail"><path d="M146 160 q40 -4 34 -46" stroke="var(--fur)" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="180" cy="114" r="12" fill="#fffaf3"/></g>';
+ if(sp==='hamster')return'';return dogTail}
+function faceFor(sp,P){let f='';
+ if(sp==='raccoon')f+='<path d="M54 82 Q70 70 88 82 Q100 88 112 82 Q130 70 146 82 Q140 100 120 98 Q106 92 100 98 Q94 92 80 98 Q60 100 54 82Z" fill="#2b2a30"/><path d="M64 72 q16 -8 30 2 M106 74 q14 -10 30 -2" stroke="#f4f2ee" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ if(sp==='hamster')f+='<circle cx="68" cy="110" r="15" fill="#fff1de"/><circle cx="132" cy="110" r="15" fill="#fff1de"/>';
+ if(sp==='fox')f+='<path d="M60 96 Q80 128 100 116 Q120 128 140 96 Q120 108 100 104 Q80 108 60 96Z" fill="#fffaf3"/>';
+ return f}
+function noseFor(sp){if(sp==='bird')return'<path class="nose" d="M88 100 L112 100 L100 118Z" fill="#f0a04b" stroke="#c97a2a" stroke-width="2"/>';
+ if(sp==='cat'||sp==='bunny'||sp==='hamster')return'<path class="nose" d="M94 103 L106 103 L100 110Z" fill="#ff8fa3"/>'+(sp==='bunny'||sp==='hamster'?'<rect x="96" y="118" width="8" height="7" rx="1.5" fill="#fff" stroke="#ddd"/>':'');
+ return'<ellipse class="nose" cx="100" cy="103" rx="'+(sp==='raccoon'||sp==='fox'?6:8)+'" ry="'+(sp==='raccoon'||sp==='fox'?4.5:5.5)+'" fill="#3a2a22"/>'}
+const WHISK='<g stroke="rgba(60,40,30,.45)" stroke-width="2" stroke-linecap="round"><path d="M80 110 h-20 M80 115 l-19 5 M120 110 h20 M120 115 l19 5"/></g>';
 const FUR=[['Golden','#f2c48d','#b97a4a'],['Cream','#fbe7c6','#e0b98a'],['Chocolate','#9a6644','#5e3a22'],['Black','#45434c','#25232a'],['Snow','#ffffff','#e3d6c8'],['Gray','#b8bcc6','#7d8290'],['Red','#d9824a','#a2532a'],['Bubblegum','#ffc2d9','#ff8ab8'],['Sky','#bfe0ff','#78aee8'],['Mint','#c8f2dc','#7fcfa5']];
 const EYES=['#6b4423','#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6'];
 const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222'];
@@ -520,7 +566,7 @@ const PERS={playful:{n:'Playful',acts:['hop','zoom','spin','dance','tilt','wave'
  brave:{n:'Brave',acts:['sniff','wave','hop','ears','sniff'],likes:'adventures, sniffing everything and guarding the door',lines:["I'll guard you while you tackle that quest!",'No task is too scary for us.','Reporting for duty!']}};
 const TRICKS=[['sit','Sit',0],['wave','High five',1],['spin','Spin',1],['shake','Shake off',2],['roll','Roll over',2],['dance','Dance',3],['zoom','Zoomies',4]];
 const DUR={hop:700,spin:900,roll:1100,tilt:1600,zoom:1800,dance:2100,shake:1000,wave:1400,sit:1600,sniff:1200,ears:1200,love:1600,yawn:1800,tongue:1800};
-const LVL=['Tiny pup','Little pup','Playful pup','Brave pup','Good dog','Best dog','Legend dog'];
+const LVL=['Tiny baby','Little one','Playful pal','Brave buddy','Good buddy','Best buddy','Legend'];
 const SHOP=[
  ['bandana','Bandana',25,'neck'],['bowtie','Bow tie',30,'neck'],['bell','Jingle bell',30,'neck'],['pearls','Pearl necklace',70,'neck'],['scarf','Cozy scarf',60,'neck'],
  ['clips','Star clips',35,'head'],['bow','Pink bow',40,'head'],['flower','Flower',50,'head'],['beanie','Beanie',55,'head'],['bunny','Bunny ears',60,'head'],['flowercrown','Flower crown',75,'head'],['sailor','Sailor hat',70,'head'],['chef','Chef hat',80,'head'],['cowboy','Cowboy hat',85,'head'],['phones','Headphones',90,'head'],['santa','Santa hat',90,'head'],['hat','Party hat',100,'head'],['halo','Halo',110,'head'],['wizard','Wizard hat',130,'head'],['tiara','Tiara',150,'head'],['crown','Crown',200,'head'],
@@ -584,7 +630,7 @@ const WALLS=['#ffd9c7','#d4f2e2','#e4dcff','#d6ecff','#fff1c2','#ffd6e8','#3b3f6
 // ---- state ----
 const fresh=()=>({ts:0,name:'',bones:10,
   pup:{name:'Biscuit',food:80,joy:80,xp:0,last:Date.now(),wear:[],owned:[],played:0,persona:'playful',snack:'peanut butter',born:day()},
-  look:{fur:'#e3b06b',ear:'#c98b45',earStyle:'floppy',pattern:'none',tail:'fluffy',eye:'#3a2a22',collar:'#c2683d',coat:'short',breed:'golden'},
+  look:{fur:'#e3b06b',ear:'#c98b45',earStyle:'floppy',pattern:'none',tail:'fluffy',eye:'#3a2a22',collar:'#c2683d',coat:'short',breed:'golden',species:'dog'},
   theme:{id:'earth',style:'pixel',accent:'',font:'pixel',round:16,scheme:'auto',bg:'auto',sound:'on'},
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
@@ -619,7 +665,7 @@ function authInit(){const a=document.getElementById('auth');
   try{btn.textContent='One sec…';const r=await api(authMode,{username:u,password:await stretch(u,pw)});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);
    a.hidden=true;document.body.style.overflow='';document.getElementById('aPass').value='';document.getElementById('aPass2').value='';
    if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}if(!(await pullState().catch(()=>false))){applyTheme();render()}}else{if(!S.name)S.name='';save()}
-   acctUI();setSync(true);if(typeof resync==='function')resync();toast(authMode==='register'?'Welcome! First, pick your puppy and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
+   acctUI();setSync(true);if(typeof resync==='function')resync();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
   catch(x){err.textContent=x.msg||"Couldn't reach the server. Check your connection."}btn.disabled=false;btn.textContent=authMode==='register'?'Create my account':'Log in'};
  if(TOK){a.hidden=true;pullState().then(got=>{if(!got)save();setSync(true)}).catch(()=>setSync(false))}else showAuth()}
 function acctUI(){const n=document.getElementById('acctName');if(n)n.textContent=ME?'Signed in as '+ME:''}
@@ -631,7 +677,7 @@ let ac=null;
 function tone(f1,f2,dur,type='triangle',vol=.12,delay=0){if(S.theme.sound!=='on')return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
   const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}catch{}}
-const woof=()=>{tone(420,220,.12,'sawtooth',.07);tone(460,240,.14,'sawtooth',.07,.16)};
+const woof=()=>{const sp=S.look.species||'dog';if(sp==='cat'){tone(500,900,.18,'sine',.09);tone(900,520,.28,'sine',.09,.18)}else if(sp==='bird'){tone(2200,2800,.07,'sine',.07);tone(2400,3000,.07,'sine',.07,.1);tone(2600,3200,.08,'sine',.07,.2)}else if(sp==='dog'){tone(420,220,.12,'sawtooth',.07);tone(460,240,.14,'sawtooth',.07,.16)}else{tone(700,1100,.08,'triangle',.08);tone(900,1300,.08,'triangle',.08,.12)}};
 const boop=()=>tone(600,900,.12);
 const chime=()=>{tone(660,660,.15,'sine',.1);tone(880,880,.2,'sine',.1,.12);tone(1320,1320,.3,'sine',.08,.24)};
 
@@ -640,7 +686,8 @@ const level=()=>Math.min(LVL.length-1,Math.floor(Math.sqrt(S.pup.xp/40)));
 const need=l=>40*(l+1)**2,have=l=>40*l*l;
 function decay(){const p=S.pup,h=(Date.now()-p.last)/36e5;if(h>0){p.food=Math.max(20,p.food-h*3);p.joy=Math.max(20,p.joy-h*2.5);p.last=Date.now()}}
 let focusEnd=0;
-function mood(){if(focusEnd)return'sleep';const p=S.pup;if(p.food<35||p.joy<35)return'sad';if(p.food>70&&p.joy>70)return'happy';return'ok'}
+let lastPoke=0;function bedtime(){const h=new Date().getHours();return h>=22||h<6}
+function mood(){if(focusEnd)return'sleep';if(bedtime()&&Date.now()-lastPoke>90e3)return'sleep';const p=S.pup;if(p.food<35||p.joy<35)return'sad';if(p.food>70&&p.joy>70)return'happy';return'ok'}
 const OUT={
  bandana:'<path d="M66 128 Q100 140 134 128 L100 160Z" fill="var(--collar)"/><circle cx="92" cy="138" r="2.5" fill="#fff"/><circle cx="106" cy="144" r="2.5" fill="#fff"/>',
  bow:'<g fill="#ff6fb1"><path d="M100 50 L78 36 L80 64Z"/><path d="M100 50 L122 36 L120 64Z"/><circle cx="100" cy="50" r="7"/></g>',
@@ -678,27 +725,28 @@ function coatFront(c){if(c==='fluffy')return'<path d="M84 52 q4 -14 12 -6 q4 -12
  if(c==='long')return'<path d="M64 74 Q72 48 100 46 Q128 48 136 74 Q122 62 110 70 Q104 60 100 68 Q96 60 90 70 Q78 62 64 74Z" fill="var(--ear)"/><path d="M88 54 v8 M100 50 v10 M112 54 v8" stroke="rgba(0,0,0,.12)" stroke-width="2"/>';
  if(c==='teddy')return'<path d="M90 50 q10 -8 20 0" stroke="rgba(0,0,0,.1)" stroke-width="3" fill="none"/>';return''}
 function bodyCoat(c){if(c==='curly')return'<g fill="none" stroke="rgba(0,0,0,.08)" stroke-width="2.5">'+[[70,140],[84,132],[124,136],[136,152],[66,160],[134,170]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')+'</g>';if(c==='long')return'<path d="M48 168 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 l0 -14 H48Z" fill="var(--fur)"/>';if(c==='fluffy')return'<path d="M50 150 q-6 6 0 12 M150 150 q6 6 0 12" stroke="var(--fur)" stroke-width="8" stroke-linecap="round"/>';return''}
-function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04,C=L.coat||'short';
+function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04,C=L.coat||'short',SP=L.species||'dog';
  const tail=L.tail==='fluffy'?'<path class="tail" d="M146 152 q30 -4 26 -36" stroke="var(--fur)" stroke-width="20" fill="none" stroke-linecap="round"/><path class="tail" d="M150 150 q24 -4 22 -32" stroke="var(--ear)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>'
   :L.tail==='stubby'?'<path class="tail" d="M146 150 q12 -2 14 -14" stroke="var(--ear)" stroke-width="14" fill="none" stroke-linecap="round"/>'
   :'<path class="tail" d="M148 152 q26 -6 24 -32 q-2 -10 -10 -8" stroke="var(--ear)" stroke-width="11" fill="none" stroke-linecap="round"/>';
- const P=L.pattern,socks=P==='socks'?'var(--ear)':'#fff1de';
- return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="194" rx="62" ry="8" fill="rgba(0,0,0,.15)"/>
+ const P=L.pattern,socks=SP==='bird'?'#f0a04b':P==='socks'?'var(--ear)':'#fff1de';
+ return `<svg viewBox="0 0 200 200" aria-hidden="true" class="sp-${SP}"><ellipse cx="100" cy="194" rx="62" ry="8" fill="rgba(0,0,0,.15)"/>
  ${S.theme.style!=='smooth'?'<defs><filter id="px" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-10" y="-30" width="220" height="240" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="d"/><feFlood flood-color="#3b2a20" result="c"/><feComposite in="c" in2="d" operator="in" result="ol"/><feMerge result="o"><feMergeNode in="ol"/><feMergeNode in="SourceGraphic"/></feMerge><feFlood x="-8.5" y="-28.5" width="1.5" height="1.5"/><feComposite x="-10" y="-30" width="4.2" height="4.2"/><feTile result="a"/><feComposite in="o" in2="a" operator="in"/><feMorphology operator="dilate" radius="2.1"/></filter></defs>':''}<g ${S.theme.style!=='smooth'?'filter="url(#px)"':''}><g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
- ${layer(wear,BACKW)}${tail}
+ ${layer(wear,BACKW)}${tailFor(SP,tail,P)}
  <ellipse cx="100" cy="152" rx="52" ry="38" fill="var(--fur)"/><ellipse cx="100" cy="160" rx="30" ry="24" fill="#fff1de" opacity=".85"/>${bodyCoat(C)}
+${SP==='bird'?'<ellipse cx="52" cy="150" rx="12" ry="27" fill="var(--ear)" transform="rotate(18 52 150)"/><ellipse cx="148" cy="150" rx="12" ry="27" fill="var(--ear)" transform="rotate(-18 148 150)"/>':''}${P==='stripes'?'<path d="M54 146 q8 2 12 -4 M52 160 q8 2 12 -4 M146 146 q-8 2 -12 -4 M148 160 q-8 2 -12 -4" stroke="var(--ear)" stroke-width="4" fill="none" stroke-linecap="round"/>':''}
  ${P==='spots'?'<ellipse cx="66" cy="144" rx="11" ry="8" fill="var(--ear)"/><ellipse cx="134" cy="160" rx="9" ry="7" fill="var(--ear)"/><ellipse cx="128" cy="136" rx="6" ry="5" fill="var(--ear)"/>':''}
  ${layer(wear,BODYW)}<ellipse cx="76" cy="186" rx="16" ry="10" fill="${socks}"/><g class="pawR"><ellipse cx="124" cy="186" rx="16" ry="10" fill="${socks}"/><path d="M118 184 v5 M124 184 v6 M130 184 v5" stroke="rgba(0,0,0,.18)" stroke-width="2" stroke-linecap="round"/></g>
  <path d="M66 126 Q100 142 134 126" stroke="var(--collar)" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="140" r="6" fill="#ffd85c" stroke="#e0a800" stroke-width="2"/>
- <g class="headg">${coatBack(C)}${C==='curly'?'':ears(L.earStyle)}
- <circle cx="100" cy="92" r="46" fill="var(--fur)"/>${P==='blaze'?'<path d="M95 48 Q100 44 105 48 L106 92 Q100 98 94 92Z" fill="#fff6ea"/>':''}${coatFront(C)}
+ <g class="headg">${SP==='dog'?coatBack(C):(C==='fluffy'&&SP!=='bird'?coatBack('fluffy'):'')}${SP==='dog'?(C==='curly'?'':ears(L.earStyle)):earsFor(SP,L.earStyle)}
+ <circle cx="100" cy="92" r="46" fill="var(--fur)"/>${P==='blaze'?'<path d="M95 48 Q100 44 105 48 L106 92 Q100 98 94 92Z" fill="#fff6ea"/>':''}${SP==='dog'?coatFront(C):''}${P==='stripes'?'<path d="M88 50 l4 10 M100 47 v12 M112 50 l-4 10" stroke="var(--ear)" stroke-width="4" stroke-linecap="round"/>':''}${faceFor(SP,P)}
  ${P==='patch'?'<ellipse cx="121" cy="85" rx="16" ry="14" fill="var(--ear)"/>':''}${P==='mask'?'<path d="M56 86 Q60 48 100 46 Q140 48 144 86 Q122 74 100 96 Q78 74 56 86Z" fill="var(--ear)"/>':''}
- <ellipse cx="100" cy="110" rx="24" ry="17" fill="${P==='muzzle'?'var(--ear)':'#fff1de'}"/>
+ ${SP==='bird'?'':SP==='dog'?`<ellipse cx="100" cy="110" rx="24" ry="17" fill="${P==='muzzle'?'var(--ear)':'#fff1de'}"/>`:`<ellipse cx="100" cy="111" rx="18" ry="12" fill="#fff1de"/>`}
  <g class="eo"><circle cx="80" cy="88" r="7.5" fill="var(--eye)"/><circle cx="120" cy="88" r="7.5" fill="var(--eye)"/><g class="iris"><circle cx="80" cy="88" r="4" fill="#1a1210"/><circle cx="120" cy="88" r="4" fill="#1a1210"/><circle cx="82.5" cy="85" r="2.4" fill="#fff"/><circle cx="122.5" cy="85" r="2.4" fill="#fff"/></g></g>
  <path class="eh" d="M72 90 q8 -10 16 0 M112 90 q8 -10 16 0" stroke="#3a2a22" stroke-width="4.5" fill="none" stroke-linecap="round"/>
  <path class="ec" d="M72 88 q8 6 16 0 M112 88 q8 6 16 0" stroke="#3a2a22" stroke-width="4" fill="none" stroke-linecap="round"/>
  <path class="brow" d="M70 75 l14 4 M130 75 l-14 4" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>
- <ellipse class="nose" cx="100" cy="103" rx="8" ry="5.5" fill="#3a2a22"/>
+ ${noseFor(SP)}${['cat','bunny','hamster','raccoon','fox'].includes(SP)?WHISK:''}
  <g class="mouth">${mood()==='sad'?'<path d="M92 120 q8 -6 16 0" stroke="#3a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M90 114 q10 10 20 0" stroke="#3a2a22" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M96 119 q4 9 8 0Z" fill="#ff8fa3"/>'}</g>
  <g class="tongue"><path d="M90 114 q10 10 20 0" stroke="#3a2a22" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M93 118 q7 24 14 0Z" fill="#ff8fa3" stroke="#e86a82" stroke-width="1.5"/></g>
  <ellipse class="yawn" cx="100" cy="121" rx="8" ry="10" fill="#6b2f36"/>
@@ -714,7 +762,7 @@ function act(a){const box=$('pupbox');if(busy||mood()==='sleep')return;box.class
 setInterval(()=>{if(document.hidden||focusEnd||Math.random()<.3)return;act(pick(PERS[S.pup.persona].acts))},6500);
 
 function say(){const h=new Date().getHours(),n=S.name?', '+S.name:'',m=mood(),P=PERS[S.pup.persona];
- const L=m==='sleep'?["Zzz… you focus, I'll guard the couch."]
+ const L=m==='sleep'?(focusEnd?["Zzz… you focus, I'll guard the couch."]:[`It's bedtime${n}. Phone down soon? Tomorrow's a new day.`,'Zzz… tap me if you need a cuddle.','Sleep is self-care too. Goodnight 💤'])
   :m==='sad'?[`I missed you${n}! No worries, you're here now.`,"My tummy's a little rumbly, but I'm just happy you came back."]
   :S.tasks.some(t=>t.done&&t.doneOn===day())?[`You did stuff today${n}! I'm SO proud.`,'Look at you go! Tail is wagging.',...P.lines]
   :h<11?[`Good morning${n}! Let's start tiny. Maybe water?`,...P.lines]:h>21?[`It's late${n}. Resting is a quest too.`]
@@ -759,7 +807,8 @@ function renderStudio(){const L=S.look,T=S.theme,p=S.pup;const pv=$('preview');p
  $('furSw').innerHTML=FUR.map(([n,f])=>`<button data-fur="${f}" class="${L.fur===f?'on':''}" style="background:${f}" aria-label="${n}"></button>`).join('')+`<input type="color" id="furC" value="${L.fur}" aria-label="Custom fur">`;
  $('earC').value=L.ear;
  for(const g of ['earStyle','pattern','tail','coat'])$('g-'+g).innerHTML=segHTML(g,L[g]||'short');
- $('breeds').innerHTML=BREEDS.map(([k,n])=>`<button class="chip ${(L.breed||'mutt')===k?'on':''}" data-breed="${k}">${n}</button>`).join('');if(document.activeElement!==$('sPupTop'))$('sPupTop').value=p.name;
+const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button class="chip ${SPc===k?'on':''}" data-species="${k}">${n}</button>`).join('');
+ $('breeds').innerHTML=(SPc==='dog'?BREEDS:CRITTERS[SPc].concat([['mutt','Custom colors',null]])).map(([k,n])=>`<button class="chip ${(L.breed||'mutt')===k?'on':''}" data-breed="${k}">${n}</button>`).join('');if(document.activeElement!==$('sPupTop'))$('sPupTop').value=p.name;
  $('eyeSw').innerHTML=EYES.map(c=>`<button data-eye="${c}" class="${L.eye===c?'on':''}" style="background:${c}" aria-label="eye color"></button>`).join('');
  $('colSw').innerHTML=COLLARS.map(c=>`<button data-collar="${c}" class="${L.collar===c?'on':''}" style="background:${c}" aria-label="collar color"></button>`).join('');
  $('g-persona').innerHTML=Object.entries(PERS).map(([k,v])=>`<button data-set="persona:${k}" class="${p.persona===k?'on':''}">${v.n}</button>`).join('');
@@ -794,12 +843,12 @@ function render(){decay();const p=S.pup,lv=level();
  if(document.activeElement!==$('moodNote'))$('moodNote').value=tm?.note||'';
  $('week').innerHTML=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const m=S.moods[day(d)];return `<span><i>${m?F[m.v-1]:'·'}</i>${d.toLocaleDateString(undefined,{weekday:'short'})}</span>`}).join('');
  if(document.activeElement!==$('sName'))$('sName').value=S.name;
- if($('v-studio').classList.contains('on'))renderStudio();renderExtra()}
+ if($('v-pup')?.classList.contains('on'))renderStudio();renderExtra()}
 
 // ---- navigation ----
-function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='studio')renderStudio();
- scrollTo({top:v==='home'?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
+function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
+ if(!toStudio)scrollTo({top:v==='home'?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
 
@@ -813,7 +862,7 @@ $('scene').addEventListener('pointermove',e=>{
  if(down){rub+=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;
   if(rub>160&&Date.now()-lastRub>1200){lastRub=Date.now();rub=0;S.pup.joy=Math.min(100,S.pup.joy+3);hearts(3);act('love');tone(300,500,.25,'sine',.08);save();$('bj').style.width=S.pup.joy+'%'}}});
 $('scene').addEventListener('pointerleave',()=>box.querySelectorAll('.iris').forEach(i=>i.removeAttribute('transform')));
-box.onclick=()=>{if(rub>40)return;const now=Date.now();
+box.onclick=()=>{if(rub>40)return;if(mood()==='sleep'&&!focusEnd){lastPoke=Date.now();renderPup();toast('*yawn* Oh hi! 🥱')}const now=Date.now();
  if(now-lastTap<320){act('spin');toast('Wheee!')}else{S.pup.joy=Math.min(100,S.pup.joy+2);hearts(2);setTimeout(()=>{if(Date.now()-lastTap>=320)act(pick(['hop','love','tilt','tongue','ears']))},330);boop()}
  lastTap=now;save();$('bj').style.width=S.pup.joy+'%'};
 
@@ -831,7 +880,7 @@ $('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if
 $('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if(!t)return;S.dump.unshift({id:uid(),t});$('dumpIn').value='';save();render()};
 $('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';save();render()};
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-species],[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
  if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.stats.quests++;S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
  else if(d.del){S.tasks=S.tasks.filter(x=>x.id!==d.del);save();render()}
  else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;S.stats.habits++;reward(4,4,'Nice!')}}
@@ -852,7 +901,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-breed],[da
  else if(d.trick){go('home');setTimeout(()=>act(d.trick),250)}
  else if(d.set){const[g,v]=d.set.split(':');if(g in S.look||g==='coat'){S.look[g]=v;if(g!=='coat')S.look.breed='mutt'}else if(g==='persona'){S.pup.persona=v;toast(`${S.pup.name} feels ${PERS[v].n.toLowerCase()}!`)}else S.theme[g]=v;
   applyTheme();save();render();renderStudio();if(g==='sound'&&v==='on')woof()}
- else if(d.breed){const b=BREEDS.find(x=>x[0]===d.breed);if(b[2])Object.assign(S.look,b[2]);S.look.breed=d.breed;toast(b[0]==='mutt'?'Mix and match below!':`${S.pup.name} is a ${b[1]}! 🐶`);save();render();renderStudio();setTimeout(()=>act('hop'),200)}
+ else if(d.species){const sp=d.species;S.look.species=sp;const first=sp==='dog'?BREEDS[0]:CRITTERS[sp][0];Object.assign(S.look,first[2]);if(sp==='dog')S.look.earStyle=first[2].earStyle;S.look.breed=first[0];toast(`Say hi to your ${PETWORD[sp]}! ✨`);save();render();renderStudio();setTimeout(()=>{act('hop');woof()},200)}
+ else if(d.breed){const b=[...BREEDS,...Object.values(CRITTERS).flat()].find(x=>x[0]===d.breed);if(b[2])Object.assign(S.look,b[2]);S.look.breed=d.breed;toast(b[0]==='mutt'?'Mix and match below!':`${S.pup.name} is a ${b[1]}! 🐾`);save();render();renderStudio();setTimeout(()=>act('hop'),200)}
  else if(d.fur){S.look.breed='mutt';const f=FUR.find(x=>x[1]===d.fur);S.look.fur=f[1];S.look.ear=f[2];save();render();renderStudio()}
  else if(d.eye){S.look.eye=d.eye;save();render();renderStudio()}
  else if(d.collar){S.look.collar=d.collar;save();render();renderStudio()}
@@ -887,7 +937,7 @@ $('durSeg').onclick=e=>{const b=e.target.closest('button');if(!b||focusEnd)retur
 function ftick(){const left=Math.max(0,focusEnd-Date.now()),s=Math.ceil(left/1000);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  $('ring').style.setProperty('--p',100-left/(mins*600));
  if(left<=0){clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;$('fstate').textContent='done!';$('fgo').textContent='Start';$('fdone').textContent=`You focused for ${mins} minutes. That's real.`;chime();S.stats.focus++;reward(Math.round(mins/5)*4,mins,'Focus complete!')}}
-let wl=null;$('fgo').onclick=()=>{if(focusEnd)return;try{navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})}catch{}focusEnd=Date.now()+mins*6e4;$('fstate').textContent='puppy is napping…';$('fgo').textContent='Focusing…';$('fdone').textContent='';tick=setInterval(ftick,500);ftick();render()};
+let wl=null;$('fgo').onclick=()=>{if(focusEnd)return;try{navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})}catch{}focusEnd=Date.now()+mins*6e4;$('fstate').textContent='your pet is napping…';$('fgo').textContent='Focusing…';$('fdone').textContent='';tick=setInterval(ftick,500);ftick();render()};
 $('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;$('fstate').textContent="stopped, and that's okay";$('fgo').textContent='Start';$('clock').textContent=mins+':00';$('ring').style.setProperty('--p',0);render()};
 
 // ===== time, calendar, alarms =====
@@ -1023,7 +1073,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();renderStreaks();setTimeout(checkStickers,600)}
+function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
@@ -1043,6 +1093,48 @@ function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];$('now').textContent
 setInterval(clockTick,1000);setInterval(()=>{checkAlarms();pruneFired()},5000);
 
 
+
+
+// ===== organize into tabs =====
+(function(){const pup=document.createElement('section');pup.className='view';pup.id='v-pup';const st=$('v-studio');st.before(pup);
+ const petCard=$('pname').closest('.card');pup.append(petCard);
+ const sc=st.querySelector('.card');sc.id='studioCard';pup.append(sc);st.remove();$('studioBack').hidden=true;
+ pup.append($('stickers').closest('.card'));
+ const H=$('v-health');H.prepend($('moods').closest('.card'));H.append($('jarForm').closest('.card'));H.append(document.querySelector('.breath').closest('.card'));
+ const Q=$('v-quests');const f=document.createElement('div');f.className='card';f.innerHTML='<div class="row"><div class="grow"><h3 style="font-size:20px">Need to focus?</h3><div class="mute">Your pet naps while you work. Even 5 minutes counts.</div></div><button class="pri" id="qFocus" style="flex:none">Focus nap ⏳</button></div>';
+ Q.insertBefore(f,Q.children[1]);Q.append($('stkList').closest('.card'));$('qFocus').onclick=()=>go('focus');
+ $('studioBtn').textContent='Style & room ↓';$('hpFeed').onclick=()=>$('feed').click();$('hpVisit').onclick=()=>go('pup');})();
+function renderHomePet(){const p=S.pup,m=mood();$('hpName').textContent=p.name+(m==='sleep'?' 💤':m==='sad'?' 🥺':m==='happy'?' 😊':'');$('hpStat').textContent=`Tummy ${Math.round(p.food)}% · Happy ${Math.round(p.joy)}% · ${LVL[level()]}`}
+// ===== getting started checklist =====
+function startItems(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ return [['name','Pick & name your pet',S.pup.name!=='Biscuit'||S.look.breed!=='golden',()=>go('studio')],
+  ['home','Add Pawsitive to your Home Screen',st,()=>{go('me');toast('In Safari: Share → Add to Home Screen')}],
+  ['notif','Turn on reminders',S.notif.on&&'Notification' in window&&Notification.permission==='granted',()=>go('me')],
+  ['quest','Add your own quest',S.tasks.some(t=>!/^(Drink a glass of water|Put 5 things back where they go|Answer that one text)$/.test(t.t)),()=>go('quests')],
+  ['mood','Check in how you feel',Object.keys(S.moods).length>0,()=>go('me')],
+  ['plan','Add a reminder or medication',S.events.length+S.meds.length>0,()=>go('cal')]]}
+function renderStart(){const it=startItems(),done=it.filter(x=>x[2]).length;S.startDone=S.startDone||{};
+ for(const x of it)if(x[2]&&!S.startDone[x[0]]){S.startDone[x[0]]=1;S.bones+=5;setTimeout(()=>toast(`Nice! "${x[1]}" done +5🦴`),300);save()}
+ $('startCard').hidden=S.startHide||done===it.length;$('startSub').textContent=`${done} of ${it.length} done · each one gives 5 bones`;
+ $('startList').innerHTML=it.map((x,i)=>`<div class="task" style="padding:7px 0"><span class="chk ${x[2]?'done':''}" style="display:grid;place-items:center">${x[2]?'✓':''}</span><div class="grow t" style="${x[2]?'text-decoration:line-through;color:var(--mute)':''}">${x[1]}</div>${x[2]?'':`<button class="mini" data-start="${i}">Go</button>`}</div>`).join('')}
+$('startHide').onclick=()=>{S.startHide=true;save();renderStart()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(b)startItems()[+b.dataset.start][3]()});
+// ===== mood chart (30 days) =====
+function renderMoodChart(){const N=30,W=340,H=120,L=8,Rr=8,T=10,B=18,F=['😞','😕','😐','🙂','😄'];const pts=[];
+ for(let i=0;i<N;i++){const ds=addD(day(),i-N+1),m=S.moods[ds];if(m)pts.push([i,m.v,ds])}
+ if(pts.length<2){$('moodChart').innerHTML='';$('moodInsight').textContent=pts.length?'Check in a few more days to see your mood chart.':'';return}
+ const x=i=>L+(W-L-Rr)*i/(N-1),y=v=>T+(H-T-B)*(5-v)/4;
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Mood over the last 30 days">`;
+ for(let v=1;v<=5;v++)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="${v===3?'0':'3 4'}"/>`;
+ s+=`<polyline fill="none" stroke="var(--coral)" stroke-width="3" stroke-linejoin="round" points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`;
+ s+=pts.map(p=>`<rect x="${x(p[0])-4}" y="${y(p[1])-4}" width="8" height="8" fill="var(--coral)" stroke="var(--card)" stroke-width="2"><title>${fmtD(p[2])}: ${F[p[1]-1]}</title></rect>`).join('');
+ s+=`<text x="${L}" y="${H-3}" font-size="10" fill="var(--mute)">30 days ago</text><text x="${W-Rr}" y="${H-3}" font-size="10" fill="var(--mute)" text-anchor="end">today</text></svg>`;
+ $('moodChart').innerHTML=s;
+ // gentle insight: habits/meds on better days
+ const withH=[],without=[];for(const [i,v,ds] of pts){const any=S.habits.some(h=>h.days[ds])||S.meds.some(md=>md.log.some(ts=>day(new Date(ts))===ds))||S.jar.some(j=>j.d===ds);(any?withH:without).push(v)}
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;let msg=`Average mood lately: ${F[Math.round(avg(pts.map(p=>p[1])))-1]}`;
+ if(withH.length>=3&&without.length>=2&&avg(withH)-avg(without)>=0.4)msg+=' · Days you did a little habit, took your meds or added a good thing tended to feel better. 💛';
+ $('moodInsight').textContent=msg}
 // ===== streaks & keep in touch =====
 const APPS={snap:['👻','Snapchat','Snap'],insta:['📸','Instagram','DM'],tiktok:['🎵','TikTok','Send a TikTok to'],text:['💬','Text','Text'],call:['📞','Call','Call'],email:['✉️','Email','Email']};
 function stkCount(p){let n=0,d=day();if(!p.days[d])d=addD(d,-1);while(p.days[d]){n++;d=addD(d,-1)}return n}
@@ -1060,13 +1152,13 @@ const STICK=[['q1','First quest','⭐','Finish a quest',s=>s.stats.quests>=1],['
  ['m7','Med master','💊','Log 7 doses',s=>s.stats.meds>=7],['m30','Health hero','🦸','Log 30 doses',s=>s.stats.meds>=30],
  ['f1','First focus','⏳','Finish a focus nap',s=>s.stats.focus>=1],['f10','Deep diver','🤿','Finish 10 focus naps',s=>s.stats.focus>=10],
  ['mo7','Feelings friend','💛','Check in 7 times',s=>s.stats.moods>=7],['g5','Grateful heart','🫶','Add 5 good things',s=>s.stats.good>=5],['g30','Sunshine collector','🌞','Add 30 good things',s=>s.stats.good>=30],
- ['lv3','Growing up','🐕','Reach Brave pup',()=>level()>=3],['lv6','Legend','👑','Reach Legend dog',()=>level()>=6],
+ ['lv3','Growing up','🐾','Reach Brave buddy',()=>level()>=3],['lv6','Legend','👑','Reach Legend',()=>level()>=6],
  ['fash','Fashionista','👗','Own 5 accessories',s=>s.pup.owned.length>=5],['home','Interior designer','🏡','Fill 6 spots in the room',s=>Object.keys(s.room.place||{}).length>=6],
  ['d7','Showing up','📅','Open the app on 7 days',s=>Object.keys(s.visits).length>=7],['d30','30 days together','🎉','Open the app on 30 days',s=>Object.keys(s.visits).length>=30],
  ['cal','Planner','🗓️','Add 5 calendar items',s=>s.events.length>=5],['bff','Good friend','🔥','Keep a 7-day streak',s=>s.streaks.some(p=>stkCount(p)>=7)],['cyc','In tune','🌸','Log a period start',s=>s.cycle.starts.length>=1]];
 function checkStickers(){const nw=STICK.filter(x=>!S.stickers[x[0]]&&x[4](S));if(!nw.length)return;
  nw.forEach((x,i)=>{S.stickers[x[0]]=day();setTimeout(()=>{toast(`New sticker: ${x[2]} ${x[1]}! +10🦴`);chime();act('dance')},i*2400)});S.bones+=10*nw.length;$('bones').textContent='🦴 '+S.bones;save();renderStickers()}
-function renderStickers(){const got=STICK.filter(x=>S.stickers[x[0]]).length;$('stickCount').textContent=`${got} of ${STICK.length} collected. Each one gives your puppy 10 bones.`;
+function renderStickers(){const got=STICK.filter(x=>S.stickers[x[0]]).length;$('stickCount').textContent=`${got} of ${STICK.length} collected. Each one gives your pet 10 bones.`;
  $('stickers').innerHTML=STICK.map(x=>{const h=S.stickers[x[0]];return `<div style="padding:8px 4px;border-radius:14px;background:var(--soft);${h?'':'opacity:.55'}"><div style="font-size:28px;${h?'':'filter:grayscale(1)'}">${h?x[2]:'❔'}</div><div style="font-size:11px;font-weight:800;line-height:1.2">${h?x[1]:x[3]}</div></div>`}).join('')}
 function giftUI(){if(!giftOpen)$('giftCard').hidden=S.gift===day()}
 let giftOpen=false;
