@@ -602,6 +602,8 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <div class="lab">Accent color</div>
     <div class="sw" id="accSw"></div>
     <div class="sw"><input type="color" id="accC" aria-label="Pick any accent color"><button id="accReset" class="mini" style="width:auto;border-radius:12px;box-shadow:none">Theme default</button></div>
+    <div class="lab">Animated colors</div><div class="seg" id="g-fx"></div>
+    <p class="mute" style="margin:-2px 0 8px;font-size:13px">Rainbow, sparkles and bubbles move on their own. Off is the calm choice.</p>
     <div class="lab">Look</div><div class="seg" id="g-style"></div>
     <div class="lab">Font</div><div class="seg" id="g-font"></div>
     <div class="lab">Roundness</div><input type="range" id="round" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
@@ -623,6 +625,22 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;transition:.3s;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:10;max-width:92vw}.undo[hidden]{display:none}.undo button{min-height:38px;background:var(--gold);color:#3b2a00}
+.fxsp{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.fxsp span{position:absolute;font-style:normal;opacity:0;animation:fxTw 5s ease-in-out infinite;text-shadow:0 0 6px currentColor}
+.fxsp .bub{position:absolute;bottom:-40px;border-radius:50%;border:2px solid color-mix(in srgb,var(--coral) 50%,#fff);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.55),rgba(255,255,255,.05));animation-name:fxBub;animation-timing-function:linear;animation-iteration-count:infinite;opacity:.75}
+@keyframes fxTw{0%,100%{opacity:0;transform:translateY(8px) scale(.7) rotate(0)}50%{opacity:.95;transform:translateY(-6px) scale(1.1) rotate(20deg)}}
+@keyframes fxBub{to{transform:translateY(-112vh) scale(1.06)}}
+@keyframes fxHue{to{background-position:300% 0}}
+@keyframes fxSheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
+@keyframes fxPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16) saturate(1.25)}}
+body.fx-rainbow{--coral-bg:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);--on-coral:#241d16}
+body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){background:var(--coral-bg);background-size:300% 100%;animation:fxHue 8s linear infinite}
+body.fx-rainbow :is(.mbar i){background:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);background-size:300% 100%;animation:fxHue 8s linear infinite}
+body.fx-rainbow #hello{background:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:fxHue 8s linear infinite}
+body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){position:relative;overflow:hidden}
+body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-130%);animation:fxSheen 3.4s ease-in-out infinite;pointer-events:none}
+body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){animation:fxPulse 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on),body.fx-rainbow #hello,body.fx-rainbow :is(.mbar i),body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after,body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on),.fxsp span,.fxsp .bub{animation:none}}
 </style>
 <nav class="tabs" id="tabs">
   <button data-v="home" class="on"><i>🏡</i>Home</button>
@@ -634,6 +652,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   <button data-v="me"><i>⚙️</i>Me</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="fxsp" id="fxLayer" aria-hidden="true"></div>
 <style>
 .game{position:fixed;inset:0;z-index:25;background:linear-gradient(var(--sky) 72%,var(--grass) 72%);overflow:hidden;touch-action:manipulation}
 .gpet{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));width:150px;height:150px;transform:translateX(-50%);pointer-events:none}.gpet svg{width:100%;height:100%;overflow:visible}
@@ -770,7 +789,7 @@ const ACCENTS=['#c2683d','#c9647f','#d77a9a','#8f3f6a','#7f6bb5','#4f5f8f','#3f8
 const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask'],['muzzle','Dark muzzle'],['blaze','White blaze'],['harlequin','Two-tone'],['dipped','Dipped paws'],['freckles','Freckles']],
  coat:[['short','Short'],['fluffy','Fluffy'],['curly','Curly'],['long','Long & silky'],['teddy','Teddy cut']],
  tail:[['curly','Curly'],['fluffy','Fluffy'],['stubby','Stubby']],bg:[['auto','Auto day/night'],['meadow','Meadow'],['beach','Beach'],['room','Cozy room'],['snow','Snowy'],['night','Starry night']],wxfx:[['live','Live weather'],['off','Off'],['rain','Rain'],['storm','Storm'],['snow','Snow'],['fog','Fog'],['wind','Windy'],['clear','Sunny']],
- style:[['detail','Pixel (detailed)'],['pixel','Pixel (chunky)'],['smooth','Smooth']],size:[['n','Normal'],['l','Large'],['xl','Extra large']],font:[['pixel','Pixel'],['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
+ style:[['detail','Pixel (detailed)'],['pixel','Pixel (chunky)'],['smooth','Smooth']],size:[['n','Normal'],['l','Large'],['xl','Extra large']],font:[['pixel','Pixel'],['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']],fx:[['off','Off'],['rainbow','Moving rainbow'],['sparkle','Sparkles'],['shimmer','Shimmer'],['pulse','Soft pulse'],['bubbles','Bubbles']]};
 const FONTS={pixel:['"Pixelify Sans"','"Pixelify Sans"'],friendly:['Nunito','"Baloo 2"'],bubbly:['Fredoka','Fredoka'],hand:['"Patrick Hand"','"Patrick Hand"'],clean:['system-ui','system-ui']};
 const THEMES=[{id:'earth',n:'Terracotta & sage',a:'#c2683d',sky:'#c9d8c5',g:'#8a9a5b',bg:'#f6efe6'},{id:'canyon',n:'Red canyon',a:'#b3472f',sky:'#f2cfae',g:'#a8693f',bg:'#fbf1e7'},
  {id:'desert',n:'Desert sand',a:'#b5653a',sky:'#f0dcc0',g:'#c9a66b',bg:'#faf3e8'},{id:'forest',n:'Forest moss',a:'#5f7f4a',sky:'#d3dfc9',g:'#6b8f4e',bg:'#f3f4ec'},
@@ -908,13 +927,13 @@ const WALLS=['#ffd9c7','#d4f2e2','#e4dcff','#d6ecff','#fff1c2','#ffd6e8','#3b3f6
 const fresh=()=>({ts:0,name:'',bones:10,
   pup:{name:'Biscuit',food:80,joy:80,xp:0,last:Date.now(),wear:[],owned:[],played:0,persona:'playful',snack:'peanut butter',born:day()},
   look:{fur:'#e3b06b',ear:'#c98b45',earStyle:'floppy',pattern:'none',tail:'fluffy',eye:'#3a2a22',collar:'#c2683d',coat:'short',breed:'golden',species:'dog'},
-  theme:{id:'earth',style:'detail',accent:'',font:'pixel',round:16,scheme:'auto',bg:'auto',sound:'on'},
+  theme:{id:'earth',style:'detail',accent:'',font:'pixel',round:16,scheme:'auto',bg:'auto',sound:'on',fx:'off'},
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],me:{acc:{}},money:{bills:[],owed:[],spent:[],budget:0}});
 function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=(Array.isArray(s.streaks)?s.streaks:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({days:{}},p));s.me=Object.assign({acc:{}},s.me);s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);
  const CLR=/^#[0-9a-f]{6}$/i,D=fresh();for(const k of ['fur','ear','eye','collar'])if(!CLR.test(s.look[k]||''))s.look[k]=D.look[k];for(const k of ['belly','hair'])if(s.look[k]&&!CLR.test(s.look[k]))delete s.look[k];
- if(!CLR.test(s.room.wall||''))s.room.wall=D.room.wall;if(!CLR.test(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!CLR.test(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
+ if(!CLR.test(s.room.wall||''))s.room.wall=D.room.wall;if(!CLR.test(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!CLR.test(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!['off','rainbow','sparkle','shimmer','pulse','bubbles'].includes(s.theme.fx))s.theme.fx='off';if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
 
 let ref=null,timer=0;
@@ -1215,7 +1234,10 @@ function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],
  const ac=T.accent||th.a,ink=inkFor(ac);r.setProperty('--coral',ac);r.setProperty('--on-coral',ink);r.setProperty('--coral-bg',fitInk(ac,ink));
  r.setProperty('--coral-line',fitContrast(ac,(th.dark||T.scheme==='dark'||(T.scheme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#26241e':'#fffaf3',3));r.setProperty('--sky',th.sky);r.setProperty('--grass',th.g);
  r.setProperty('--bg',th.dark?th.bg:`light-dark(${th.bg},#1b1a16)`);
- document.body.classList.toggle('pixel',T.style!=='smooth');const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
+ document.body.classList.toggle('pixel',T.style!=='smooth');
+ document.body.classList.remove('fx-rainbow','fx-sparkle','fx-shimmer','fx-pulse','fx-bubbles');
+ if(T.fx&&T.fx!=='off')document.body.classList.add('fx-'+T.fx);
+ const fxL=$('fxLayer');if(fxL)fxL.innerHTML=T.fx==='sparkle'?[...Array(16)].map((_,i)=>`<span style="left:${(Math.random()*98).toFixed(1)}%;top:${(Math.random()*96).toFixed(1)}%;font-size:${(8+Math.random()*14).toFixed(0)}px;animation-delay:-${(Math.random()*6).toFixed(2)}s;color:${['#ffd36e','#ff9fb1','#9be0d8','#c9a8ff','#ffb38a'][i%5]}">✦</span>`).join(''):T.fx==='bubbles'?[...Array(12)].map((_,i)=>`<span class="bub" style="left:${(Math.random()*94).toFixed(1)}%;width:${(8+Math.random()*20).toFixed(0)}px;height:${(8+Math.random()*20).toFixed(0)}px;animation-delay:-${(Math.random()*9).toFixed(2)}s;animation-duration:${(7+Math.random()*5).toFixed(1)}s"></span>`).join(''):'';const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
  r.colorScheme=th.dark?'dark':(T.scheme!=='auto'?T.scheme:'');
  const h=new Date().getHours(),bg=T.bg==='auto'?(h>=20||h<6?'night':(th.dark?'night':'meadow')):T.bg;
  const sc=$('scene');sc.className='scene bg-'+bg+(bg==='night'?' dk':'');
@@ -1273,7 +1295,7 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
  const SC={hair:'Hair',head:'Hats',face:'Glasses',neck:'Neck',jewel:'Jewelry',body:'Outfits',feet:'Shoes',back:'Back'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  const hc=(L.hair||'#7a4a2a');$('shop').innerHTML=(shopCat==='hair'?`<div style="grid-column:1/-1;margin-bottom:2px"><div class="lab">Hair color</div><div class="sw">${HAIRC.map(([n,c])=>`<button data-hair="${c}" class="${hc===c?'on':''}" style="background:${c}" aria-label="${n} hair"></button>`).join('')}<input type="color" id="hairC2" value="${hc}" aria-label="Custom hair color"></div></div>`:'')+SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar};--hair:${L.hair||'#7a4a2a'}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
- S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'detail');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('schemeNote').textContent=(THEMES.find(x=>x.id===T.id)||THEMES[0]).dark?'Night palettes stay dark even if you pick Light.':'';$('g-sound').innerHTML=segHTML('sound',T.sound);if($('g-sound2'))$('g-sound2').innerHTML=segHTML('sound',S.theme.sound);
+ S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'detail');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-fx').innerHTML=segHTML('fx',T.fx||'off');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('schemeNote').textContent=(THEMES.find(x=>x.id===T.id)||THEMES[0]).dark?'Night palettes stay dark even if you pick Light.':'';$('g-sound').innerHTML=segHTML('sound',T.sound);if($('g-sound2'))$('g-sound2').innerHTML=segHTML('sound',S.theme.sound);
  $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
  $('accSw').innerHTML=ACCENTS.map(c=>`<button data-acc="${c}" class="${T.accent===c?'on':''}" style="background:${c}" aria-label="Accent ${c}"></button>`).join('');
  $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round}
