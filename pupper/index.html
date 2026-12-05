@@ -139,6 +139,8 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 <section class="view on" id="v-home">
   <div class="bubble" id="say">…</div>
   <div class="card" id="homePet" style="padding:12px 16px"><div class="row"><div class="grow"><b id="hpName" style="font-size:18px"></b><div class="mute" id="hpStat"></div></div><button class="gold mini" id="hpFeed" style="min-height:40px">Feed</button><button class="mini" id="hpVisit" style="min-height:40px">Visit 🐾</button></div></div>
+  <div class="card" id="waterCard" style="padding:12px 16px"><div class="row"><div style="font-size:28px">💧</div><div class="grow"><b>Water</b><div class="mute" id="waterTxt"></div><div id="waterCups" style="margin-top:6px;line-height:0"></div></div><button class="mini" id="waterMinus" aria-label="Remove a cup">−</button><button class="pri" id="waterPlus" style="min-height:44px">+ Cup</button></div></div>
+  <div class="card" id="recapCard" hidden></div>
   <div class="card" id="startCard" hidden>
     <div class="row"><h3 class="grow" style="font-size:20px">Getting started</h3><button class="mini" id="startHide" style="background:none;box-shadow:none;border:0">Hide</button></div>
     <p class="mute" style="margin:2px 0 6px" id="startSub"></p>
@@ -434,6 +436,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 .tabs button i{font-style:normal;font-size:22px;line-height:1.2}.tabs button.on{color:var(--coral)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;transition:.3s;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:10;max-width:92vw}.undo[hidden]{display:none}.undo button{min-height:38px;background:var(--gold);color:#3b2a00}
 </style>
 <nav class="tabs" id="tabs">
   <button data-v="home" class="on"><i>🏡</i>Home</button>
@@ -444,6 +447,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   <button data-v="me"><i>⚙️</i>Me</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="undo" id="undo" hidden><span id="undoT"></span><button id="undoB">Undo</button></div>
 
 <script>
 {
@@ -594,7 +598,7 @@ const fresh=()=>({ts:0,name:'',bones:10,
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[]});
-function fix(s){const f=fresh();s=Object.assign(f,s);s.streaks=s.streaks||[];s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
+function fix(s){const f=fresh();s=Object.assign(f,s);s.streaks=s.streaks||[];s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.log=s.log||{};s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
 
 let ref=null,timer=0;
@@ -699,10 +703,11 @@ function say(){const h=new Date().getHours(),n=S.name?', '+S.name:'',m=mood(),P=
  const L=m==='sleep'?(focusEnd?["Zzz… you focus, I'll guard the couch."]:[`It's bedtime${n}. Phone down soon? Tomorrow's a new day.`,'Zzz… tap me if you need a cuddle.','Sleep is self-care too. Goodnight 💤'])
   :m==='sad'?[`I missed you${n}! No worries, you're here now.`,"My tummy's a little rumbly, but I'm just happy you came back."]
   :S.tasks.some(t=>t.done&&t.doneOn===day())?[`You did stuff today${n}! I'm SO proud.`,'Look at you go! Tail is wagging.',...P.lines]
-  :h<11?[`Good morning${n}! Let's start tiny. Maybe water?`,...P.lines]:h>21?[`It's late${n}. Resting is a quest too.`]
-  :[`Hi${n}! One small thing at a time. I believe in you.`,...P.lines];
+  :h<11?[`Good morning${n}! Let's start tiny. Maybe water?`,...((typeof CHAT!=='undefined'&&CHAT[S.look.species])||P.lines)]:h>21?[`It's late${n}. Resting is a quest too.`]
+  :[`Hi${n}! One small thing at a time. I believe in you.`,...((typeof CHAT!=='undefined'&&CHAT[S.look.species])||P.lines)];
  return L[Math.floor(Date.now()/45e3)%L.length]}
 
+let undoFn=null,undoTm=0;function undoable(label,fn){undoFn=fn;$('undoT').textContent=label;$('undo').hidden=false;clearTimeout(undoTm);undoTm=setTimeout(()=>{$('undo').hidden=true;undoFn=null},6000)}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 function hearts(n){const box=$('pupbox');for(let i=0;i<n;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';
  h.style.left=(35+Math.random()*30)+'%';h.style.top=(30+Math.random()*20)+'%';h.style.animationDelay=i*.12+'s';box.appendChild(h);setTimeout(()=>h.remove(),1600)}}
@@ -729,11 +734,11 @@ function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],
 // ---- render ----
 function taskHTML(t){const steps=t.steps.length?`<ul class="steps">${t.steps.map((s,i)=>`<li><input type="checkbox" data-step="${t.id}:${i}" ${s.d?'checked':''} aria-label="step"><span>${esc(s.t)}</span></li>`).join('')}</ul>`:'';
  return `<div class="task ${t.done?'isdone':''}"><button class="chk ${t.done?'done':''}" data-done="${t.id}" aria-label="Complete">${t.done?'✓':''}</button>
- <div class="grow"><div class="t">${esc(t.t)}</div><span class="tag">${SZ[t.s][0]} · ${SZ[t.s][1]}🦴</span>${steps}
+ <div class="grow"><div class="t" data-rename="task:${t.id}" title="Tap to rename">${esc(t.t)}</div><span class="tag">${SZ[t.s][0]} · ${SZ[t.s][1]}🦴</span>${steps}
  ${t.done?'':`<div class="row" style="margin-top:6px;gap:6px"><button class="mini" data-split="${t.id}">✨ Tiny steps</button><button class="mini" data-del="${t.id}">Remove</button></div>`}</div></div>`}
 function habitHTML(h,full){const on=!!h.days[day()];if(!full)return `<button class="chip hab ${on?'on':''}" data-hab="${h.id}">${on?'✓ ':''}${esc(h.t)}</button>`;
  const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return h.days[day(d)]?'🟢':'⚪'}).join(' '),cnt=Object.keys(h.days).length;
- return `<div class="task"><button class="chk ${on?'done':''}" data-hab="${h.id}" aria-label="Done today">${on?'✓':''}</button><div class="grow"><div class="t">${esc(h.t)}</div><span class="mute">${wk} · showed up ${cnt} day${cnt==1?'':'s'}</span></div><button class="mini" data-hdel="${h.id}">Remove</button></div>`}
+ return `<div class="task"><button class="chk ${on?'done':''}" data-hab="${h.id}" aria-label="Done today">${on?'✓':''}</button><div class="grow"><div class="t" data-rename="habit:${h.id}" title="Tap to rename">${esc(h.t)}</div><span class="mute">${wk} · showed up ${cnt} day${cnt==1?'':'s'}</span></div><button class="mini" data-hdel="${h.id}">Remove</button></div>`}
 const segHTML=(g,cur)=>OPTS[g].map(([v,l])=>`<button data-set="${g}:${v}" class="${cur===v?'on':''}">${l}</button>`).join('');
 function renderPup(){const box=$('pupbox'),m=mood();box.classList.remove('m-happy','m-ok','m-sad','m-sleep');box.classList.add('m-'+m);pupVars(box);
  box.style.setProperty('--wag',S.pup.joy>70?'.32s':S.pup.joy>40?'.6s':'1.2s');box.querySelector('svg')?.remove();box.insertAdjacentHTML('afterbegin',pupSVG())}
@@ -815,12 +820,12 @@ $('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if
 $('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';save();render()};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-species],[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
- if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.stats.quests++;S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
- else if(d.del){S.tasks=S.tasks.filter(x=>x.id!==d.del);save();render()}
- else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;S.stats.habits++;reward(4,4,'Nice!')}}
- else if(d.hdel){S.habits=S.habits.filter(x=>x.id!==d.hdel);save();render()}
+ if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.stats.quests++;logDay('q');S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
+ else if(d.del){const i=S.tasks.findIndex(x=>x.id===d.del),it=S.tasks[i];S.tasks.splice(i,1);save();render();undoable('Quest removed',()=>S.tasks.splice(i,0,it))}
+ else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;S.stats.habits++;logDay('h');reward(4,4,'Nice!')}}
+ else if(d.hdel){const i=S.habits.findIndex(x=>x.id===d.hdel),it=S.habits[i];S.habits.splice(i,1);save();render();undoable('Habit removed',()=>S.habits.splice(i,0,it))}
  else if(d.dq){const it=S.dump.find(x=>x.id===d.dq);S.dump=S.dump.filter(x=>x.id!==d.dq);if(it)S.tasks.unshift({id:uid(),t:it.t,s:1,done:false,steps:[]});toast('Moved to quests');save();render()}
- else if(d.dd){S.dump=S.dump.filter(x=>x.id!==d.dd);save();render()}
+ else if(d.dd){const i=S.dump.findIndex(x=>x.id===d.dd),it=S.dump[i];S.dump.splice(i,1);save();render();undoable('Thought removed',()=>S.dump.splice(i,0,it))}
  else if(d.mood){const first=!S.moods[day()];S.moods[day()]={v:+d.mood,note:$('moodNote').value.trim()};
   if(first)S.stats.moods++;if(first)reward(5,3,+d.mood<=2?'Thanks for checking in. That took courage.':'Thanks for checking in!');else{save();render()}}
  else if(d.buy){const k=d.buy,p=S.pup,c=SHOP.find(x=>x[0]===k)[2];
@@ -872,7 +877,7 @@ let mins=5,tick=0;
 $('durSeg').onclick=e=>{const b=e.target.closest('button');if(!b||focusEnd)return;mins=+b.dataset.m;[...$('durSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('clock').textContent=mins+':00'};
 function ftick(){const left=Math.max(0,focusEnd-Date.now()),s=Math.ceil(left/1000);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  $('ring').style.setProperty('--p',100-left/(mins*600));
- if(left<=0){clearInterval(tick);focusEnd=0;$('fstate').textContent='done!';$('fgo').textContent='Start';$('fdone').textContent=`You focused for ${mins} minutes. That's real.`;chime();S.stats.focus++;reward(Math.round(mins/5)*4,mins,'Focus complete!')}}
+ if(left<=0){clearInterval(tick);focusEnd=0;$('fstate').textContent='done!';$('fgo').textContent='Start';$('fdone').textContent=`You focused for ${mins} minutes. That's real.`;chime();S.stats.focus++;logDay('f');reward(Math.round(mins/5)*4,mins,'Focus complete!')}}
 $('fgo').onclick=()=>{if(focusEnd)return;focusEnd=Date.now()+mins*6e4;$('fstate').textContent='your pet is napping…';$('fgo').textContent='Focusing…';$('fdone').textContent='';tick=setInterval(ftick,500);ftick();render()};
 $('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;$('fstate').textContent="stopped, and that's okay";$('fgo').textContent='Start';$('clock').textContent=mins+':00';$('ring').style.setProperty('--p',0);render()};
 
@@ -909,7 +914,7 @@ $('quick').onsubmit=e=>{e.preventDefault();const v=$('quickIn').value.trim();if(
 $('calPrev').onclick=()=>{cm--;if(cm<0){cm=11;cy--}renderCal()};$('calNext').onclick=()=>{cm++;if(cm>11){cm=0;cy++}renderCal()};
 $('calToday').onclick=()=>{sel=day();cy=new Date().getFullYear();cm=new Date().getMonth();renderCal()};
 $('evForm').onsubmit=e=>{e.preventDefault();addEvent({t:$('evT').value.trim()||'Reminder',date:$('evD').value||sel,time:$('evTm').value,kind:$('evK').value,before:$('evTm').value?+$('evB').value:-1,rep:$('evR').value});$('evT').value='';$('evTm').value=''};
-function evRow(e,ds){return `<div class="task"><div class="evt">${ds?`<span class="mute" style="display:block;font-size:12px">${fmtD(ds)}</span>`:''}${fmtT(e.time)}</div><div class="grow"><div class="t">${esc(e.t)}</div><span class="tag">${KIND[e.kind]||'Reminder'}</span>${e.rep!=='none'?`<span class="tag">${e.rep}</span>`:''}${e.before>=0&&e.time?`<span class="tag">🔔 ${BEF[e.before]}</span>`:''}</div><button class="mini" data-ics="${e.id}" aria-label="Add to iPhone Calendar">📲</button><button class="mini" data-edel="${e.id}" aria-label="Delete">✕</button></div>`}
+function evRow(e,ds){return `<div class="task"><div class="evt">${ds?`<span class="mute" style="display:block;font-size:12px">${fmtD(ds)}</span>`:''}${fmtT(e.time)}</div><div class="grow"><div class="t" data-rename="event:${e.id}" title="Tap to rename">${esc(e.t)}</div><span class="tag">${KIND[e.kind]||'Reminder'}</span>${e.rep!=='none'?`<span class="tag">${e.rep}</span>`:''}${e.before>=0&&e.time?`<span class="tag">🔔 ${BEF[e.before]}</span>`:''}</div><button class="mini" data-ics="${e.id}" aria-label="Add to iPhone Calendar">📲</button><button class="mini" data-edel="${e.id}" aria-label="Delete">✕</button></div>`}
 
 // ===== cycle =====
 function cycleInfo(){const C=S.cycle,st=[...C.starts].sort((a,b)=>a.d.localeCompare(b.d)),gaps=[];
@@ -961,7 +966,7 @@ function renderMeds(){$('medList').innerHTML=S.meds.length?S.meds.map(md=>`<div 
  <div class="row" style="gap:6px;margin-top:6px"><button class="mini" data-undo="${md.id}">Undo last</button><button class="mini" data-mics="${md.id}">📲 iPhone alarm</button><button class="mini" data-mdel="${md.id}">Remove</button></div>${medChart(md)}</div>`).join(''):'<p class="mute">No medications added yet.</p>'}
 $('addMed').onsubmit=e=>{e.preventDefault();const times=[$('mT1').value,$('mT2').value].filter(Boolean).sort();if(!times.length)return;
  S.meds.push({id:uid(),name:$('mN').value.trim(),dose:$('mD').value.trim(),times,log:[]});$('mN').value='';$('mD').value='';$('mT2').value='';toast('Medication added');save();render()};
-function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());S.stats.meds++;md.log=md.log.slice(-500);reward(4,3,`${md.name} logged`)}
+function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());S.stats.meds++;logDay('m');md.log=md.log.slice(-500);reward(4,3,`${md.name} logged`)}
 
 // ===== iPhone calendar export (.ics) =====
 const icsEsc=x=>String(x).replace(/[\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
@@ -1011,7 +1016,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  $('homeUp').innerHTML=(parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();setTimeout(checkStickers,600)}
+function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
@@ -1019,11 +1024,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-
   addEvent(o);$('quickIn').value=''}
  else if(d.day){sel=d.day;renderCal()}
  else if(d.ics){const ev=S.events.find(x=>x.id===d.ics);if(ev)saveIcs(ev.t,wrapIcs([evIcs(ev)]))}
- else if(d.edel){S.events=S.events.filter(x=>x.id!==d.edel);save();render()}
+ else if(d.edel){const i=S.events.findIndex(x=>x.id===d.edel),it=S.events[i];S.events.splice(i,1);save();render();undoable('Calendar item removed',()=>S.events.splice(i,0,it))}
  else if(d.take)takeMed(d.take);
  else if(d.undo){const md=S.meds.find(x=>x.id===d.undo);if(md&&md.log.length){md.log.pop();toast('Removed last dose');save();render()}}
  else if(d.mics){const md=S.meds.find(x=>x.id===d.mics);if(md)saveIcs(md.name+'-reminder',wrapIcs(medIcs(md)))}
- else if(d.mdel){S.meds=S.meds.filter(x=>x.id!==d.mdel);save();render()}
+ else if(d.mdel){const i=S.meds.findIndex(x=>x.id===d.mdel),it=S.meds[i];S.meds.splice(i,1);save();render();undoable('Medication removed',()=>S.meds.splice(i,0,it))}
  else if(d.flow||d.sym){const L=S.cycle.logs[day()]=S.cycle.logs[day()]||{flow:'',sym:[]};if(d.flow)L.flow=L.flow===d.flow?'':d.flow;else L.sym=L.sym.includes(d.sym)?L.sym.filter(x=>x!==d.sym):[...L.sym,d.sym];save();renderCycle()}
  else if(d.cdel){S.cycle.starts=S.cycle.starts.filter(s=>s.d!==d.cdel);save();render()}});
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}},{once:true});
@@ -1033,6 +1038,28 @@ setInterval(clockTick,1000);setInterval(()=>{checkAlarms();pruneFired()},5000);
 
 
 
+
+// ===== water, rename, recap, species chatter =====
+function logDay(k){const d=S.log[day()]=S.log[day()]||{};d[k]=(d[k]||0)+1;const ks=Object.keys(S.log).sort();if(ks.length>120)for(const x of ks.slice(0,ks.length-120))delete S.log[x]}
+function renderWater(){const n=S.water[day()]||0,g=S.waterGoal;$('waterTxt').textContent=n>=g?`${n} cups today. Goal reached! 🎉`:`${n} of ${g} cups today`;$('waterCups').innerHTML=[...Array(Math.max(g,n))].map((_,i)=>`<i style="display:inline-block;width:14px;height:18px;margin:0 3px 0 0;border:2px solid var(--ink);border-radius:2px 2px 5px 5px;background:${i<n?'#6fb7ff':'transparent'}"></i>`).join('')}
+$('waterPlus').onclick=()=>{const n=(S.water[day()]||0)+1;S.water[day()]=n;const ks=Object.keys(S.water).sort();if(ks.length>60)delete S.water[ks[0]];
+ if(n===S.waterGoal){reward(5,4,'Water goal reached! 💧')}else if(n<S.waterGoal){S.bones+=1;$('bones').textContent='🦴 '+S.bones;toast('Glug glug 💧 +1🦴');tone(800,1200,.08);save()}else{save()}renderWater();act('tongue')};
+$('waterMinus').onclick=()=>{const n=S.water[day()]||0;if(!n)return;S.water[day()]=n-1;save();renderWater()};
+$('waterTxt').onclick=()=>{const v=prompt('Daily water goal (cups)',S.waterGoal);const n=parseInt(v,10);if(n>=1&&n<=20){S.waterGoal=n;save();renderWater()}};
+$('undoB').onclick=()=>{if(undoFn){undoFn();undoFn=null;$('undo').hidden=true;save();render();toast('Restored ↩️')}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rename]');if(!t)return;const [kind,id]=t.dataset.rename.split(':');
+ const list=kind==='task'?S.tasks:kind==='habit'?S.habits:S.events,it=list.find(x=>x.id===id);if(!it)return;
+ const v=prompt('Rename',it.t);if(v&&v.trim()){it.t=v.trim().slice(0,140);save();render()}});
+function weekStats(){const out={q:0,h:0,m:0,g:0,f:0,days:0},F=[];for(let i=0;i<7;i++){const ds=addD(day(),-i),d=S.log[ds];if(d){for(const k in d)out[k]=(out[k]||0)+d[k];out.days++}if(S.moods[ds])F.push(S.moods[ds].v)}
+ out.mood=F.length?F.reduce((a,b)=>a+b,0)/F.length:0;out.water=[...Array(7)].reduce((a,_,i)=>a+(S.water[addD(day(),-i)]||0),0);return out}
+function renderRecap(){const wd=new Date().getDay(),wk=addD(day(),-((wd+6)%7));const show=(wd===0||wd===1)&&S.recapSeen!==wk&&Object.keys(S.log).length>=2;
+ const c=$('recapCard');c.hidden=!show;if(!show)return;const w=weekStats(),F=['😞','😕','😐','🙂','😄'],nm=esc(S.pup.name);
+ const wins=[[w.q,'quest','⭐'],[w.h,'habit','🌱'],[w.m,'dose of meds','💊'],[w.g,'good thing','🫙'],[w.f,'focus nap','⏳'],[w.water,'cup of water','💧']].filter(x=>x[0]>0);
+ c.innerHTML=`<div class="row"><h3 class="grow" style="font-size:20px">Your week with ${nm} 🎉</h3><button class="mini" id="recapX" style="background:none;box-shadow:none;border:0">Close</button></div>
+ ${wins.length?`<div class="chips">${wins.map(([n,l,i])=>`<span class="chip" style="cursor:default">${i} ${n} ${l}${n==1?'':l.endsWith('s')?'':'s'}</span>`).join('')}</div>`:''}
+ <p style="margin:10px 0 0">${w.mood?`Average mood ${F[Math.round(w.mood)-1]}. `:''}${wins.length>=3?'Look at everything you did. That counts, even on the hard days. 💛':'Every little thing you did this week counts. New week, fresh start. 💛'}</p>`;
+ $('recapX').onclick=()=>{S.recapSeen=wk;save();c.hidden=true}}
+const CHAT={cat:['*purrs* You are doing better than you think.','I knocked a pen off the table. Your turn to do one tiny thing!','*slow blink* That means I love you.'],bunny:['*happy hop* Tiny steps count!','Nose wiggle of approval for you.','Let\'s nibble at one small task.'],bird:['Tweet tweet! One small thing?','I sang you a song. Now a sip of water?','Chirp! You\'ve got this.'],raccoon:['I found a snack. Can you find one tiny task?','Let\'s rummage through your to-do list together!','Sneaky plan: do the easiest thing first.'],fox:['Sly plan: start with the easiest thing.','*fluffy tail swish* Proud of you.','Clever you, showing up today.'],hamster:['*stuffs cheeks* Fueling up to cheer you on!','Wheel time! Want to do one tiny thing?','Tiny steps, tiny paws. We\'ve got this.']};
 // ===== organize into tabs =====
 (function(){const pup=document.createElement('section');pup.className='view';pup.id='v-pup';const st=$('v-studio');st.before(pup);
  const petCard=$('pname').closest('.card');pup.append(petCard);
@@ -1106,7 +1133,7 @@ $('giftBtn').onclick=()=>{if(S.gift===day())return;S.gift=day();giftOpen=true;co
  S.bones+=b;$('giftBox').textContent='🦴';$('giftT').textContent=`+${b} bones${extra||'!'}`;$('giftS').textContent=extra?'Find it in Style & room.':'Come back tomorrow for another surprise.';$('giftBtn').hidden=true;
  hearts(5);chime();act('dance');save();$('bones').textContent='🦴 '+S.bones;setTimeout(()=>{giftOpen=false;$('giftCard').hidden=true;$('giftBtn').hidden=false;$('giftBox').textContent='🎁'},4500)};
 function jarUI(){const today=S.jar.filter(j=>j.d===day()).length;$('jarCount').textContent=S.jar.length?`${S.jar.length} good thing${S.jar.length==1?'':'s'} in the jar${today?` · ${today} today`:''}`:'The jar is empty. Add the first one!'}
-$('jarForm').onsubmit=e=>{e.preventDefault();const t=$('jarIn').value.trim();if(!t)return;const today=S.jar.filter(j=>j.d===day()).length;S.jar.push({t,d:day()});S.jar=S.jar.slice(-1000);$('jarIn').value='';S.stats.good++;
+$('jarForm').onsubmit=e=>{e.preventDefault();const t=$('jarIn').value.trim();if(!t)return;const today=S.jar.filter(j=>j.d===day()).length;S.jar.push({t,d:day()});logDay('g');S.jar=S.jar.slice(-1000);$('jarIn').value='';S.stats.good++;
  if(today<3)reward(3,2,'Into the jar!');else{toast('Into the jar! 🫙');save();jarUI()}};
 $('jarShake').onclick=()=>{if(!S.jar.length)return toast('Add something good first');const j=pick(S.jar),o=$('jarOut');o.hidden=false;o.textContent=`“${j.t}” · ${fmtD(j.d)}`;act('tilt');tone(700,500,.1)};
 S.visits[day()]=1;
