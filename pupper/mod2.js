@@ -1,3 +1,4 @@
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__installEvt=e;try{renderStart()}catch{}});window.addEventListener('appinstalled',()=>{window.__installEvt=null;try{toast('Installed! Open Pawsitive from your home screen 🐾');renderStart()}catch{}});
 // ===== installable app: notifications, schedule, badge, weather =====
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;

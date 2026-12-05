@@ -1794,7 +1794,8 @@ function renderHomePet(){const p=S.pup,m=mood();$('hpName').textContent=p.name+(
 // ===== getting started checklist =====
 function startItems(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const items=[['name','Pick & name your pet',S.pup.name!=='Biscuit'||S.look.breed!=='golden',()=>go('studio')],
-  ['home','Add Pawsitive to your Home Screen',st,()=>{go('me');toast('In Safari: Share → Add to Home Screen')}],
+  ['home','Add Pawsitive to your Home Screen',st,()=>{if(window.__installEvt){window.__installEvt.prompt();window.__installEvt.userChoice.finally(()=>{window.__installEvt=null;renderStart()});return}go('me');toast(/android/i.test(navigator.userAgent)?'In Chrome: ⋮ menu → Add to Home screen / Install app':'In Safari: Share → Add to Home Screen')}],
+  ['work','Add your jobs & schedule',!!(S.work&&S.work.jobs&&S.work.jobs.length),()=>go('work')],
   ['notif','Turn on reminders',S.notif.on&&'Notification' in window&&Notification.permission==='granted',()=>go('me')],
   ['quest','Add your own quest',S.tasks.some(t=>!/^(Drink a glass of water|Put 5 things back where they go|Answer that one text)$/.test(t.t)),()=>go('quests')],
   ['mood','Check in how you feel',Object.keys(S.moods).length>0,()=>go('me')],
