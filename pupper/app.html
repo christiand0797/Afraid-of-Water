@@ -578,7 +578,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 </section>
 <section class="view" id="v-studio">
   <div class="card studio">
-    <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Style Studio</h2><button id="studioBack">Done</button></div>
+    <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Style Studio</h2><button data-scat="hair" data-jump="shopCats" aria-label="Jump to wardrobe" title="Wardrobe">👕</button><button id="studioBack">Done</button></div>
       <div class="preview m-happy" id="preview"></div></div>
     <label class="lab" style="display:block">Your pet's name<input id="sPupTop" maxlength="20" placeholder="Name your pet"></label>
     <h3 style="margin-top:14px">Animal</h3>
@@ -588,6 +588,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <h3 style="margin-top:14px">Look</h3>
     <div class="lab">Haircut</div><div class="seg" id="g-coat"></div>
     <div class="lab">Fur</div><div class="sw" id="furSw"></div>
+    <div class="lab">Hair color</div><div class="sw" id="hairSw"></div>
     <div class="lab">Chest &amp; belly</div><div class="sw" id="bellySw"></div>
     <div class="lab">Ears &amp; patches color</div><div class="sw"><input type="color" id="earC" aria-label="Ear color"></div>
     <div class="lab">Ear style</div><div class="seg" id="g-earStyle"></div>
@@ -793,6 +794,7 @@ function noseFor(sp){if(sp==='bird')return'<path class="nose" d="M88 100 L112 10
 const WHISK='<g stroke="rgba(60,40,30,.45)" stroke-width="2" stroke-linecap="round"><path d="M80 110 h-20 M80 115 l-19 5 M120 110 h20 M120 115 l19 5"/></g>';
 const FUR=[['Golden','#f2c48d','#b97a4a'],['Cream','#fbe7c6','#e0b98a'],['Chocolate','#9a6644','#5e3a22'],['Black','#45434c','#25232a'],['Snow','#ffffff','#e3d6c8'],['Gray','#b8bcc6','#7d8290'],['Red','#d9824a','#a2532a'],['Bubblegum','#ffc2d9','#ff8ab8'],['Sky','#bfe0ff','#78aee8'],['Mint','#c8f2dc','#7fcfa5'],
  ['Peach','#ffd6a5','#e8a878'],['Lilac','#d9c2ff','#a98ae0'],['Sand','#e8d3a9','#c2a878'],['Coal','#2b2a30','#111013'],['Caramel','#d99a5b','#a86a35'],['Rose','#f7b7b0','#d9857f'],['Ocean','#7fb7d9','#4f86a8'],['Olive','#a8b36a','#7a854a'],['Cocoa','#6b4a3a','#3f2a20'],['Pearl','#f4f1ea','#cfc7bd']];
+const HAIRC=[['Chestnut','#7a4a2a'],['Jet','#2b1d16'],['Honey','#e0a03a'],['Auburn','#c25a2e'],['Pink','#ff5fa8'],['Mint','#7fd8bf'],['Sky','#7fd8ff'],['Lilac','#c9a8ff'],['Snow','#f7f1e8'],['Copper','#d9774a'],['Ocean','#4f86a8'],['Plum','#6b3f7a']];
 const EYES=['#6b4423','#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6','#e0b23a','#7f5af0','#d64545','#2fbfb0','#f2a0c0','#111013'];
 const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222','#7ff2c8','#ff9a6b','#4a6f8a','#b06ad9','#f7f1e3','#7a1f3d'];
 const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask'],['muzzle','Dark muzzle'],['blaze','White blaze'],['harlequin','Two-tone'],['dipped','Dipped paws'],['freckles','Freckles']],
@@ -826,7 +828,7 @@ const SHOP=[
  ['bucket','Bucket hat',70,'head'],['cap','Backwards cap',65,'head'],['visor','Sun visor',60,'head'],['bonnet','Bonnet',75,'head'],['headband','Headband',45,'head'],['antlers','Reindeer antlers',95,'head'],
  ['monocle','Monocle',60,'face'],['eyepatch','Eye patch',55,'face'],['aviators','Aviators',75,'face'],['goggles','Snow goggles',85,'face'],
  ['backpack','Backpack',120,'back'],['jetpack','Jetpack',170,'back']];
-const SLOT=Object.fromEntries(SHOP.map(x=>[x[0],x[3]])),SORD={neck:0,face:1,head:2};
+const SLOT=Object.fromEntries(SHOP.map(x=>[x[0],x[3]])),SORD={hair:0,neck:1,jewel:2,face:3,head:4};
 const wlist=w=>Array.isArray(w)?w:[w];
 const wearSVG=w=>wlist(w).filter(k=>OUT[k]).sort((a,b)=>SORD[SLOT[a]]-SORD[SLOT[b]]).map(k=>OUT[k]).join('');
 const BODYW={
@@ -853,19 +855,19 @@ const BACKW={
  backpack:'<rect x="122" y="126" width="42" height="54" rx="10" fill="#5e8aa8"/><rect x="130" y="136" width="26" height="18" rx="5" fill="#4a738f"/><path d="M128 126 q18 -12 32 0" stroke="#3f6178" stroke-width="5" fill="none"/>',
  jetpack:'<rect x="130" y="134" width="26" height="42" rx="8" fill="#c9d3e0"/><path d="M136 176 q6 22 6 22 q0 -22 6 -22Z" fill="#ff7a6b"/><circle cx="143" cy="148" r="6" fill="#ffd85c"/>'};
 const HAIRB={
- afro:'<circle cx="100" cy="86" r="60" fill="#2b1d16"/><g fill="#3a2a22"><circle cx="52" cy="60" r="16"/><circle cx="76" cy="38" r="16"/><circle cx="108" cy="34" r="17"/><circle cx="140" cy="52" r="16"/><circle cx="150" cy="84" r="15"/><circle cx="46" cy="92" r="15"/></g>',
- waves:'<path d="M42 92 Q34 156 48 200 L152 200 Q166 156 158 92 Q130 62 100 62 Q70 62 42 92Z" fill="#e8c07a"/><path d="M52 120 q10 34 6 76 M148 120 q-10 34 -6 76" stroke="rgba(0,0,0,.1)" stroke-width="6" fill="none"/>',
- mullet:'<path d="M62 70 L70 138 L92 132 Q78 96 100 94 Q122 96 108 132 L136 138 L142 70Z" fill="#c98a3a"/>'};
+ afro:'<circle cx="100" cy="86" r="60" fill="var(--hair)"/><g fill="rgba(255,255,255,.10)"><circle cx="52" cy="60" r="16"/><circle cx="76" cy="38" r="16"/><circle cx="108" cy="34" r="17"/><circle cx="140" cy="52" r="16"/><circle cx="150" cy="84" r="15"/><circle cx="46" cy="92" r="15"/></g>',
+ waves:'<path d="M42 92 Q34 156 48 200 L152 200 Q166 156 158 92 Q130 62 100 62 Q70 62 42 92Z" fill="var(--hair)"/><path d="M52 120 q10 34 6 76 M148 120 q-10 34 -6 76" stroke="rgba(0,0,0,.1)" stroke-width="6" fill="none"/>',
+ mullet:'<path d="M62 70 L70 138 L92 132 Q78 96 100 94 Q122 96 108 132 L136 138 L142 70Z" fill="var(--hair)"/>'};
 const HAIRW={
- mohawk:'<path d="M92 48 L86 22 L93 28 L96 6 L103 26 L110 12 L111 30 L118 24 L115 48Z" fill="#ff5fa8"/>',
- spikes:'<path d="M60 62 L54 40 L70 52 L68 30 L82 46 L86 24 L96 42 L104 22 L110 42 L120 30 L122 50 L134 38 L138 64Z" fill="#7fd8ff"/>',
- buzz:'<path d="M56 76 Q60 42 100 40 Q140 42 144 76 Q124 58 100 58 Q76 58 56 76Z" fill="rgba(35,24,18,.5)"/>',
- bob:'<path d="M52 80 Q48 40 100 38 Q152 40 148 80 L154 116 L130 112 Q142 86 100 84 Q58 86 70 112 L46 116Z" fill="#7a4a2a"/><path d="M60 92 Q100 78 140 92" stroke="rgba(0,0,0,.15)" stroke-width="6" fill="none"/>',
- bangs:'<path d="M56 72 Q58 36 100 36 Q142 36 144 72 Q136 56 124 62 L120 80 L112 58 Q100 68 88 58 L82 80 L78 62 Q66 56 56 72Z" fill="#3a2a22"/>',
- pigtails:'<g fill="#e0a03a"><path d="M62 66 Q60 38 100 38 Q140 38 138 66 Q120 52 100 52 Q80 52 62 66Z"/><ellipse cx="46" cy="98" rx="15" ry="21"/><ellipse cx="154" cy="98" rx="15" ry="21"/></g><g fill="#ff5fa8"><circle cx="54" cy="76" r="5"/><circle cx="146" cy="76" r="5"/></g>',
- bun:'<path d="M60 70 Q62 40 100 38 Q138 40 140 70 Q122 54 100 54 Q78 54 60 70Z" fill="#a0522d"/><circle cx="100" cy="28" r="15" fill="#a0522d"/><circle cx="100" cy="28" r="7" fill="#8a4222"/>',
- braids:'<path d="M60 84 q-10 42 -4 84" stroke="#7a4a2a" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M140 84 q10 42 4 84" stroke="#7a4a2a" stroke-width="13" fill="none" stroke-linecap="round"/><g fill="#ff5fa8"><circle cx="56" cy="168" r="6"/><circle cx="144" cy="168" r="6"/></g><path d="M60 62 Q100 36 140 62 Q120 52 100 52 Q80 52 60 62Z" fill="#7a4a2a"/>',
- curls:'<g fill="#8a4a2a"><circle cx="76" cy="48" r="12"/><circle cx="92" cy="40" r="12"/><circle cx="108" cy="40" r="12"/><circle cx="124" cy="48" r="12"/><circle cx="66" cy="62" r="10"/><circle cx="134" cy="62" r="10"/></g>'};
+ mohawk:'<path d="M92 48 L86 22 L93 28 L96 6 L103 26 L110 12 L111 30 L118 24 L115 48Z" fill="var(--hair)"/>',
+ spikes:'<path d="M60 62 L54 40 L70 52 L68 30 L82 46 L86 24 L96 42 L104 22 L110 42 L120 30 L122 50 L134 38 L138 64Z" fill="var(--hair)"/>',
+ buzz:'<path d="M56 76 Q60 42 100 40 Q140 42 144 76 Q124 58 100 58 Q76 58 56 76Z" fill="var(--hair)" opacity=".82"/>',
+ bob:'<path d="M52 80 Q48 40 100 38 Q152 40 148 80 L154 116 L130 112 Q142 86 100 84 Q58 86 70 112 L46 116Z" fill="var(--hair)"/><path d="M60 92 Q100 78 140 92" stroke="rgba(0,0,0,.15)" stroke-width="6" fill="none"/>',
+ bangs:'<path d="M56 72 Q58 36 100 36 Q142 36 144 72 Q136 56 124 62 L120 80 L112 58 Q100 68 88 58 L82 80 L78 62 Q66 56 56 72Z" fill="var(--hair)"/>',
+ pigtails:'<g fill="var(--hair)"><path d="M62 66 Q60 38 100 38 Q140 38 138 66 Q120 52 100 52 Q80 52 62 66Z"/><ellipse cx="46" cy="98" rx="15" ry="21"/><ellipse cx="154" cy="98" rx="15" ry="21"/></g><g fill="#ff5fa8"><circle cx="54" cy="76" r="5"/><circle cx="146" cy="76" r="5"/></g>',
+ bun:'<path d="M60 70 Q62 40 100 38 Q138 40 140 70 Q122 54 100 54 Q78 54 60 70Z" fill="var(--hair)"/><circle cx="100" cy="28" r="15" fill="var(--hair)"/><circle cx="100" cy="28" r="7" fill="rgba(0,0,0,.22)"/>',
+ braids:'<path d="M60 84 q-10 42 -4 84" stroke="var(--hair)" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M140 84 q10 42 4 84" stroke="var(--hair)" stroke-width="13" fill="none" stroke-linecap="round"/><g fill="#ff5fa8"><circle cx="56" cy="168" r="6"/><circle cx="144" cy="168" r="6"/></g><path d="M60 62 Q100 36 140 62 Q120 52 100 52 Q80 52 60 62Z" fill="var(--hair)"/>',
+ curls:'<g fill="var(--hair)"><circle cx="76" cy="48" r="12"/><circle cx="92" cy="40" r="12"/><circle cx="108" cy="40" r="12"/><circle cx="124" cy="48" r="12"/><circle cx="66" cy="62" r="10"/><circle cx="134" cy="62" r="10"/></g>'};
 const FEETW={
  sneakers:'<g fill="#fff" stroke="#c9d3e0" stroke-width="2"><rect x="64" y="178" width="32" height="18" rx="8"/><rect x="104" y="178" width="32" height="18" rx="8"/></g><g fill="#2f8fff"><rect x="64" y="188" width="32" height="7" rx="3"/><rect x="104" y="188" width="32" height="7" rx="3"/></g><path d="M70 182 h12 M70 186 h10 M110 182 h12 M110 186 h10" stroke="#9aa3b5" stroke-width="1.5"/>',
  boots:'<g fill="#5e3a22"><path d="M64 172 h30 v22 a6 6 0 0 1 -6 6 h-18 a6 6 0 0 1 -6 -6Z"/><path d="M106 172 h30 v22 a6 6 0 0 1 -6 6 h-18 a6 6 0 0 1 -6 -6Z"/></g><g fill="#3f2416"><rect x="64" y="192" width="30" height="8" rx="4"/><rect x="106" y="192" width="30" height="8" rx="4"/></g>',
@@ -877,8 +879,8 @@ const FEETW={
  cleats:'<g fill="#2b2a30"><path d="M64 180 h30 v14 h-30Z"/><path d="M106 180 h30 v14 h-30Z"/></g><g fill="#ff5fa8"><circle cx="70" cy="196" r="3"/><circle cx="80" cy="196" r="3"/><circle cx="90" cy="196" r="3"/><circle cx="112" cy="196" r="3"/><circle cx="122" cy="196" r="3"/><circle cx="132" cy="196" r="3"/></g>'};
 const JEWELW={
  chain:'<path d="M72 132 Q100 150 128 132" stroke="#ffd85c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="100" cy="150" r="7" fill="#7fd8ff" stroke="#ffd85c" stroke-width="2"/>',
- hoops:'<g fill="none" stroke="#ffd85c" stroke-width="3"><circle cx="56" cy="96" r="9"/><circle cx="144" cy="96" r="9"/></g>',
- studs:'<g fill="#7fd8ff" stroke="#ffd85c" stroke-width="1.5"><circle cx="56" cy="84" r="4"/><circle cx="144" cy="84" r="4"/></g>',
+ hoops:'<g fill="none" stroke="#ffd85c" stroke-width="3"><circle cx="47" cy="99" r="9"/><circle cx="153" cy="99" r="9"/></g>',
+ studs:'<g fill="#7fd8ff" stroke="#ffd85c" stroke-width="1.5"><circle cx="49" cy="88" r="4"/><circle cx="151" cy="88" r="4"/></g>',
  bracelet:'<path d="M68 176 q11 6 22 0" stroke="#ffd85c" stroke-width="4" fill="none"/><circle cx="79" cy="180" r="3" fill="#ff5fa8"/>',
  anklet:'<path d="M70 194 q9 4 18 0 M112 194 q9 4 18 0" stroke="#e5ecf3" stroke-width="3" fill="none"/><g fill="#7fd8ff"><circle cx="70" cy="196" r="2.5"/><circle cx="112" cy="196" r="2.5"/></g>',
  brooch:'<circle cx="112" cy="140" r="6" fill="#ff5fa8"/><g fill="#ffd85c"><circle cx="104" cy="136" r="3"/><circle cx="120" cy="136" r="3"/><circle cx="104" cy="146" r="3"/><circle cx="120" cy="146" r="3"/></g>'};
@@ -1057,7 +1059,7 @@ function normLook(L){const sp=L.species||'dog';if(!EARS[sp])return L;if(!EARS[sp
  if(!TAILS[sp].some(t=>t[0]===L.tail))L.tail=TAILS[sp][0][0];if(!L.belly)L.belly=(sp==='raccoon'||sp==='redpanda')?'#ece7df':'#fff1de';return L}
 const SH='rgba(40,22,12,.14)',HI='rgba(255,255,255,.24)',LN='rgba(40,25,15,.3)',INK='#2e1f17';
 const MIR=x=>`<g transform="translate(200 0) scale(-1 1)">${x}</g>`;
-function earParts(sp,st){let b='',f='';const L=(x,front)=>{const g=`<g class="earL">${x}</g><g class="earR">${MIR(x)}</g>`;front?f+=g:b+=g};
+function earParts(sp,st,wear){let b='',f='';const L=(x,front)=>{const g=`<g class="earL">${x}</g><g class="earR">${MIR(x)}</g>`;front?f+=g:b+=g};
  if(sp==='dog'){if(st==='floppy')L(`<path d="M62 56 C40 60 32 96 42 118 C48 128 60 124 63 110 C66 92 68 72 72 58Z" fill="var(--ear)"/><path d="M56 70 C46 82 44 102 48 114" stroke="${SH}" stroke-width="3" fill="none"/>`,1);
   else if(st==='perky')L(`<path d="M54 76 L58 24 L92 54Z" fill="var(--ear)"/><path d="M62 64 L62 38 L82 54Z" fill="#f2b3b8"/><path d="M60 46 l4 6 M62 56 l5 4" stroke="${LN}" stroke-width="1.5"/>`);
   else if(st==='fold')L(`<path d="M56 72 L62 36 L94 52 Q76 56 70 76Z" fill="var(--ear)"/><path d="M62 36 L72 50 L94 52" stroke="${SH}" stroke-width="3" fill="none"/>`);
@@ -1076,7 +1078,7 @@ function earParts(sp,st){let b='',f='';const L=(x,front)=>{const g=`<g class="ea
  else if(sp==='panda'){L(st==='tiny'?`<circle cx="66" cy="52" r="11" fill="var(--ear)"/><circle cx="66" cy="53" r="6" fill="#3a3436"/>`:`<circle cx="62" cy="56" r="16" fill="var(--ear)"/><circle cx="62" cy="57" r="9" fill="#3a3436"/>`,1)}
  else if(sp==='koala'){L(`<circle cx="54" cy="76" r="23" fill="var(--fur)"/><circle cx="54" cy="76" r="14" fill="var(--ear)"/><circle cx="52" cy="72" r="7" fill="rgba(255,255,255,.35)"/>`)}
  else if(sp==='otter'){const r=st==='tiny'?7:10;L(`<circle cx="64" cy="54" r="${r}" fill="var(--ear)"/><circle cx="64" cy="55" r="${r*.5}" fill="#8a5a4a"/>`,1)}
- else if(sp==='deer'){const d=st==='antlerbig'?1:0,sh=st==='small'||st==='fold';L(sh?`<ellipse cx="56" cy="66" rx="11" ry="15" fill="var(--ear)" transform="rotate(-22 56 66)"/>`:`<path d="M80 60 C${68-d*6} ${40-d*10} ${74-d*2} ${20-d*8} ${86-d*2} ${6-d*6} M${82-d*2} ${34-d*6} L${68-d*4} ${24-d*6} M${84-d*2} ${20-d*8} L${72-d*4} ${10-d*8}" stroke="#c9a06a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="70" rx="10" ry="13" fill="var(--ear)" transform="rotate(-24 58 70)"/>`)}
+ else if(sp==='deer'){const d=st==='antlerbig'?1:0,sh=st==='small'||st==='fold'||wlist(wear||[]).includes('antlers');L(sh?`<ellipse cx="56" cy="66" rx="11" ry="15" fill="var(--ear)" transform="rotate(-22 56 66)"/>`:`<path d="M80 60 C${68-d*6} ${40-d*10} ${74-d*2} ${20-d*8} ${86-d*2} ${6-d*6} M${82-d*2} ${34-d*6} L${68-d*4} ${24-d*6} M${84-d*2} ${20-d*8} L${72-d*4} ${10-d*8}" stroke="#c9a06a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="70" rx="10" ry="13" fill="var(--ear)" transform="rotate(-24 58 70)"/>`)}
  else if(sp==='penguin'){if(st==='tuft')b+='<path d="M94 50 q-6 -16 2 -20 q2 8 6 4 q4 6 0 15Z" fill="var(--ear)"/>'}
  else if(sp==='owl'){if(st==='horns')L(`<path d="M62 62 L58 28 L78 50Z" fill="var(--ear)"/>`);else if(st==='tuft')L(`<path d="M66 60 q-4 -18 5 -22 q2 9 7 6 q3 9 -3 16Z" fill="var(--ear)"/>`)}
  else if(sp==='mouse'){L(st==='round'?`<circle cx="62" cy="62" r="14" fill="var(--fur)"/><circle cx="62" cy="62" r="8" fill="#ffb3c1"/>`:`<circle cx="56" cy="58" r="20" fill="var(--fur)"/><circle cx="56" cy="58" r="12" fill="#ffb3c1"/>`)}
@@ -1177,7 +1179,7 @@ function markings(P,where,sp){const E='var(--ear)';if(where==='head'){if(P==='pa
  if(P==='dipped')return'<path d="M54 176 Q100 190 146 176 L146 190 L54 190Z" fill="#fff6ea"/>';
  if(P==='freckles')return'';return''}
 function pupSVG(wear=S.pup.wear,lv=level()){const L=normLook(S.look),sc=.82+lv*.04,C=L.coat||'short',SP=L.species||'dog',P=L.pattern,ST=S.theme.style||'detail';
- const [eb,ef]=earParts(SP,L.earStyle),tex=furTex(C,SP),m=mood();
+ const [eb,ef]=earParts(SP,L.earStyle,wear),tex=furTex(C,SP),m=mood();
  const pxs=ST==='pixel'?{o:3.2,b:4.2,f:1.5}:{o:2.4,b:3,f:1.1};
  const filt=ST!=='smooth'?`<defs><filter id="px${ST}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-10" y="-30" width="220" height="240" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${pxs.o}" result="d"/><feFlood flood-color="#3b2a20" result="c"/><feComposite in="c" in2="d" operator="in" result="ol"/><feMerge result="o"><feMergeNode in="ol"/><feMergeNode in="SourceGraphic"/></feMerge><feFlood x="${-10+pxs.f/2}" y="${-30+pxs.f/2}" width="${pxs.f}" height="${pxs.f}"/><feComposite x="-10" y="-30" width="${pxs.b}" height="${pxs.b}"/><feTile result="a"/><feComposite in="o" in2="a" operator="in"/><feMorphology operator="dilate" radius="${pxs.b/2}"/></filter></defs>`:'';
  const bird=SP==='bird',tiny=SP==='hamster'||SP==='hedgehog';
@@ -1202,7 +1204,7 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=normLook(S.look),sc=.82+lv*.
  <circle class="cheek" cx="68" cy="104" r="7" fill="#ffb3b3"/><circle class="cheek" cx="132" cy="104" r="7" fill="#ffb3b3"/>
  ${layer(wear,JEWELW)}${wearSVG(wear)}</g>
  <text class="zz" x="146" y="48" font-size="20" font-weight="800" fill="#7b6cff">z z</text></g></g></g></g></svg>`}
-function pupVars(el){const L=S.look;el.style.setProperty('--fur',L.fur);el.style.setProperty('--ear',L.ear);el.style.setProperty('--eye',L.eye);el.style.setProperty('--collar',L.collar);el.style.setProperty('--belly',L.belly||'#fff1de')}
+function pupVars(el){const L=S.look;el.style.setProperty('--fur',L.fur);el.style.setProperty('--ear',L.ear);el.style.setProperty('--eye',L.eye);el.style.setProperty('--collar',L.collar);el.style.setProperty('--belly',L.belly||'#fff1de');el.style.setProperty('--hair',L.hair||'#7a4a2a')}
 
 // ---- actions & behaviour ----
 let busy=0;
@@ -1269,6 +1271,7 @@ function renderPup(){const box=$('pupbox'),m=mood();box.classList.remove('m-happ
  box.style.setProperty('--wag',S.pup.joy>70?'.32s':S.pup.joy>40?'.6s':'1.2s');box.querySelector('svg')?.remove();box.insertAdjacentHTML('afterbegin',pupSVG())}
 function renderStudio(){const L=S.look,T=S.theme,p=S.pup;const pv=$('preview');pupVars(pv);pv.innerHTML=pupSVG();
  $('furSw').innerHTML=FUR.map(([n,f])=>`<button data-fur="${f}" class="${L.fur===f?'on':''}" style="background:${f}" aria-label="${n}"></button>`).join('')+`<input type="color" id="furC" value="${L.fur}" aria-label="Custom fur">`;
+ $('hairSw').innerHTML=HAIRC.map(([n,c])=>`<button data-hair="${c}" class="${(L.hair||'#7a4a2a')===c?'on':''}" style="background:${c}" aria-label="${n} hair"></button>`).join('')+`<input type="color" id="hairC" value="${L.hair||'#7a4a2a'}" aria-label="Custom hair color">`;
  $('earC').value=L.ear;
  normLook(L);OPTS.earStyle=EARS[L.species||'dog'];OPTS.tail=TAILS[L.species||'dog'];for(const g of ['earStyle','pattern','tail','coat'])$('g-'+g).innerHTML=segHTML(g,L[g]||'short');
  $('bellySw').innerHTML=['#fff1de','#ffffff','#f6d9b0','#e9e4dc','#f2a064','#3a2a22','#2b2a30','#ffd6e0','#c8f2dc','#7aa6c2','#f2c48d','#d9c2ff'].map(c=>`<button data-belly="${c}" class="${L.belly===c?'on':''}" style="background:${c}" aria-label="belly color"></button>`).join('')+`<input type="color" id="bellyC" value="${L.belly||'#fff1de'}" aria-label="Custom belly color">`;
@@ -1286,7 +1289,7 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
   return `<div class="item"><div style="height:90px;display:grid;place-items:center;font-size:52px">${e.startsWith('<')?`<div style="width:${sl.startsWith('wall')?84:72}px;height:${sl.startsWith('wall')?64:80}px">${e}</div>`:e}</div><b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-decor="${k}">${on?'In room ✓':own?'Place it':c+'🦴'}</button></div>`}).join('');
  const SC={hair:'Hair',head:'Hats',face:'Glasses',neck:'Neck',jewel:'Jewelry',body:'Outfits',feet:'Shoes',back:'Back'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  $('shop').innerHTML=SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
-  return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
+  return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar};--hair:${L.hair||'#7a4a2a'}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
  S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'detail');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('g-sound').innerHTML=segHTML('sound',T.sound);
  $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
  $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round}
@@ -1346,7 +1349,7 @@ $('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if
 $('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if(!t)return;S.dump.unshift({id:uid(),t});$('dumpIn').value='';save();render()};
 $('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';save();render()};
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-place],[data-belly],[data-species],[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hair],[data-place],[data-belly],[data-species],[data-breed],[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
  if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.stats.quests++;logDay('q');S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
  else if(d.del){const i=S.tasks.findIndex(x=>x.id===d.del),it=S.tasks[i];S.tasks.splice(i,1);save();render();undoable('Quest removed',()=>S.tasks.splice(i,0,it))}
  else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;S.stats.habits++;logDay('h');reward(4,4,'Nice!')}}
@@ -1361,7 +1364,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-place],[da
  else if(d.decor){const k=d.decor,R=S.room,x=DMAP[k],c=x[3],sl=x[4];R.place=R.place||{};
   if(R.owned.includes(k)){if(R.place[sl]===k)delete R.place[sl];else R.place[sl]=k}else{if(S.bones<c)return toast(`Need ${c-S.bones} more bones`);S.bones-=c;R.owned.push(k);R.place[sl]=k;toast('Added to the room! 🏠');chime()}S.theme.bg='room';applyTheme();save();render()}
  else if(d.dcat){decCat=d.dcat;renderStudio()}
- else if(d.scat){shopCat=d.scat;renderStudio()}
+ else if(d.scat){shopCat=d.scat;renderStudio();if(d.jump)setTimeout(()=>$(d.jump)?.scrollIntoView({block:'start'}),60)}
  else if(d.wall){S.room.wall=d.wall;S.theme.bg='room';applyTheme();save();renderStudio()}
  else if(d.floor){S.room.floor=d.floor;S.theme.bg='room';applyTheme();save();renderStudio()}
  else if(d.place){const pl=PLACES.find(x=>x[0]===d.place);S.places=S.places||[];if(pl[2]&&!S.places.includes(pl[0])){if(S.bones<pl[2])return toast(`Need ${pl[2]-S.bones} more bones`);S.bones-=pl[2];S.places.push(pl[0]);toast(`Unlocked ${pl[1]}! ✨`);chime()}S.theme.bg=pl[0];applyTheme();save();render();renderStudio()}
@@ -1373,16 +1376,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-place],[da
  else if(d.fur){S.look.breed='mutt';const f=FUR.find(x=>x[1]===d.fur);S.look.fur=f[1];S.look.ear=f[2];save();render();renderStudio()}
  else if(d.belly){S.look.belly=d.belly;save();render();renderStudio()}
  else if(d.eye){S.look.eye=d.eye;save();render();renderStudio()}
+ else if(d.hair){S.look.hair=d.hair;save();render();renderStudio()}
  else if(d.collar){S.look.collar=d.collar;save();render();renderStudio()}
  else if(d.themeId){S.theme.id=d.themeId;S.theme.accent='';applyTheme();save();render();renderStudio()}
  else if(d.split)split(d.split,b)});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.id==='furC'){S.look.fur=t.value;pupVars($('preview'));pupVars(box);save()}
+ if(t.id==='hairC'){S.look.hair=t.value;pupVars($('preview'));pupVars(box);save()}
+ else if(t.id==='furC'){S.look.fur=t.value;pupVars($('preview'));pupVars(box);save()}
  else if(t.id==='earC'){S.look.ear=t.value;pupVars($('preview'));pupVars(box);save()}
  else if(t.id==='bellyC'){S.look.belly=t.value;S.look.breed='mutt';pupVars($('preview'));pupVars(box);save()}
  else if(t.id==='accC'){S.theme.accent=t.value;applyTheme();save()}
  else if(t.id==='round'){S.theme.round=+t.value;applyTheme();save()}});
-document.addEventListener('change',e=>{const t=e.target;if(['furC','earC','accC','bellyC'].includes(t.id)){render();return}
+document.addEventListener('change',e=>{const t=e.target;if(['furC','hairC','earC','accC','bellyC'].includes(t.id)){render();return}
  const s=t.dataset?.step;if(!s)return;const[id,i]=s.split(':'),tk=S.tasks.find(x=>x.id===id);if(!tk)return;
  tk.steps[i].d=t.checked;if(t.checked){S.bones+=1;toast('Step done +1🦴');boop()}save();render()});
 $('accReset').onclick=()=>{S.theme.accent='';applyTheme();save();renderStudio()};
