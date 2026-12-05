@@ -1813,8 +1813,12 @@ function handBack(){let h=hand;try{const j=JSON.parse(sessionStorage.getItem('pa
  if(!h||age<1200||age>18e5)return false;
  const r=markSent(h.ids||[],day(new Date(h.t)));
  if(!r)return false;
- sfx('success');toast(r.n+' sent ✓ streaks safe');undoable('Undo sent',r.undo);
+ sfx('success');reward(Math.min(12,r.n*2),Math.min(12,r.n),`${r.n} sent ✓ streaks safe`);
+ undoable('Undo sent',r.undo);
  return true}
+// a link opened in another tab or window keeps this page visible, so there is
+// no visibilitychange: a focus on our window is the way back
+window.addEventListener('focus',()=>{handBack()});
 function renderMyAcc(){const el=$('myAccList');if(!el||el.contains(document.activeElement))return;const A=S.me.acc||{};
  el.innerHTML=Object.keys(APPS).filter(k=>k!=='call').map(k=>{const a=APPS[k],num=k==='text'||k==='whatsapp';
   return `<label class="row" style="gap:8px;margin:8px 0"><span style="font-size:20px;flex:none">${a[0]}</span><span class="grow" style="font-size:14px;font-weight:800">${a[1]}</span><input data-myacc="${k}" value="${esc(A[k]||'')}" placeholder="${num?'your number':k==='email'?'you@example.com':'your @handle'}" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1 1 150px;width:auto"></label>`}).join('');
@@ -1860,7 +1864,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-stkedit]')
  stkEdit=p.id;stkFill(p);const d=$('stkForm').closest('details');if(d)d.open=true;
  $('stkForm').scrollIntoView({behavior:'smooth',block:'center'});$('stkName').focus()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stk],[data-stkdel]');if(!b)return;
- if(b.dataset.stk){const p=S.streaks.find(x=>x.id===b.dataset.stk);if(!p)return;if(p.days[day()]){delete p.days[day()];sfx('toggle');save();renderStreaks()}else{p.days[day()]=1;S.stats.habits++;sfx('success');reward(2,2,`${(APPS[p.app]||APPS.text)[2]} ${p.name} done!`);renderStreaks()}}
+ if(b.dataset.stk){const p=S.streaks.find(x=>x.id===b.dataset.stk);if(!p)return;if(p.days[day()]){delete p.days[day()];S.stats.habits=Math.max(0,S.stats.habits-1);sfx('toggle');save();renderStreaks()}else{const r=markSent([p.id]);if(r){sfx('success');reward(Math.min(12,r.n*2),Math.min(12,r.n),`${(APPS[p.app]||APPS.text)[2]} ${p.name} done!`)}renderStreaks()}}
  else{S.streaks=S.streaks.filter(x=>x.id!==b.dataset.stkdel);save();renderStreaks()}});
 // ===== keep-coming-back (gentle): daily gift, stickers, good things jar =====
 const STICK=[['q1','First quest','⭐','Finish a quest',s=>s.stats.quests>=1],['q10','Quest pro','🏅','Finish 10 quests',s=>s.stats.quests>=10],['q50','Unstoppable','🏆','Finish 50 quests',s=>s.stats.quests>=50],
