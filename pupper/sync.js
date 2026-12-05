@@ -1,13 +1,57 @@
-let timer=0,sTimer=0,TOK='',ME='';try{TOK=localStorage.getItem('paws-token')||'';ME=localStorage.getItem('paws-user')||''}catch{}
-const api=(p,b)=>fetch('/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
- .then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401&&TOK&&!/^(login|register)$/.test(p)){signedOut();throw 401}if(!r.ok)throw Object.assign(new Error(j.error||'error'),{msg:j.error});return j});
+let timer=0,sTimer=0,TOK='',ME='',REM=null;
+try{TOK=localStorage.getItem('paws-token')||'';ME=localStorage.getItem('paws-user')||'';REM=JSON.parse(localStorage.getItem('paws-remember')||'null')}catch{}
+
+// ----- stay signed in on this phone -----
+// A session token on its own is easy to lose: Safari clears site storage after
+// seven days of not visiting, "clear website data" and reinstalls wipe it too,
+// and then the app can only ask for the password again. So we also keep the
+// stretched credential she signed in with (the same 43-character value the
+// server already stores a hash of, never her plain password) in two places and
+// quietly trade it for a fresh token whenever the old one is missing or refused.
+// She types her password once per phone; Log out forgets it.
+const idb=()=>new Promise((ok,no)=>{try{if(!window.indexedDB)return no(0);const q=indexedDB.open('paws',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+const idbOp=(mode,fn)=>idb().then(db=>new Promise((ok,no)=>{try{const tx=db.transaction('k',mode),r=fn(tx.objectStore('k'));tx.oncomplete=()=>{db.close();ok(r?r.result:null)};tx.onerror=()=>{db.close();no(tx.error)};tx.onabort=()=>{db.close();no(tx.error)}}catch(e){db.close();no(e)}})).catch(()=>null);
+const idbGet=k=>idbOp('readonly',s=>s.get(k));
+const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k));
+const idbDel=k=>idbOp('readwrite',s=>s.delete(k));
+function remember(u,k){REM={u,k};try{localStorage.setItem('paws-remember',JSON.stringify(REM))}catch{}idbSet('remember',REM)}
+function forget(){REM=null;try{localStorage.removeItem('paws-remember')}catch{}idbDel('remember')}
+async function remembered(){if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
+
+const raw=(p,b)=>fetch('/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
+ .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'error'),{msg:j.error,status:r.status});return j});
+let silent=null,silentRes='',silentAt=0;
+function signInSilently(){
+  if(silent)return silent;
+  if(silentRes==='bad'&&Date.now()-silentAt<6e4)return Promise.resolve('bad');
+  silent=(async()=>{const rec=await remembered();if(!rec)return 'none';
+    try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
+      const j=await r.json().catch(()=>({}));
+      if(r.status===401||r.status===403||r.status===429){forget();return 'bad'}
+      if(!r.ok||!j.token)return 'offline';
+      TOK=j.token;ME=j.username||rec.u;
+      try{localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME)}catch{}
+      acctUI();setSync(true);return 'ok';
+    }catch{return 'offline'}})();
+  return silent.then(r=>{silent=null;silentRes=r;silentAt=Date.now();return r},()=>{silent=null;return 'offline'});
+}
+const api=(p,b)=>raw(p,b).catch(async e=>{
+  if(e.status===401&&TOK&&!/^(login|register)$/.test(p)){
+    const r=await signInSilently();
+    if(r==='ok')return raw(p,b);
+    if(r==='none')signedOut('Please sign in again.');
+    else if(r==='bad')signedOut('Your saved login stopped working. Please sign in again.');
+  }
+  throw e;
+});
 function setSync(ok){const el=document.getElementById('syncNote');if(el)el.textContent=ok?'Saved to your account. Log in on any phone to see your stuff.':'Saved on this phone. It will sync when you are back online.'}
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
   if(!TOK)return;clearTimeout(timer);timer=setTimeout(()=>api('state',{state:S}).then(()=>setSync(true)).catch(()=>setSync(false)),1200);
   clearTimeout(sTimer);sTimer=setTimeout(()=>pushSchedule(),1800)}
 async function pullState(){const r=await api('state');if(r&&r.state&&r.ts>(S.ts||0)){S=fix(r.state);applyTheme();render();return true}return false}
-function signedOut(){TOK='';ME='';try{localStorage.removeItem('paws-token');localStorage.removeItem('paws-user')}catch{}showAuth()}
-function showAuth(){const a=document.getElementById('auth');if(a){a.hidden=false;document.body.style.overflow='hidden'}}
+function signedOut(msg){TOK='';ME='';try{localStorage.removeItem('paws-token');localStorage.removeItem('paws-user')}catch{}showAuth(msg)}
+function showAuth(msg){const a=document.getElementById('auth');if(a){a.hidden=false;document.body.style.overflow='hidden';
+  const e=document.getElementById('aErr');if(e&&msg)e.textContent=msg}}
 let authMode='register';
 async function stretch(user,pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('pawsitive:'+user.trim().toLowerCase()),iterations:210000},k,256));
@@ -22,11 +66,21 @@ function authInit(){const a=document.getElementById('auth');
   if(pw.length<8){err.textContent='Passwords need at least 8 characters.';return}
   if(authMode==='register'&&pw!==document.getElementById('aPass2').value){err.textContent="Those passwords don't match.";return}
   btn.disabled=true;err.textContent='';
-  try{btn.textContent='One sec…';const r=await api(authMode,{username:u,password:await stretch(u,pw)});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);
+  try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(u,kept);
    a.hidden=true;document.body.style.overflow='';document.getElementById('aPass').value='';document.getElementById('aPass2').value='';
    if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}if(!(await pullState().catch(()=>false))){applyTheme();render()}}else{if(!S.name)S.name='';save()}
    acctUI();setSync(true);if(typeof resync==='function')resync();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
   catch(x){err.textContent=x.msg||"Couldn't reach the server. Check your connection."}btn.disabled=false;btn.textContent=authMode==='register'?'Create my account':'Log in'};
- if(TOK){a.hidden=true;pullState().then(got=>{if(!got)save();setSync(true)}).catch(()=>setSync(false))}else showAuth()}
-function acctUI(){const n=document.getElementById('acctName');if(n)n.textContent=ME?'Signed in as '+ME:''}
+ (async()=>{
+   if(TOK){a.hidden=true;try{const got=await pullState();if(!got)save();setSync(true)}catch{setSync(false)}return}
+   const rec=await remembered();
+   if(!rec){showAuth();return}
+   a.hidden=true;document.body.style.overflow='';
+   const r=await signInSilently();
+   if(r==='ok'){acctUI();if(typeof resync==='function')resync();try{if(!(await pullState()))save()}catch{}if(typeof toast==='function')toast('Welcome back! 🐶');return}
+   if(r==='none'){showAuth();return}
+   if(r==='offline'){setSync(false);window.addEventListener('online',()=>signInSilently().then(x=>{if(x==='ok')pullState().catch(()=>{})}),{once:true});return}
+   showAuth('Your saved login stopped working. Please sign in again.');
+ })()}
+function acctUI(){const n=document.getElementById('acctName');if(n)n.textContent=ME?'Signed in as '+ME+' · no password needed on this phone':''}
 setTimeout(()=>{authInit();acctUI()},0);
