@@ -60,9 +60,9 @@ for (const re of nativeRemove) {
 
 // The Work tab's reminder switch feeds the web push scheduler, which the shells
 // never start. Keep the input (renderWork reads it) but take the promise away.
-const workRemind = '<label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="wRemind" style="width:auto"> Remind me an hour before shifts, on paydays, and to log tips</label>';
-if (!html.includes(workRemind)) throw new Error('Work reminder control missing');
-html = html.split(workRemind).join(workRemind.replace('style="gap:8px;margin-top:10px"', 'style="display:none"'));
+const workRemind = /(<label class="row" style=")gap:8px;margin-top:10px("><input type="checkbox" id="wRemind")/;
+if (!workRemind.test(html)) throw new Error('Work reminder control missing');
+html = html.replace(workRemind, '$1display:none$2');
 
 const boot = `<script>
 (function () {
@@ -115,7 +115,11 @@ const marker = '<meta charset="utf-8">';
 if (!html.includes(marker)) throw new Error('No charset marker to inject the native bootstrap after.');
 const out = html.replace(marker, marker + '\n' + boot);
 
-fs.rmSync(www, { recursive: true, force: true });
+// Windows can hold the generated folder open (indexers, editors), so a failed
+// clean is not fatal: every output below is a fixed name and is overwritten.
+try {
+  fs.rmSync(www, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 });
+} catch {}
 fs.mkdirSync(www, { recursive: true });
 fs.writeFileSync(path.join(www, 'index.html'), out, 'utf8');
 

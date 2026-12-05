@@ -40,13 +40,15 @@ Current local handoff copies (gitignored, on this machine):
   upload to Play Console.
 - `dist/pawsitive-1.1.0-universal.apk` — installable single APK generated from
   that bundle with bundletool, for direct device testing.
-- `dist/pawsitive-1.1.0-debug.apk` — debug build with devtools enabled.
+- `dist/pawsitive-1.1.0-debug.apk` — debug build with devtools enabled. It
+  shares version code 2 with the release build, so uninstall any installed
+  copy before switching between them.
 - `dist/Pawsitive-1.1.0-unsigned.xcarchive.zip` — CI verification archive;
   it has no signing identity and is not uploadable by itself. On a Mac run
   `npm run ios:export` to archive with your team and produce the IPA.
-- `dist/SHA256SUMS` — SHA-256 for all four handoff files.
+- `dist/SHA256SUMS` — SHA-256 for all five handoff files.
 
-The same four files are attached to the
+The same five files are attached to the
 [v1.1.0 release](https://github.com/christiand0797/Afraid-of-Water/releases/tag/v1.1.0),
 so they can be downloaded without this machine.
 
@@ -173,11 +175,14 @@ gh release create v1.1.0 --verify-tag --latest \
 2. Fill the listings from `store/listing.md`; host `store/privacy.md` publicly
    (the listing uses the GitHub URL) and point both stores at it.
 3. Screenshots: `store/screenshots/appstore-6.3/` has the three 1206×2622
-   PNGs App Store Connect now requires (iPhone with Dynamic Island, medium
-   display); `store/screenshots/appstore-6.9/` has 1290×2796 copies for the
-   optional large-display slot; `store/screenshots/play/` has 16:9 copies for
-   Play, alongside `store/play-feature-1024x500.png`. Recapture on a device or
-   simulator if you want native status bars.
+   PNGs App Store Connect now requires (Home, Work and Money on an iPhone with
+   Dynamic Island, medium display); `store/screenshots/appstore-6.9/` has
+   1290×2796 copies for the optional large-display slot; `store/screenshots/play/`
+   has 1080×1920 (9:16) copies for Play, alongside
+   `store/play-feature-1024x500.png`. They were captured from the packaged
+   native page at 402×874, 430×932 and 360×640 points with invented data, so
+   no account details appear; recapture on a device if you want a real status
+   bar.
 4. Android: Play Console → Testing → Internal testing → upload the `.aab`.
    New personal Play accounts must run a closed test with 12 testers for 14
    days before production.

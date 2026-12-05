@@ -36,6 +36,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-mail
  else if(b.id==='mailSync'){toast('Checking mail…');mailLoad(true)}
  else if(b.id==='mailUnread'){mF.unread=!mF.unread;renderMail()}
  else if(b.id==='mailHomeChip'){go('friends');setTimeout(()=>$('mailCard')?.scrollIntoView({behavior:'smooth'}),150)}});
-(function(){try{const q=new URLSearchParams(location.search),r=q.get('mail');if(!r)return;history.replaceState(null,'',location.pathname);setTimeout(()=>{go('friends');toast({ok:'Email connected 📬 sorting your inbox…',cancelled:'Email connection cancelled',norefresh:'Please try connecting again',toomany:'You can connect up to 5 inboxes'}[r]||'Could not connect email. Try again.');mailLoad(r==='ok')},600)}catch{}})();
+(function(){try{const q=new URLSearchParams(location.search),r=q.get('mail');if(!r)return;history.replaceState(null,'',location.pathname);setTimeout(()=>{
+ // Opened from the native app this page runs in a browser without the app's session; say so instead of showing a bare sign-in form.
+ if(typeof TOK!=='undefined'&&!TOK){showAuth(r==='ok'?'Email connected. Close this window and go back to the Pawsitive app.':({cancelled:'Email connection cancelled.',norefresh:'Please try connecting again.',toomany:'You can connect up to 5 inboxes.'}[r]||'Could not connect email. Try again.'));return}
+ go('friends');toast({ok:'Email connected 📬 sorting your inbox…',cancelled:'Email connection cancelled',norefresh:'Please try connecting again',toomany:'You can connect up to 5 inboxes'}[r]||'Could not connect email. Try again.');mailLoad(r==='ok')},600)}catch{}})();
 setTimeout(()=>{if(typeof TOK!=='undefined'&&TOK)mailLoad(false)},2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mailPending){mailPending=false;toast('Checking your inbox…');mailLoad(true)}});

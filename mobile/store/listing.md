@@ -11,11 +11,26 @@
   (pinned to the source commit so the policy cannot change under the listing;
   update this URL if the policy changes)
 - **Copyright:** © 2026 Christian D.
-- **Screenshots:** `screenshots/appstore-6.3/` (1206×2622, the required
-  iPhone with Dynamic Island, medium display set), optional
-  `screenshots/appstore-6.9/` (1290×2796, large display); Play copies in
-  `screenshots/play/`. The App Store target is iPhone only; Play needs the two
-  phone screenshots plus the feature graphic below.
+- **Screenshots:** Home, Work and Money in `screenshots/appstore-6.3/`
+  (1206×2622, the required iPhone with Dynamic Island, medium display set),
+  optional `screenshots/appstore-6.9/` (1290×2796, large display); 9:16 Play
+  copies in `screenshots/play/` (1080×1920). The App Store target is iPhone
+  only; Play needs at least two phone screenshots plus the feature graphic
+  below.
+
+## What's new (1.1.0)
+
+Paste into App Store Connect → What's New and Play Console → What's new:
+
+> A Work tab for every job: your week at a glance, clock in and out, tips,
+> hours and paydays, and a paycheck log.
+> Savings goals and a hide-amounts switch in Money, plus optional bank linking.
+> An optional read-only inbox that sorts Gmail and Outlook into people, work,
+> bills and orders.
+> Daily affirmations, surprise treats, animated places, live weather and a catch
+> game you can steer.
+> Security: change your password, log out on every device, an optional app-lock
+> PIN and optional two-step sign-in.
 
 ## App Store
 
