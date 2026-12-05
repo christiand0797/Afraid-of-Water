@@ -62,7 +62,7 @@ for (const re of nativeRemove) {
 // never start. Keep the input (renderWork reads it) but take the promise away.
 const workRemind = '<label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="wRemind" style="width:auto"> Remind me an hour before shifts, on paydays, and to log tips</label>';
 if (!html.includes(workRemind)) throw new Error('Work reminder control missing');
-html = html.split(workRemind).join(workRemind.replace('<label class="row"', '<label class="row" style="display:none"'));
+html = html.split(workRemind).join(workRemind.replace('style="gap:8px;margin-top:10px"', 'style="display:none"'));
 
 const boot = `<script>
 (function () {
@@ -74,8 +74,8 @@ const boot = `<script>
       var P = (window.Capacitor && window.Capacitor.Plugins) || {};
       var m = /^([a-z][a-z0-9+.-]*):/i.exec(url || '');
       var scheme = m ? m[1].toLowerCase() : '';
-      if (P.Browser && (scheme === 'http' || scheme === 'https')) { P.Browser.open({ url: url }); return; }
-      if (P.AppLauncher && P.AppLauncher.openUrl) { P.AppLauncher.openUrl({ url: url }); return; }
+      if (P.Browser && (scheme === 'http' || scheme === 'https')) { Promise.resolve(P.Browser.open({ url: url })).catch(function () {}); return; }
+      if (P.AppLauncher && P.AppLauncher.openUrl) { Promise.resolve(P.AppLauncher.openUrl({ url: url })).catch(function () {}); return; }
     } catch (e) {}
     window.location.href = url;
   };
