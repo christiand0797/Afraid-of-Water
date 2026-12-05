@@ -1017,7 +1017,7 @@ function authInit(){const a=document.getElementById('auth');
   btn.disabled=true;err.textContent='';
   try{btn.textContent='One sec…';const kept=await stretch(u,pw);const r=await api(authMode,{username:u,password:kept});TOK=r.token;ME=r.username;localStorage.setItem('paws-token',TOK);localStorage.setItem('paws-user',ME);remember(u,kept);
    a.hidden=true;document.body.style.overflow='';document.getElementById('aPass').value='';document.getElementById('aPass2').value='';
-   if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}if(!(await pullState().catch(()=>false))){applyTheme();render()}}else{if(!S.name)S.name='';save()}
+   if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}applyTheme();render()}else if(!S.name)S.name=''
    setSync(true);await resumeSession();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
   catch(x){err.textContent=x.msg||"Couldn't reach the server. Check your connection."}btn.disabled=false;btn.textContent=authMode==='register'?'Create my account':'Log in'};
  try{if(localStorage.getItem('paws-lastuser'))setMode('login')}catch{}
