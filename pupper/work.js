@@ -1,7 +1,7 @@
 // ===== Work: multiple jobs, schedules, clock in/out, hours, pay =====
 const WCOLORS=['#c2683d','#6b8a3e','#4f7fb8','#b3472f','#8a5cb8','#d4a017','#2f8f8a','#c2255c'];
 const WEMO=['💼','☕','🛍️','🍽️','🏥','🐶','📚','💻','🚗','💇','🏋️','🎨'];
-function wFix(){const w=S.work=S.work&&typeof S.work==='object'?S.work:{};w.jobs=Array.isArray(w.jobs)?w.jobs:[];w.shifts=Array.isArray(w.shifts)?w.shifts:[];w.checks=Array.isArray(w.checks)?w.checks:[];w.wk=+w.wk||0;w.remind=w.remind!==false;return w}
+function wFix(){const w=S.work=S.work&&typeof S.work==='object'?S.work:{};w.jobs=Array.isArray(w.jobs)?w.jobs:[];w.shifts=Array.isArray(w.shifts)?w.shifts:[];w.checks=Array.isArray(w.checks)?w.checks:[];w.wk=+w.wk||0;w.remind=w.remind!==false;if(window.__PAWS_NATIVE__)w.remind=false;return w}
 const wJob=id=>S.work.jobs.find(j=>j.id===id);
 const tmin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
 function shiftHrs(s){let a=tmin(s.start),b=tmin(s.end);if(b<a)b+=1440;return Math.max(0,(b-a-(+s.brk||0))/60)}

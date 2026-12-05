@@ -14,6 +14,12 @@ websites.
 - **App data:** the pet, tasks, habits, calendar events, medication and cycle
   entries, bills, budgets, savings goals, jobs, work shifts and hours, streaks, styles and settings you enter. This is kept on your phone
   and synced to your account so another phone can see it.
+- **Friends and streaks (optional):** if you import a contacts file (CSV or
+  vCard), Pawsitive keeps the name, handle and birthday from that file, plus a
+  phone number or email if the file contains one, so it can show streaks,
+  birthdays and reminder links. The app does not read your phone's address book
+  on its own; only a file you pick is imported, and you can delete any friend
+  in the app.
 - **Push subscription:** in the web app, if you turn on reminders, the browser's
   push endpoint and encryption keys are stored so the server can send those
   reminders. The iOS and Android apps do not use Web Push and do not ask for

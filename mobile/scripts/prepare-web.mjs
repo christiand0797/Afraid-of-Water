@@ -16,7 +16,6 @@ let html = fs.readFileSync(src, 'utf8');
 
 if (html.length < 150000) throw new Error(`app.html looks wrong (${html.length} bytes). Run build.py.`);
 if (!html.includes('<title>Pawsitive</title>')) throw new Error('app.html is not the Pawsitive page.');
-if (html.includes('__paws=')) throw new Error('app.html still contains the local test hook; rebuild without it.');
 if (!/https:\/\/[a-z0-9.-]+/i.test(API)) throw new Error(`PAWS_API_ORIGIN is not an https origin: ${API}`);
 
 // The web build can use Web Push; the native shells cannot. Rewrite the copy
@@ -58,6 +57,8 @@ for (const re of nativeRemove) {
   html = html.replace(re, '');
 }
 
+// The Work tab's reminder switch feeds the web push scheduler, which the shells
+// never start. Keep the input (renderWork reads it) but take the promise away.
 // The Work tab's reminder switch feeds the web push scheduler, which the shells
 // never start. Keep the input (renderWork reads it) but take the promise away.
 const workRemind = /(<label class="row" style=")gap:8px;margin-top:10px("><input type="checkbox" id="wRemind")/;

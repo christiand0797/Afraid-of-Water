@@ -68,8 +68,10 @@ Paste into App Store Connect → What's New and Play Console → What's new:
 - **App privacy answers:** Data linked to the user, not used for tracking:
   Identifiers → User ID (the username); User Content → planner, tasks,
   habits, pet, style, jobs, shifts and hours; Health & Fitness → medication
-  and cycle entries; Financial Info → bills, budgets, savings and, only when a
-  bank is linked, balances and transactions; Emails → sender, subject and a
+  and cycle entries;   Financial Info → bills, budgets, savings and, only when a
+  bank is linked, balances and transactions; Contacts → only the people you
+  import from a file: name, handle, birthday and, when present in the file,
+  phone and email; Emails → sender, subject and a
   short preview, only when Gmail or Outlook is connected; Location → coarse,
   only when "Use my location" is tapped and sent to Open-Meteo to return the
   forecast. Not used for tracking. Data is encrypted in transit and can be
@@ -93,11 +95,13 @@ Paste into App Store Connect → What's New and Play Console → What's new:
 - **Tags:** Self care, Habit tracker, Virtual pet
 - **Content rating:** Everyone
 - **Data safety:** Account username and app content (planner, tasks, jobs and
-  hours, money and health entries) are collected, encrypted in transit, and
-  deletable in app. If a bank is linked, read-only balances and transactions
-  are stored; if Gmail or Outlook is connected, sender, subject and a short
-  preview of the last 30 days are stored. Both are optional and removable in
-  the app. Optional approximate location is sent to Open-Meteo only when
+  hours, money and health entries, and the friends you import) are collected,
+  encrypted in transit, and deletable in app. If a bank is linked, read-only
+  balances and transactions are stored; if Gmail or Outlook is connected,
+  sender, subject and a short preview of the last 30 days are stored. Both are
+  optional and removable in the app. Contacts are only what you import from a
+  file (name, handle, birthday, optional phone/email) and are never read from
+  the device address book. Optional approximate location is sent to Open-Meteo only when
   weather is used, to return a forecast. No data is sold, used for ads, or used
   for tracking.
 - **Health apps declaration:** Pawsitive tracks medication and menstrual-cycle
@@ -109,6 +113,33 @@ Paste into App Store Connect → What's New and Play Console → What's new:
   screenshots from `screenshots/play/`.
 - **Release:** internal testing → closed testing (12 testers for 14 days on new
   personal accounts) → production.
+
+## Console checklist
+
+### App Store Connect
+
+- **Age rating:** 4+. No objectionable content, ads, purchases, user-generated
+  content or unrestricted web access.
+- **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false`; the app
+  uses only standard HTTPS.
+- **Pricing:** free, no in-app purchases, no subscriptions.
+- **App Review Information:** sign-in is required, so create a review account
+  in the app (any unused username and an 8+ character password) and put those
+  credentials in the review notes. Note that the native build has no phone
+  notifications and that bank linking is web-only.
+- **Privacy:** paste the App privacy answers above; link the pinned policy URL.
+
+### Play Console
+
+- **Content rating questionnaire:** no violence, sexuality, language, drugs,
+  gambling or user interaction features; "Everyone".
+- **Data safety:** paste the section above (account, app content, optional
+  contacts, optional financial info, optional email, optional approximate
+  location).
+- **Health apps declaration:** the health section above.
+- **App access:** sign-in required; provide the same review account and note
+  that all features are reachable without a bank or inbox connection.
+- **Ads / purchases:** none.
 
 ## Reviewer notes
 
