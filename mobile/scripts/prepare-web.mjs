@@ -23,6 +23,7 @@ const boot = `<script>
 (function () {
   var API = ${JSON.stringify(API)};
   window.__PAWS_API__ = API;
+  window.__PAWS_NATIVE__ = true;
   window.__pawsExternal = function (url) {
     try {
       var P = (window.Capacitor && window.Capacitor.Plugins) || {};

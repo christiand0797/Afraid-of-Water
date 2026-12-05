@@ -2237,7 +2237,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>app
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let swReg=null;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>{swReg=r;notifUI();resync()}).catch(()=>{});
+if(!window.__PAWS_NATIVE__&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>{swReg=r;notifUI();resync()}).catch(()=>{});
 const b64u=x=>{const b=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const permOK=()=>'Notification' in window&&Notification.permission==='granted';
 function scheduleItems(){const out=[],now=Date.now();
@@ -2263,7 +2263,7 @@ function scheduleItems(){const out=[],now=Date.now();
   if(left.length){const at=doseTime('23:15',t);
    if(at>now&&at>doseTime(S.notif.streakAt||'20:00',t))out.push({id:'stklast@'+t,at,title:'⏰ Last call for streaks',body:left.length+' left: '+left.slice(0,4).map(p=>p.name).join(', ')+(left.length>4?' and '+(left.length-4)+' more':'')})}}
  return out.sort((a,b)=>a.at-b.at).slice(0,450)}
-async function pushSchedule(){if(!S.notif.on)return;try{await api('schedule',{items:scheduleItems()})}catch{}}
+async function pushSchedule(){if(window.__PAWS_NATIVE__||!S.notif.on)return;try{await api('schedule',{items:scheduleItems()})}catch{}}
 async function subscribe(){const {key}=await api('vapid');let sub=await swReg.pushManager.getSubscription();
  if(!sub)sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});await api('subscribe',{sub:sub.toJSON()})}
 async function resync(){if(S.notif.on&&permOK()&&swReg?.pushManager){try{await subscribe();await pushSchedule()}catch{}}}
@@ -2276,14 +2276,14 @@ async function enableNotif(){
   await api('test',{title:S.pup.name+' says hi! 🐶',body:"Notifications are on. I'll remind you about your stuff."});toast('Notifications on!');chime()}
  catch{toast("Couldn't turn on notifications. Try again in a moment.")}
  notifUI()}
-function notifUI(){const on=S.notif.on&&permOK(),st=$('nStatus');if(!st)return;
+function notifUI(){if(window.__PAWS_NATIVE__){const c=$('nOn')&&$('nOn').closest('.card');if(c)c.hidden=true;return}const on=S.notif.on&&permOK(),st=$('nStatus');if(!st)return;
  if(on)st.textContent='On. Reminders, alarms, meds and your daily hello pop up on your phone even when Pawsitive is closed.';
  else if(isIOS&&!standalone){st.textContent='To get reminders on your iPhone, first add Pawsitive to your Home Screen (iOS 16.4 or newer).';$('nSteps').hidden=false}
  else if('Notification' in window&&Notification.permission==='denied')st.textContent='Notifications are blocked. Turn them on in your phone Settings → Notifications → Pawsitive.';
  else st.textContent='Off. Turn them on so reminders reach you when Pawsitive is closed.';
  $('nOn').textContent=on?'Notifications are on ✓':'Turn on notifications';$('nOn').disabled=on;$('nTest').hidden=!on;
  $('nDaily').checked=!!S.notif.daily;$('nCyc').checked=!!S.notif.cycle;if(document.activeElement!==$('nDailyAt'))$('nDailyAt').value=S.notif.dailyAt||'10:00'}
-function notifBanner(){return S.notif.on&&permOK()?'':'<button class="chip" data-gonotif="1" style="margin-bottom:6px">🔔 Turn on phone reminders</button>'}
+function notifBanner(){if(window.__PAWS_NATIVE__)return '';return S.notif.on&&permOK()?'':'<button class="chip" data-gonotif="1" style="margin-bottom:6px">🔔 Turn on phone reminders</button>'}
 function badge(){try{if(!navigator.setAppBadge)return;let n=0;const t=nowHM();
  for(const md of S.meds)for(const tm of md.times){const at=doseTime(tm);if(Date.now()>at&&!takenNear(md,at))n++}
  n+=evOn(day()).filter(e=>e.time&&e.time>=t).length;n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch{}}

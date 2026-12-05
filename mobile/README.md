@@ -15,8 +15,9 @@ the API at the live Worker and moves HTTP onto the native stack so the
 
 ## Build
 
-Requirements: Node 22+, JDK 21 and the Android SDK for Android; macOS with
-Xcode 26+ for iOS. The web page must be current first:
+The iOS target is iPhone only (`TARGETED_DEVICE_FAMILY = 1`); Android is a
+single phone/tablet app. Requirements: Node 22+, JDK 21 and the Android SDK for
+Android; macOS with Xcode 26+ for iOS. The web page must be current first:
 
 ```bash
 cd pupper && python3 build.py && cd ../mobile
@@ -27,11 +28,21 @@ npm run sync:android      # or sync:ios
 Outputs:
 
 - Android: `android/app/build/outputs/bundle/release/app-release.aab`
-  (unsigned unless signing variables are set) and
+  (signed when the four signing variables are set) and
   `android/app/build/outputs/apk/debug/app-debug.apk`.
 - iOS: `ios/App/build/Pawsitive.xcarchive` (unsigned unless Xcode signing is
   configured). Export a signed `.ipa` from Xcode Organizer or with an
   `ExportOptions.plist`.
+
+Current local handoff copies (gitignored, on this machine):
+
+- `dist/pawsitive-1.0.0-release.aab` — signed with the upload key, the file to
+  upload to Play Console.
+- `dist/pawsitive-1.0.0-universal.apk` — installable single APK generated from
+  that bundle with bundletool, for direct device testing.
+- `dist/pawsitive-1.0.0-debug.apk` — debug build with devtools enabled.
+- `dist/Pawsitive-1.0.0-unsigned.xcarchive.zip` — archive from CI; open and
+  sign it in Xcode before uploading.
 
 Handy commands:
 
@@ -71,10 +82,21 @@ an unsigned bundle without them.
 
 ### iOS
 
-Signing needs an Apple Developer account. Open `ios/App/App.xcworkspace` in
-Xcode, choose the App target, set your Team, and let Xcode create the
+Signing needs an Apple Developer account. Open `ios/App/App.xcodeproj` in
+Xcode (the project uses Swift Package Manager, so there is no workspace or
+Podfile), choose the App target, set your Team, and let Xcode create the
 certificate and provisioning profile. Archive with Product → Archive, then
-Distribute App → App Store Connect.
+Distribute App → App Store Connect. The CI archive is unsigned on purpose:
+Apple certificates and provisioning profiles should never be committed.
+
+On a signed-in Mac, one command archives with your team and exports an IPA:
+
+```bash
+APPLE_TEAM_ID=ABCDE12345 npm run ios:export
+```
+
+That writes `ios/App/build/ipa/Pawsitive.ipa` and uses `ExportOptions.plist`
+(`app-store-connect`). Upload it with Transporter or Xcode Organizer.
 
 ## CI
 
@@ -93,9 +115,10 @@ workflow_dispatch) and uploads:
 1. Create the app in App Store Connect and Play Console with the ID above.
 2. Fill the listings from `store/listing.md`; host `store/privacy.md` publicly
    (the listing uses the GitHub URL) and point both stores at it.
-3. Phone screenshots: run the app on a device or simulator. App Store needs a
-   6.9-inch iPhone set; Play needs at least two phone screenshots and the
-   feature graphic in `store/`.
+3. Screenshots: `store/screenshots/appstore-6.9/` has the three 6.9-inch
+   iPhone PNGs for App Store Connect; `store/screenshots/play/` has 16:9
+   copies for Play, alongside `store/play-feature-1024x500.png`. Recapture on a
+   device or simulator if you want native status bars.
 4. Android: Play Console → Testing → Internal testing → upload the `.aab`.
    New personal Play accounts must run a closed test with 12 testers for 14
    days before production.
@@ -106,9 +129,13 @@ workflow_dispatch) and uploads:
 ## Native behaviour
 
 - The page runs from the packaged `www/`, so it opens offline; account sync,
-  login and weather use the network when available.
+  login and weather use the network when available. The packaged page sets
+  `window.__PAWS_API__` to the live Worker and routes `/api` through the
+  native HTTP bridge, so the WebView origin does not need CORS headers.
 - Web Push (the reminders card) is a browser feature and does not work in the
-  native shells. The app still works; only background push is unavailable.
+  native shells, so the packaged page hides that card and does not register
+  `/sw.js` or request notification permission. Background reminders are
+  unavailable on iOS/Android for now.
 - External links (Instagram, Snapchat, WhatsApp, calendar files) open in the
   system browser so the app is never trapped inside a WebView.
 - The Android back button returns to Home before minimising the app.
