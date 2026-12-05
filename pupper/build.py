@@ -36,8 +36,8 @@ rep('''      <button id="restoreBtn" style="margin-top:8px;width:100%">Restore</
       <p class="mute" style="margin:12px 0 4px">New phone? Enter the sync code from the old one:</p>
       <div class="row"><input id="codeIn" placeholder="Sync code" autocomplete="off" autocapitalize="off"><button id="codeBtn" style="flex:none">Load</button></div>''')
 # copy updates
-rep('Alarms ring while Pupper is open. Tap 📲 to also add it to your iPhone Calendar so your phone alerts you even when Pupper is closed.','With notifications on (in Me), reminders and alarms pop up on your phone even when Pupper is closed. Tap 📲 to also copy one into your iPhone Calendar.')
-rep('Reminders ring while Pupper is open; 📲 adds a daily alarm to your iPhone.','With notifications on, your phone reminds you at each dose time, even when Pupper is closed.')
+rep('Alarms ring while Pawsitive is open. Tap 📲 to also add it to your iPhone Calendar so your phone alerts you even when Pawsitive is closed.','With notifications on (in Me), reminders and alarms pop up on your phone even when Pawsitive is closed. Tap 📲 to also copy one into your iPhone Calendar.')
+rep('Reminders ring while Pawsitive is open; 📲 adds a daily alarm to your iPhone.','With notifications on, your phone reminds you at each dose time, even when Pupper is closed.')
 # sync layer
 a=s.index('let ref=null,timer=0;');b=s.index("$('syncNote').textContent='Saved to your account, so it follows you to any device.'}catch{}})();")+len("$('syncNote').textContent='Saved to your account, so it follows you to any device.'}catch{}})();")
 s=s[:a]+r'''let timer=0,sTimer=0,UK='';const UK_KEY='pupper-ukey';try{UK=localStorage.getItem(UK_KEY)||''}catch{}

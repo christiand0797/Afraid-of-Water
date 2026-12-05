@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pupper">
+<meta name="apple-mobile-web-app-title" content="Pawsitive">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#8fd3f4" id="tc">
-<title>Pupper Daily</title>
+<title>Pawsitive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Fredoka:wght@500;700&family=Patrick+Hand&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -114,6 +114,7 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
 <main class="wrap">
 <section class="view on" id="v-home">
   <div class="bubble" id="say">…</div>
+  <div class="card" id="giftCard" hidden style="text-align:center"><div style="font-size:46px;line-height:1.1" id="giftBox">🎁</div><h3 style="font-size:20px;margin-top:6px" id="giftT">Your puppy found something for you!</h3><p class="mute" id="giftS" style="margin:4px 0 10px">A little gift for showing up today.</p><button class="pri" id="giftBtn" style="width:100%">Open it</button></div>
   <div class="card">
     <div class="row" style="margin-bottom:10px"><h2 class="grow" style="font-size:22px" id="pname">Biscuit</h2><span class="mute" id="lvl"></span></div>
     <div class="meters">
@@ -142,6 +143,13 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
   <div class="card">
     <div class="row"><h3 class="grow" style="font-size:20px">Little habits</h3><button id="goHabits" style="min-height:36px">All</button></div>
     <div id="homeHabits" class="chips"></div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Good things jar 🫙</h3>
+    <p class="mute" style="margin:4px 0 8px">Drop in one good thing from today. Tiny counts: a warm drink, a nice text, a cute dog.</p>
+    <form id="jarForm" class="row"><input id="jarIn" placeholder="Something good…" maxlength="140" autocomplete="off"><button class="pri">Add</button></form>
+    <div class="row" style="margin-top:8px"><span class="mute grow" id="jarCount"></span><button id="jarShake" style="min-height:36px">Shake the jar</button></div>
+    <p id="jarOut" style="margin:8px 0 0;font-weight:700" hidden></p>
   </div>
 </section>
 
@@ -209,9 +217,14 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
     <div class="week" id="week"></div>
   </div>
   <div class="card">
+    <h3 style="font-size:20px">Sticker book</h3>
+    <p class="mute" style="margin:4px 0 8px" id="stickCount"></p>
+    <div id="stickers" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center"></div>
+  </div>
+  <div class="card">
     <h3 style="font-size:20px">Reminders on your phone</h3>
     <p class="mute" id="nStatus" style="margin:4px 0 8px"></p>
-    <ol id="nSteps" class="mute" hidden style="margin:0 0 10px;padding-left:20px"><li>Tap the Share button at the bottom of Safari</li><li>Choose <b>Add to Home Screen</b>, then Add</li><li>Open Pupper from your Home Screen and come back here</li></ol>
+    <ol id="nSteps" class="mute" hidden style="margin:0 0 10px;padding-left:20px"><li>Tap the Share button at the bottom of Safari</li><li>Choose <b>Add to Home Screen</b>, then Add</li><li>Open Pawsitive from your Home Screen and come back here</li></ol>
     <button class="pri" id="nOn" style="width:100%">Turn on notifications</button>
     <button id="nTest" style="width:100%;margin-top:8px" hidden>Send a test notification</button>
     <label class="row" style="margin-top:12px"><input type="checkbox" id="nDaily" style="width:22px;height:22px;flex:none;accent-color:var(--coral)"><span class="grow">Daily hello from your puppy at</span><input type="time" id="nDailyAt" style="width:auto"></label>
@@ -288,7 +301,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <h2 style="font-size:28px">Calendar</h2>
     <form id="quick" class="row" style="margin-top:10px"><input id="quickIn" placeholder="Try: Dentist tomorrow 3pm" autocomplete="off" maxlength="120"><button class="pri">Add</button></form>
     <div class="chips"><button class="chip" data-qc="10">⏰ In 10 min</button><button class="chip" data-qc="60">In 1 hour</button><button class="chip" data-qc="tm9">Tomorrow 9 AM</button></div>
-    <p class="mute" style="margin:8px 0 0">Type it the way you'd say it: "call mom friday 6pm", "water plants every day 9am", "rent 12/1". With notifications on (in Me), reminders and alarms pop up on your phone even when Pupper is closed. Tap 📲 to also copy one into your iPhone Calendar.</p>
+    <p class="mute" style="margin:8px 0 0">Type it the way you'd say it: "call mom friday 6pm", "water plants every day 9am", "rent 12/1". With notifications on (in Me), reminders and alarms pop up on your phone even when Pawsitive is closed. Tap 📲 to also copy one into your iPhone Calendar.</p>
   </div>
   <div class="card">
     <div class="row"><button id="calPrev" aria-label="Previous month">‹</button><h3 class="grow" id="calT" style="font-size:20px;text-align:center"></h3><button id="calNext" aria-label="Next month">›</button></div>
@@ -319,7 +332,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 <section class="view" id="v-health">
   <div class="card">
     <h2 style="font-size:28px">Medications</h2>
-    <p class="mute" style="margin:4px 0 6px">Tap "Took it" when you take a dose and your puppy gets a treat. With notifications on, your phone reminds you at each dose time, even when Pupper is closed.</p>
+    <p class="mute" style="margin:4px 0 6px">Tap "Took it" when you take a dose and your puppy gets a treat. With notifications on, your phone reminds you at each dose time, even when Pawsitive is closed.</p>
     <div id="medList"></div>
     <form id="addMed" style="margin-top:12px">
       <div class="grid2"><label>Medication<input id="mN" placeholder="Name" maxlength="40" required></label><label>Dose<input id="mD" placeholder="e.g. 1 pill" maxlength="30"></label>
@@ -361,12 +374,12 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <p id="about" style="margin:10px 0 0"></p>
     <h3 style="margin-top:20px">Outfits</h3>
     <p class="mute" style="margin:2px 0">Spend bones. Tap something you own to wear or take off.</p>
-    <div class="shop" id="shop"></div>
+    <div class="chips" id="shopCats"></div><div class="shop" id="shop"></div>
     <h3 style="margin-top:20px">Puppy's room</h3>
-    <p class="mute" style="margin:2px 0">Decor shows in the Cozy room backdrop. Finish quests to earn bones for more.</p>
+    <p class="mute" style="margin:2px 0">Each spot in the room holds one thing, so placing a new plant or painting swaps it in. Decor shows in the Cozy room backdrop.</p>
     <div class="lab">Wallpaper</div><div class="sw" id="wallSw"></div>
     <div class="lab">Floor</div><div class="sw" id="floorSw"></div>
-    <div class="shop" id="decorShop"></div>
+    <div class="chips" id="decorCats"></div><div class="shop" id="decorShop"></div>
     <h3 style="margin-top:20px">Backdrop</h3>
     <div class="seg" id="g-bg"></div>
     <h3 style="margin-top:20px">App theme</h3>
@@ -429,10 +442,64 @@ const PERS={playful:{n:'Playful',acts:['hop','zoom','spin','dance','tilt','wave'
 const TRICKS=[['sit','Sit',0],['wave','High five',1],['spin','Spin',1],['shake','Shake off',2],['roll','Roll over',2],['dance','Dance',3],['zoom','Zoomies',4]];
 const DUR={hop:700,spin:900,roll:1100,tilt:1600,zoom:1800,dance:2100,shake:1000,wave:1400,sit:1600,sniff:1200,ears:1200,love:1600,yawn:1800,tongue:1800};
 const LVL=['Tiny pup','Little pup','Playful pup','Brave pup','Good dog','Best dog','Legend dog'];
-const SHOP=[['bandana','Bandana',25,'neck'],['bowtie','Bow tie',30,'neck'],['clips','Star clips',35,'head'],['bow','Pink bow',40,'head'],['glasses','Reading glasses',45,'face'],['flower','Flower',50,'head'],['beanie','Beanie',55,'head'],['scarf','Cozy scarf',60,'neck'],['shades','Cool shades',80,'face'],['phones','Headphones',90,'head'],['hat','Party hat',100,'head'],['crown','Crown',200,'head']];
+const SHOP=[
+ ['bandana','Bandana',25,'neck'],['bowtie','Bow tie',30,'neck'],['bell','Jingle bell',30,'neck'],['pearls','Pearl necklace',70,'neck'],['scarf','Cozy scarf',60,'neck'],
+ ['clips','Star clips',35,'head'],['bow','Pink bow',40,'head'],['flower','Flower',50,'head'],['beanie','Beanie',55,'head'],['bunny','Bunny ears',60,'head'],['flowercrown','Flower crown',75,'head'],['sailor','Sailor hat',70,'head'],['chef','Chef hat',80,'head'],['cowboy','Cowboy hat',85,'head'],['phones','Headphones',90,'head'],['santa','Santa hat',90,'head'],['hat','Party hat',100,'head'],['halo','Halo',110,'head'],['wizard','Wizard hat',130,'head'],['tiara','Tiara',150,'head'],['crown','Crown',200,'head'],
+ ['glasses','Reading glasses',45,'face'],['hearts','Heart glasses',60,'face'],['stars','Star glasses',65,'face'],['shades','Cool shades',80,'face'],
+ ['sweater','Pink sweater',70,'body'],['hoodie','Comfy hoodie',75,'body'],['raincoat','Raincoat',80,'body'],['pjs','Starry pajamas',85,'body'],['tutu','Tutu',90,'body'],['dino','Dino suit',140,'body'],['bee','Bee costume',150,'body'],
+ ['cape','Hero cape',100,'back'],['wings','Fairy wings',160,'back']];
 const SLOT=Object.fromEntries(SHOP.map(x=>[x[0],x[3]])),SORD={neck:0,face:1,head:2};
-const wearSVG=w=>(Array.isArray(w)?w:[w]).filter(k=>OUT[k]).sort((a,b)=>SORD[SLOT[a]]-SORD[SLOT[b]]).map(k=>OUT[k]).join('');
-const DECOR=[['ball','Toy ball','⚽',20,'right:27%;bottom:4px;font-size:26px'],['rug','Fluffy rug','🧶',25],['candle','Candle','🕯️',25,'left:30%;top:calc(120px + env(safe-area-inset-top));font-size:26px'],['plant','Plant','🪴',30,'left:3%;bottom:14px;font-size:50px'],['balloons','Balloons','🎈',30,'right:5%;top:calc(84px + env(safe-area-inset-top));font-size:44px'],['teddy','Teddy bear','🧸',35,'left:24%;bottom:6px;font-size:36px'],['books','Books','📚',40,'left:4%;top:calc(132px + env(safe-area-inset-top));font-size:34px'],['art','Painting','🖼️',45,'right:24%;top:calc(70px + env(safe-area-inset-top));font-size:40px'],['lights','Fairy lights','✨',50],['couch','Comfy couch','🛋️',90,'right:2%;bottom:8px;font-size:58px'],['disco','Disco ball','🪩',120,'left:46%;top:calc(58px + env(safe-area-inset-top));font-size:30px']];
+const wl=w=>Array.isArray(w)?w:[w];
+const wearSVG=w=>wl(w).filter(k=>OUT[k]).sort((a,b)=>SORD[SLOT[a]]-SORD[SLOT[b]]).map(k=>OUT[k]).join('');
+const BODYW={
+ sweater:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#ff8fb1"/><path d="M52 168 Q100 184 148 168" stroke="#ff6f9b" stroke-width="6" fill="none"/><path d="M62 142 l6 6 6 -6 6 6 6 -6 M110 142 l6 6 6 -6 6 6 6 -6" stroke="#fff" stroke-width="2.5" fill="none"/>',
+ hoodie:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#9aa3b5"/><rect x="78" y="150" width="44" height="20" rx="8" fill="#848ea2"/><path d="M92 124 v16 M108 124 v16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+ raincoat:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#ffd43b"/><path d="M100 124 V178" stroke="#e6b800" stroke-width="2"/><circle cx="92" cy="140" r="3" fill="#3a2a22"/><circle cx="92" cy="156" r="3" fill="#3a2a22"/><circle cx="108" cy="140" r="3" fill="#3a2a22"/><circle cx="108" cy="156" r="3" fill="#3a2a22"/>',
+ pjs:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#3d4f8f"/><g fill="#ffd85c"><circle cx="70" cy="140" r="2.5"/><circle cx="128" cy="146" r="2.5"/><circle cx="96" cy="164" r="2.5"/><circle cx="118" cy="132" r="2"/><circle cx="78" cy="166" r="2"/></g><path d="M104 140 a8 8 0 1 0 8 10 a6 6 0 1 1 -8 -10Z" fill="#fdf6d8"/>',
+ tutu:'<g fill="#ffb3d1"><ellipse cx="100" cy="168" rx="58" ry="12"/>'+[52,64,76,88,100,112,124,136,148].map(x=>`<circle cx="${x}" cy="174" r="8"/>`).join('')+'</g><path d="M50 166 Q100 178 150 166" stroke="#ff8ab8" stroke-width="3" fill="none"/>',
+ dino:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#7ccf7a"/><ellipse cx="100" cy="160" rx="26" ry="18" fill="#c8f2b8"/><g fill="#4f9e6b"><circle cx="64" cy="138" r="4"/><circle cx="136" cy="150" r="5"/><circle cx="72" cy="164" r="3"/></g>',
+ bee:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#ffd43b"/><path d="M52 140 Q100 128 148 140 L150 150 Q100 138 50 150Z M50 164 Q100 152 150 164 L148 172 Q100 162 52 174Z" fill="#2b2233"/>'};
+const BACKW={
+ cape:'<path d="M66 126 Q100 136 134 126 L162 192 Q100 204 38 192Z" fill="#e63946"/><path d="M66 126 Q100 136 134 126" stroke="#ffd85c" stroke-width="4" fill="none"/>',
+ wings:'<g fill="#cdeeff" stroke="#9fd8ff" stroke-width="2" opacity=".9"><ellipse cx="44" cy="124" rx="26" ry="34" transform="rotate(-30 44 124)"/><ellipse cx="156" cy="124" rx="26" ry="34" transform="rotate(30 156 124)"/><ellipse cx="52" cy="160" rx="16" ry="22" transform="rotate(-50 52 160)"/><ellipse cx="148" cy="160" rx="16" ry="22" transform="rotate(50 148 160)"/></g>',
+ bee:'<g fill="#e8f6ff" stroke="#b9dcf2" stroke-width="2" opacity=".9"><ellipse cx="54" cy="118" rx="18" ry="26" transform="rotate(-35 54 118)"/><ellipse cx="146" cy="118" rx="18" ry="26" transform="rotate(35 146 118)"/></g>'};
+const layer=(w,M)=>wl(w).filter(k=>M[k]).map(k=>M[k]).join('');
+const POT='<path d="M18 52 L42 52 L39 69 L21 69Z" fill="#d9774a"/><rect x="15" y="48" width="30" height="7" rx="2" fill="#c0643a"/>';
+const SPOT='<path d="M22 56 L38 56 L36 69 L24 69Z" fill="#7aa6c2"/><rect x="20" y="53" width="20" height="5" rx="2" fill="#6690ab"/>';
+const P60=(x,pot=POT)=>`<svg viewBox="0 0 60 70" width="100%" height="100%">${x}${pot}</svg>`;
+const FRAME=(x,f='#8a5a3b')=>`<svg viewBox="0 0 60 46" width="100%" height="100%"><rect width="60" height="46" rx="3" fill="${f}"/><rect x="4" y="4" width="52" height="38" fill="#fff"/><svg x="4" y="4" width="52" height="38" viewBox="0 0 52 38">${x}</svg></svg>`;
+const ART={
+ succulent:P60('<g fill="#7fbf8f"><ellipse cx="30" cy="44" rx="6" ry="10"/><ellipse cx="22" cy="46" rx="5" ry="9" transform="rotate(-40 22 46)"/><ellipse cx="38" cy="46" rx="5" ry="9" transform="rotate(40 38 46)"/></g><ellipse cx="30" cy="46" rx="4" ry="6" fill="#a8dbb3"/>',SPOT),
+ cactus:P60('<rect x="25" y="18" width="10" height="34" rx="5" fill="#5bb36a"/><path d="M25 34 h-5 a3 3 0 0 1 -3 -3 v-8 M35 30 h5 a3 3 0 0 0 3 -3 v-6" stroke="#5bb36a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="30" cy="17" r="4" fill="#ff8fb1"/>'),
+ tulips:P60('<path d="M22 50 Q22 34 20 24 M30 50 V20 M38 50 Q38 34 40 26" stroke="#4f9e6b" stroke-width="3" fill="none"/><g><path d="M15 26 Q20 14 25 26 Q20 30 15 26Z" fill="#ff6b81"/><path d="M25 22 Q30 10 35 22 Q30 26 25 22Z" fill="#ffd43b"/><path d="M35 28 Q40 16 45 28 Q40 32 35 28Z" fill="#ff8fb1"/></g>',SPOT),
+ lavender:P60('<path d="M24 52 Q22 36 20 22 M30 52 V18 M36 52 Q38 36 40 24" stroke="#6e9e6b" stroke-width="2.5" fill="none"/><g fill="#a78bfa">'+[[20,22],[20,28],[30,18],[30,24],[30,30],[40,24],[40,30]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="4"/>`).join('')+'</g>',SPOT),
+ monstera:P60('<g fill="#3f9a5b"><ellipse cx="18" cy="30" rx="12" ry="18" transform="rotate(-35 18 30)"/><ellipse cx="42" cy="28" rx="12" ry="18" transform="rotate(32 42 28)"/><ellipse cx="30" cy="20" rx="11" ry="17"/></g><path d="M30 48 V20 M30 40 L18 28 M30 38 L42 26" stroke="#2d7444" stroke-width="2" fill="none"/><path d="M12 26 l6 3 M46 24 l-6 3 M26 14 l4 4" stroke="#fff" stroke-width="2" opacity=".5"/>'),
+ snake:P60('<g fill="#2f6b45" stroke="#d6c44a" stroke-width="1.5"><path d="M22 50 Q16 30 20 8 Q26 30 26 50Z"/><path d="M28 50 Q28 26 32 4 Q36 26 34 50Z"/><path d="M36 50 Q40 32 44 14 Q44 34 40 50Z"/></g>'),
+ fern:P60('<g stroke="#4f9e6b" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M30 50 Q10 40 6 22"/><path d="M30 50 Q50 40 54 22"/><path d="M30 50 Q22 30 26 10"/><path d="M30 50 Q38 30 36 10"/></g><g fill="#6fbf72">'+[[12,32],[9,26],[48,32],[51,26],[25,22],[27,15],[35,22],[34,15],[18,40],[42,40]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="2.5"/>`).join('')+'</g>'),
+ sunflower:P60('<path d="M30 50 V22" stroke="#4f9e6b" stroke-width="3"/><ellipse cx="22" cy="38" rx="7" ry="3.5" fill="#5bb36a" transform="rotate(-30 22 38)"/><ellipse cx="38" cy="34" rx="7" ry="3.5" fill="#5bb36a" transform="rotate(30 38 34)"/><g fill="#ffd43b">'+[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="30" cy="8" rx="4" ry="7" transform="rotate(${a} 30 17)"/>`).join('')+'</g><circle cx="30" cy="17" r="6" fill="#8a5a3b"/>'),
+ lemon:P60('<path d="M30 50 V30" stroke="#8a5a3b" stroke-width="4"/><circle cx="30" cy="22" r="16" fill="#4f9e6b"/><circle cx="22" cy="18" r="9" fill="#5bb36a"/><g fill="#ffd43b"><circle cx="24" cy="26" r="3.5"/><circle cx="36" cy="18" r="3.5"/><circle cx="34" cy="30" r="3.5"/></g>'),
+ bonsai:P60('<path d="M30 54 Q26 44 32 38 Q38 32 30 26" stroke="#7a4a2a" stroke-width="4" fill="none"/><g fill="#4f9e6b"><ellipse cx="20" cy="28" rx="11" ry="7"/><ellipse cx="38" cy="22" rx="12" ry="7"/><ellipse cx="30" cy="14" rx="9" ry="6"/></g>','<path d="M10 56 L50 56 L46 66 L14 66Z" fill="#5a6b8c"/>'),
+ sunset:FRAME('<rect width="52" height="38" fill="#ffcf8a"/><circle cx="26" cy="24" r="9" fill="#ff7a6b"/><rect y="24" width="52" height="14" fill="#ff9a8b"/><path d="M0 30 Q13 26 26 30 T52 30" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/>'),
+ mountains:FRAME('<rect width="52" height="38" fill="#bfe6ff"/><path d="M0 38 L16 14 L28 30 L38 18 L52 38Z" fill="#7d8ca8"/><path d="M16 14 L12 20 L20 20Z M38 18 L35 22 L41 22Z" fill="#fff"/><rect y="32" width="52" height="6" fill="#7ccf7a"/>','#5e3a22'),
+ ocean:FRAME('<rect width="52" height="38" fill="#9ee3ff"/><circle cx="40" cy="10" r="5" fill="#ffd85c"/><path d="M0 24 Q7 20 13 24 T26 24 T39 24 T52 24 V38 H0Z" fill="#2f8fff"/><path d="M0 30 Q7 26 13 30 T26 30 T39 30 T52 30" stroke="#cdeeff" stroke-width="2" fill="none"/>','#2f5fd6'),
+ night:FRAME('<rect width="52" height="38" fill="#1c2452"/><circle cx="38" cy="12" r="6" fill="#fdf6d8"/><circle cx="40" cy="10" r="5" fill="#1c2452"/><g fill="#fff">'+[[8,8],[18,16],[28,6],[12,26],[46,26],[24,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1"/>`).join('')+'</g>','#222'),
+ abstract:FRAME('<rect width="52" height="38" fill="#fff6e8"/><circle cx="16" cy="16" r="10" fill="#ff7a6b"/><rect x="26" y="8" width="18" height="18" fill="#2f8fff"/><path d="M8 34 L24 22 L40 34Z" fill="#ffd43b"/>','#222'),
+ pawprint:FRAME('<rect width="52" height="38" fill="#ffe3ec"/><g fill="#b97a4a"><ellipse cx="26" cy="24" rx="8" ry="7"/><circle cx="17" cy="15" r="3.5"/><circle cx="23" cy="11" r="3.5"/><circle cx="30" cy="11" r="3.5"/><circle cx="36" cy="15" r="3.5"/></g>','#ff8ab8'),
+ rainbow:FRAME('<rect width="52" height="38" fill="#e8f7ff"/>'+['#ff6b81','#ffbf3c','#ffe66b','#7ccf7a','#6fb7ff','#a78bfa'].map((c,i)=>`<path d="M${6+i*3} 34 A${20-i*3} ${20-i*3} 0 0 1 ${46-i*3} 34" stroke="${c}" stroke-width="3" fill="none"/>`).join('')),
+ flowers:FRAME('<rect width="52" height="38" fill="#fdf3e1"/><path d="M26 36 V20 M20 36 Q18 26 16 20 M32 36 Q34 26 36 20" stroke="#4f9e6b" stroke-width="2" fill="none"/><g fill="#ff8fb1"><circle cx="26" cy="16" r="5"/><circle cx="16" cy="18" r="4"/></g><circle cx="36" cy="18" r="4" fill="#a78bfa"/><rect x="18" y="30" width="16" height="8" fill="#7aa6c2"/>'),
+ heart:FRAME('<rect width="52" height="38" fill="#fff"/><path d="M26 32 L12 18 A7 7 0 0 1 26 10 A7 7 0 0 1 40 18Z" fill="#ff5fa8"/>','#ff7a6b')};
+const DSLOT={plantL:['left:2%;bottom:6px',60,52],plantR:['right:22%;bottom:4px',52,44],sill:['left:calc(8% + 30px);top:calc(82px + env(safe-area-inset-top))',30,26],table:['right:5%;top:calc(116px + env(safe-area-inset-top))',34,28],shelf:['left:3%;top:calc(130px + env(safe-area-inset-top))',34,30],
+ wallL:['left:27%;top:calc(66px + env(safe-area-inset-top))',54,40],wallR:['right:24%;top:calc(62px + env(safe-area-inset-top))',54,40],wallC:['left:calc(50% - 22px);top:calc(52px + env(safe-area-inset-top))',44,34],
+ floorR:['right:2%;bottom:8px',62,58],floorM:['left:23%;bottom:4px',40,34],ceiling:['left:64%;top:calc(50px + env(safe-area-inset-top))',32,30],corner:['right:4%;top:calc(80px + env(safe-area-inset-top))',40,40]};
+const DECOR=[
+ ['succulent','Succulent',ART.succulent,20,'sill','Plants'],['cactus','Little cactus',ART.cactus,25,'table','Plants'],['tulips','Tulips',ART.tulips,30,'sill','Plants'],['lavender','Lavender',ART.lavender,30,'table','Plants'],
+ ['fern','Fern',ART.fern,35,'plantL','Plants'],['snake','Snake plant',ART.snake,40,'plantL','Plants'],['sunflower','Sunflower',ART.sunflower,40,'plantR','Plants'],['monstera','Monstera',ART.monstera,45,'plantL','Plants'],['lemon','Lemon tree',ART.lemon,55,'plantR','Plants'],['bonsai','Bonsai',ART.bonsai,60,'table','Plants'],
+ ['heart','Heart print',ART.heart,30,'wallC','Art'],['pawprint','Paw print',ART.pawprint,30,'wallC','Art'],['sunset','Sunset',ART.sunset,35,'wallL','Art'],['rainbow','Rainbow',ART.rainbow,35,'wallL','Art'],['flowers','Flower still life',ART.flowers,40,'wallR','Art'],['mountains','Mountains',ART.mountains,40,'wallR','Art'],['ocean','Ocean',ART.ocean,40,'wallC','Art'],['night','Night sky',ART.night,45,'wallL','Art'],['abstract','Abstract',ART.abstract,45,'wallR','Art'],
+ ['rug','Fluffy rug','🧶',25,'rug','Furniture'],['books','Books','📚',40,'shelf','Furniture'],['clock','Clock','🕰️',40,'shelf','Furniture'],['candle','Candle','🕯️',25,'table','Furniture'],['lights','Fairy lights','✨',50,'lights','Furniture'],['bed','Cozy bed','🛏️',80,'floorR','Furniture'],['couch','Comfy couch','🛋️',90,'floorR','Furniture'],
+ ['ball','Toy ball','⚽',20,'floorM','Fun'],['bowl','Food bowl','🥣',20,'floorM','Fun'],['teddy','Teddy bear','🧸',35,'floorM','Fun'],['gift','Gift box','🎁',30,'floorM','Fun'],['radio','Radio','📻',35,'shelf','Fun'],['balloons','Balloons','🎈',30,'corner','Fun'],['star','Star mobile','🌟',40,'ceiling','Fun'],['disco','Disco ball','🪩',120,'ceiling','Fun']];
+const DMAP=Object.fromEntries(DECOR.map(x=>[x[0],x]));
+const decHTML=(k,big)=>{const x=DMAP[k],s=DSLOT[x[4]];if(!s)return'';return x[2].startsWith('<')?`<span class="dec" style="${s[0]};width:${s[1]}px;height:${s[1]}px">${x[2]}</span>`:`<span class="dec" style="${s[0]};font-size:${s[2]}px">${x[2]}</span>`};
+let shopCat='head',decCat='Plants';
 const WALLS=['#ffd9c7','#d4f2e2','#e4dcff','#d6ecff','#fff1c2','#ffd6e8','#3b3f6b'],FLOORS=['#c48b5e','#e2b98a','#f4b8c6','#a9a9b8','#8ec5a4','#6b4a3a'];
 
 // ---- state ----
@@ -443,7 +510,7 @@ const fresh=()=>({ts:0,name:'',bones:10,
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[]});
-function fix(s){const f=fresh();s=Object.assign(f,s);s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
+function fix(s){const f=fresh();s=Object.assign(f,s);s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
 
 let timer=0,sTimer=0,UK='';const UK_KEY='pupper-ukey';try{UK=localStorage.getItem(UK_KEY)||''}catch{}
@@ -483,6 +550,19 @@ const OUT={
  beanie:'<path d="M56 68 Q58 28 100 26 Q142 28 144 68Z" fill="#ff7a6b"/><rect x="54" y="58" width="92" height="13" rx="6" fill="#ffd0c9"/><circle cx="100" cy="22" r="9" fill="#fff"/>',
  clips:'<g fill="#ffd85c" stroke="#e0a800" stroke-width="1"><path d="M70 52 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z"/><path d="M128 48 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z"/></g>',
  bowtie:'<g fill="#2f8fff"><path d="M100 136 L82 127 L82 147Z"/><path d="M100 136 L118 127 L118 147Z"/><circle cx="100" cy="137" r="5"/></g>',
+ cowboy:'<ellipse cx="100" cy="54" rx="64" ry="11" fill="#8a5a3b"/><path d="M72 54 Q72 16 100 20 Q128 16 128 54Z" fill="#a0693f"/><rect x="73" y="44" width="54" height="6" fill="#5e3a22"/>',
+ santa:'<path d="M62 60 Q78 8 134 24 L122 58Z" fill="#e63946"/><circle cx="136" cy="24" r="8" fill="#fff"/><rect x="56" y="52" width="88" height="14" rx="7" fill="#fff"/>',
+ wizard:'<path d="M72 58 L106 0 L128 58Z" fill="#5b3fd6"/><ellipse cx="100" cy="58" rx="42" ry="8" fill="#4a2fc0"/><g fill="#ffd85c"><circle cx="98" cy="34" r="3"/><circle cx="110" cy="20" r="2.5"/><circle cx="114" cy="44" r="2"/></g>',
+ chef:'<g fill="#fff" stroke="#e3e3e3" stroke-width="2"><circle cx="80" cy="30" r="13"/><circle cx="100" cy="22" r="15"/><circle cx="120" cy="30" r="13"/><rect x="74" y="34" width="52" height="20" rx="3"/></g>',
+ flowercrown:'<path d="M60 64 Q100 30 140 64" stroke="#5bb36a" stroke-width="4" fill="none"/>'+[[64,60,'#ff8fb1'],[78,50,'#ffd43b'],[92,45,'#a78bfa'],[108,45,'#ff8fb1'],[122,50,'#ffd43b'],[136,60,'#a78bfa']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join(''),
+ tiara:'<path d="M74 52 L80 34 L90 44 L100 24 L110 44 L120 34 L126 52Z" fill="#e5ecf3" stroke="#aab7c4" stroke-width="2"/><circle cx="100" cy="36" r="4.5" fill="#7fd8ff"/><circle cx="82" cy="44" r="2.5" fill="#ff8fb1"/><circle cx="118" cy="44" r="2.5" fill="#ff8fb1"/>',
+ bunny:'<ellipse cx="82" cy="18" rx="9" ry="28" fill="#fff" stroke="#eee" stroke-width="2"/><ellipse cx="82" cy="20" rx="4" ry="20" fill="#ffc2d1"/><ellipse cx="118" cy="18" rx="9" ry="28" fill="#fff" stroke="#eee" stroke-width="2"/><ellipse cx="118" cy="20" rx="4" ry="20" fill="#ffc2d1"/><path d="M62 58 Q100 34 138 58" stroke="#ff8ab8" stroke-width="5" fill="none"/>',
+ halo:'<ellipse cx="100" cy="28" rx="30" ry="8" fill="none" stroke="#ffd85c" stroke-width="5"/>',
+ sailor:'<path d="M66 56 Q100 26 134 56Z" fill="#fff" stroke="#dde" stroke-width="2"/><rect x="64" y="50" width="72" height="9" rx="4" fill="#2f5fd6"/>',
+ hearts:'<g fill="#ff5fa8" opacity=".92"><path d="M80 100 L67 87 A7 7 0 0 1 80 79 A7 7 0 0 1 93 87Z"/><path d="M120 100 L107 87 A7 7 0 0 1 120 79 A7 7 0 0 1 133 87Z"/></g><path d="M93 86 h14" stroke="#ff5fa8" stroke-width="3"/>',
+ stars:'<g fill="#ffd43b" stroke="#e0a800" stroke-width="1.5"><path d="M80 76 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z"/><path d="M120 76 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z"/></g><path d="M92 88 h16" stroke="#e0a800" stroke-width="3"/>',
+ pearls:[66,74,82,91,100,109,118,126,134].map((x,i)=>`<circle cx="${x}" cy="${126+Math.sin(i/8*Math.PI)*12}" r="4" fill="#fffaf0" stroke="#e6dccb"/>`).join(''),
+ bell:'<circle cx="100" cy="143" r="8" fill="#ffd43b" stroke="#e0a800" stroke-width="2"/><path d="M96 146 h8" stroke="#8a6a00" stroke-width="2"/>',
  crown:'<path d="M74 52 L78 24 L90 40 L100 18 L110 40 L122 24 L126 52Z" fill="#ffbf3c" stroke="#e09a00" stroke-width="2"/><circle cx="100" cy="42" r="4" fill="#ff5fa8"/>'};
 function ears(st){
  if(st==='perky')return'<g class="earL"><path d="M54 74 L60 24 L92 54Z" fill="var(--ear)"/><path d="M62 60 L64 36 L80 52Z" fill="#ffb3c1"/></g><g class="earR"><path d="M146 74 L140 24 L108 54Z" fill="var(--ear)"/><path d="M138 60 L136 36 L120 52Z" fill="#ffb3c1"/></g>';
@@ -495,10 +575,10 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04;
  const P=L.pattern,socks=P==='socks'?'var(--ear)':'#fff1de';
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="194" rx="62" ry="8" fill="rgba(0,0,0,.15)"/>
  <g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
- ${tail}
+ ${layer(wear,BACKW)}${tail}
  <ellipse cx="100" cy="152" rx="52" ry="38" fill="var(--fur)"/><ellipse cx="100" cy="160" rx="30" ry="24" fill="#fff1de" opacity=".85"/>
  ${P==='spots'?'<ellipse cx="66" cy="144" rx="11" ry="8" fill="var(--ear)"/><ellipse cx="134" cy="160" rx="9" ry="7" fill="var(--ear)"/><ellipse cx="128" cy="136" rx="6" ry="5" fill="var(--ear)"/>':''}
- <ellipse cx="76" cy="186" rx="16" ry="10" fill="${socks}"/><g class="pawR"><ellipse cx="124" cy="186" rx="16" ry="10" fill="${socks}"/><path d="M118 184 v5 M124 184 v6 M130 184 v5" stroke="rgba(0,0,0,.18)" stroke-width="2" stroke-linecap="round"/></g>
+ ${layer(wear,BODYW)}<ellipse cx="76" cy="186" rx="16" ry="10" fill="${socks}"/><g class="pawR"><ellipse cx="124" cy="186" rx="16" ry="10" fill="${socks}"/><path d="M118 184 v5 M124 184 v6 M130 184 v5" stroke="rgba(0,0,0,.18)" stroke-width="2" stroke-linecap="round"/></g>
  <path d="M66 126 Q100 142 134 126" stroke="var(--collar)" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="140" r="6" fill="#ffd85c" stroke="#e0a800" stroke-width="2"/>
  <g class="headg">${ears(L.earStyle)}
  <circle cx="100" cy="92" r="46" fill="var(--fur)"/>
@@ -548,8 +628,8 @@ function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],
  const h=new Date().getHours(),bg=T.bg==='auto'?(h>=20||h<6?'night':(th.dark?'night':'meadow')):T.bg;
  const sc=$('scene');sc.className='scene bg-'+bg+(bg==='night'?' dk':'');
  sc.style.setProperty('--wall',S.room.wall);sc.style.setProperty('--floor',S.room.floor);if(bg==='room'&&['#3b3f6b'].includes(S.room.wall))sc.classList.add('dk');
- const has=k=>S.room.owned.includes(k)&&!S.room.off.includes(k);
- let d='';if(bg==='night')d='<div class="moon"></div>';else if(bg==='room')d='<div class="win"></div>'+(has('lights')?'<div class="lights"></div>':'')+(has('rug')?'<div class="rug"></div>':'')+DECOR.filter(x=>x[4]&&has(x[0])).map(x=>`<span class="dec" style="${x[4]}">${x[2]}</span>`).join('');else d='<div class="sun"></div>';
+ const PL=S.room.place||{},has=k=>Object.values(PL).includes(k);
+ let d='';if(bg==='night')d='<div class="moon"></div>';else if(bg==='room')d='<div class="win"></div>'+(has('lights')?'<div class="lights"></div>':'')+(has('rug')?'<div class="rug"></div>':'')+Object.entries(PL).filter(([sl,k])=>DMAP[k]&&DSLOT[sl]).map(([sl,k])=>decHTML(k)).join('');else d='<div class="sun"></div>';
  if(bg==='meadow'||bg==='beach')d+=[0,1,2].map(i=>`<div class="cloud" style="top:${40+i*38}px;animation-duration:${38+i*14}s;animation-delay:-${i*13}s;transform:scale(${1-i*.2})"></div>`).join('');
  if(bg==='snow')d+=[...Array(14)].map(()=>`<div class="flake" style="left:${Math.random()*100}%;animation-duration:${5+Math.random()*5}s;animation-delay:-${Math.random()*8}s"></div>`).join('');
  $('deco').innerHTML=d+wxParticles(bg);$('tc').content=bg==='night'?'#1c2452':bg==='beach'?'#9ee3ff':bg==='room'?'#ffd9c7':bg==='snow'?'#cfe3f5':th.sky}
@@ -576,9 +656,11 @@ function renderStudio(){const L=S.look,T=S.theme,p=S.pup;const pv=$('preview');p
  const P=PERS[p.persona];$('about').textContent=`${p.name} is a ${P.n.toLowerCase()} ${LVL[level()].toLowerCase()} who loves ${P.likes}. Favorite snack: ${p.snack||'anything'}. Part of the family since ${new Date(p.born+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}.`;
  $('wallSw').innerHTML=WALLS.map(c=>`<button data-wall="${c}" class="${S.room.wall===c?'on':''}" style="background:${c}" aria-label="wallpaper"></button>`).join('');
  $('floorSw').innerHTML=FLOORS.map(c=>`<button data-floor="${c}" class="${S.room.floor===c?'on':''}" style="background:${c}" aria-label="floor"></button>`).join('');
- $('decorShop').innerHTML=DECOR.map(([k,n,e,c])=>{const own=S.room.owned.includes(k),on=own&&!S.room.off.includes(k);
-  return `<div class="item"><div style="font-size:48px;line-height:90px">${e}</div><b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-decor="${k}">${on?'In room':own?'Put out':c+'🦴'}</button></div>`}).join('');
- $('shop').innerHTML=SHOP.map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
+ const PL=S.room.place||{};$('decorCats').innerHTML=['Plants','Art','Furniture','Fun'].map(c=>`<button class="chip ${decCat===c?'on':''}" data-dcat="${c}">${c}</button>`).join('');
+ $('decorShop').innerHTML=DECOR.filter(x=>x[5]===decCat).map(([k,n,e,c,sl])=>{const own=S.room.owned.includes(k),on=PL[sl]===k;
+  return `<div class="item"><div style="height:90px;display:grid;place-items:center;font-size:52px">${e.startsWith('<')?`<div style="width:${sl.startsWith('wall')?84:72}px;height:${sl.startsWith('wall')?64:80}px">${e}</div>`:e}</div><b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-decor="${k}">${on?'In room ✓':own?'Place it':c+'🦴'}</button></div>`}).join('');
+ const SC={head:'Hats',face:'Glasses',neck:'Neck',body:'Outfits',back:'Capes & wings'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
+ $('shop').innerHTML=SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
  $('g-bg').innerHTML=segHTML('bg',T.bg);$('g-font').innerHTML=segHTML('font',T.font);$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('g-sound').innerHTML=segHTML('sound',T.sound);
  $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
@@ -638,20 +720,22 @@ $('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if
 $('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if(!t)return;S.dump.unshift({id:uid(),t});$('dumpIn').value='';save();render()};
 $('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';save();render()};
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
- if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dcat],[data-scat],[data-decor],[data-wall],[data-floor],[data-done],[data-del],[data-split],[data-hab],[data-hdel],[data-dq],[data-dd],[data-mood],[data-buy],[data-trick],[data-set],[data-fur],[data-eye],[data-collar],[data-theme-id]');if(!b)return;const d=b.dataset;
+ if(d.done){const t=S.tasks.find(x=>x.id===d.done);if(!t||t.done)return;t.done=true;t.doneOn=day();S.stats.quests++;S.tasks=S.tasks.filter(x=>!x.done||x.doneOn===day());reward(SZ[t.s][1],SZ[t.s][1],'Quest done!')}
  else if(d.del){S.tasks=S.tasks.filter(x=>x.id!==d.del);save();render()}
- else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;reward(4,4,'Nice!')}}
+ else if(d.hab){const h=S.habits.find(x=>x.id===d.hab);if(!h)return;if(h.days[day()]){delete h.days[day()];save();render()}else{h.days[day()]=1;S.stats.habits++;reward(4,4,'Nice!')}}
  else if(d.hdel){S.habits=S.habits.filter(x=>x.id!==d.hdel);save();render()}
  else if(d.dq){const it=S.dump.find(x=>x.id===d.dq);S.dump=S.dump.filter(x=>x.id!==d.dq);if(it)S.tasks.unshift({id:uid(),t:it.t,s:1,done:false,steps:[]});toast('Moved to quests');save();render()}
  else if(d.dd){S.dump=S.dump.filter(x=>x.id!==d.dd);save();render()}
  else if(d.mood){const first=!S.moods[day()];S.moods[day()]={v:+d.mood,note:$('moodNote').value.trim()};
-  if(first)reward(5,3,+d.mood<=2?'Thanks for checking in. That took courage.':'Thanks for checking in!');else{save();render()}}
+  if(first)S.stats.moods++;if(first)reward(5,3,+d.mood<=2?'Thanks for checking in. That took courage.':'Thanks for checking in!');else{save();render()}}
  else if(d.buy){const k=d.buy,p=S.pup,c=SHOP.find(x=>x[0]===k)[2];
   const putOn=()=>{p.wear=p.wear.filter(w=>SLOT[w]!==SLOT[k]);p.wear.push(k)};
   if(p.owned.includes(k)){if(p.wear.includes(k))p.wear=p.wear.filter(w=>w!==k);else putOn()}else{if(S.bones<c)return toast(`Need ${c-S.bones} more bones`);S.bones-=c;p.owned.push(k);putOn();toast('So stylish! ✨');chime()}save();render()}
- else if(d.decor){const k=d.decor,R=S.room,c=DECOR.find(x=>x[0]===k)[3];
-  if(R.owned.includes(k)){R.off=R.off.includes(k)?R.off.filter(x=>x!==k):[...R.off,k]}else{if(S.bones<c)return toast(`Need ${c-S.bones} more bones`);S.bones-=c;R.owned.push(k);S.theme.bg='room';toast('Added to the room! 🏠');chime()}applyTheme();save();render()}
+ else if(d.decor){const k=d.decor,R=S.room,x=DMAP[k],c=x[3],sl=x[4];R.place=R.place||{};
+  if(R.owned.includes(k)){if(R.place[sl]===k)delete R.place[sl];else R.place[sl]=k}else{if(S.bones<c)return toast(`Need ${c-S.bones} more bones`);S.bones-=c;R.owned.push(k);R.place[sl]=k;toast('Added to the room! 🏠');chime()}S.theme.bg='room';applyTheme();save();render()}
+ else if(d.dcat){decCat=d.dcat;renderStudio()}
+ else if(d.scat){shopCat=d.scat;renderStudio()}
  else if(d.wall){S.room.wall=d.wall;S.theme.bg='room';applyTheme();save();renderStudio()}
  else if(d.floor){S.room.floor=d.floor;S.theme.bg='room';applyTheme();save();renderStudio()}
  else if(d.trick){go('home');setTimeout(()=>act(d.trick),250)}
@@ -690,7 +774,7 @@ let mins=5,tick=0;
 $('durSeg').onclick=e=>{const b=e.target.closest('button');if(!b||focusEnd)return;mins=+b.dataset.m;[...$('durSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('clock').textContent=mins+':00'};
 function ftick(){const left=Math.max(0,focusEnd-Date.now()),s=Math.ceil(left/1000);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  $('ring').style.setProperty('--p',100-left/(mins*600));
- if(left<=0){clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;$('fstate').textContent='done!';$('fgo').textContent='Start';$('fdone').textContent=`You focused for ${mins} minutes. That's real.`;chime();reward(Math.round(mins/5)*4,mins,'Focus complete!')}}
+ if(left<=0){clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;$('fstate').textContent='done!';$('fgo').textContent='Start';$('fdone').textContent=`You focused for ${mins} minutes. That's real.`;chime();S.stats.focus++;reward(Math.round(mins/5)*4,mins,'Focus complete!')}}
 let wl=null;$('fgo').onclick=()=>{if(focusEnd)return;try{navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})}catch{}focusEnd=Date.now()+mins*6e4;$('fstate').textContent='puppy is napping…';$('fgo').textContent='Focusing…';$('fdone').textContent='';tick=setInterval(ftick,500);ftick();render()};
 $('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;$('fstate').textContent="stopped, and that's okay";$('fgo').textContent='Start';$('clock').textContent=mins+':00';$('ring').style.setProperty('--p',0);render()};
 
@@ -744,7 +828,7 @@ function cycleInfo(){const C=S.cycle,st=[...C.starts].sort((a,b)=>a.d.localeComp
 function cycleNote(ds,C){const k=C.mark(ds);return k==='per'?'Period day':k==='pper'?'Period may start around now (estimate)':k.includes('ovu')?'Estimated ovulation day · fertile window':k==='fert'?'Fertile window (estimate)':''}
 const SYM=['Cramps','Headache','Bloating','Tired','Tender','Acne','Cravings','Moody','Back pain','Nausea'];
 function renderCycle(){const C=cycleInfo(),el=$('cycSum');
- if(!C.last){el.innerHTML='<p style="margin:4px 0 8px">Log the first day of your most recent period and Pupper will estimate the next period, fertile window and ovulation.</p>'}
+ if(!C.last){el.innerHTML='<p style="margin:4px 0 8px">Log the first day of your most recent period and Pawsitive will estimate the next period, fertile window and ovulation.</p>'}
  else{const a1=Math.min(100,C.plen/C.len*100),f0=(C.len-19)/C.len*100,f1=(C.len-12)/C.len*100,dn=diffD(day(),C.next);
   el.innerHTML=`<div class="cring" style="background:conic-gradient(#ff8a9b 0 ${a1}%,var(--soft) ${a1}% ${f0}%,#7fd8c4 ${f0}% ${f1}%,var(--soft) ${f1}% 100%)"><div><b>Day ${C.cd}</b><span class="mute">of about ${C.len}</span></div><i style="transform:rotate(${Math.min(1,(C.cd-.5)/C.len)*360}deg)"></i></div>
   <p style="margin:0;text-align:center"><b>${C.active?'On your period':dn<0?`Period may be ${-dn} day${dn==-1?'':'s'} late`:dn===0?'Period may start today':`Next period in about ${dn} day${dn==1?'':'s'}`}</b><br><span class="mute">${C.next?'Expected around '+fmtD(C.next):''}${C.nextOv?' · ovulation around '+fmtD(C.nextOv):''}</span></p>`}
@@ -779,7 +863,7 @@ function renderMeds(){$('medList').innerHTML=S.meds.length?S.meds.map(md=>`<div 
  <div class="row" style="gap:6px;margin-top:6px"><button class="mini" data-undo="${md.id}">Undo last</button><button class="mini" data-mics="${md.id}">📲 iPhone alarm</button><button class="mini" data-mdel="${md.id}">Remove</button></div>${medChart(md)}</div>`).join(''):'<p class="mute">No medications added yet.</p>'}
 $('addMed').onsubmit=e=>{e.preventDefault();const times=[$('mT1').value,$('mT2').value].filter(Boolean).sort();if(!times.length)return;
  S.meds.push({id:uid(),name:$('mN').value.trim(),dose:$('mD').value.trim(),times,log:[]});$('mN').value='';$('mD').value='';$('mT2').value='';toast('Medication added');save();render()};
-function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());md.log=md.log.slice(-500);reward(4,3,`${md.name} logged`)}
+function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());S.stats.meds++;md.log=md.log.slice(-500);reward(4,3,`${md.name} logged`)}
 
 // ===== iPhone calendar export (.ics) =====
 const icsEsc=x=>String(x).replace(/[\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
@@ -789,7 +873,7 @@ function vevent(id,title,ds,time,rep,before){const dt=ds.replace(/-/g,''),L=['BE
  if(rep&&rep!=='none')L.push('RRULE:FREQ='+rep.toUpperCase());
  if(before>=0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-PT'+before+'M','END:VALARM');
  L.push('END:VEVENT');return L.join('\r\n')}
-const wrapIcs=v=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pupper Daily//EN','CALSCALE:GREGORIAN',...v,'END:VCALENDAR'].join('\r\n')+'\r\n';
+const wrapIcs=v=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pawsitive//EN','CALSCALE:GREGORIAN',...v,'END:VCALENDAR'].join('\r\n')+'\r\n';
 async function saveIcs(name,body){try{const r=await api('ics',{name,body});toast('Opening Calendar… tap "Add All"');setTimeout(()=>{location.href=r.url},400)}catch{toast("Couldn't make the calendar file. Check your connection.")}}
 const evIcs=e=>vevent(e.id,e.t,e.date,e.time,e.rep,e.time?e.before:-1);
 const medIcs=md=>md.times.map((tm,i)=>vevent(md.id+'-'+i,`💊 ${md.name}${md.dose?' ('+md.dose+')':''}`,day(),tm,'daily',0));
@@ -802,7 +886,7 @@ function ring(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(
 function fire(key,title,sub,medId){const a=$('alarm');ringing={key,medId,n:0};$('aT').textContent=title;$('aS').textContent=sub;$('aTook').hidden=!medId;
  const ap=$('aPup');pupVars(ap);ap.innerHTML=pupSVG();a.hidden=false;document.title='⏰ '+title;ring();act('hop');
  ringing.iv=setInterval(()=>{if(++ringing.n>40)return stopRing();ring()},1600)}
-function stopRing(){if(!ringing)return;clearInterval(ringing.iv);$('alarm').hidden=true;document.title='Pupper Daily';ringing=null}
+function stopRing(){if(!ringing)return;clearInterval(ringing.iv);$('alarm').hidden=true;document.title='Pawsitive';ringing=null}
 $('aOk').onclick=()=>{S.fired[ringing.key]=Date.now();save();stopRing()};
 $('aSnooze').onclick=()=>{snoozed[ringing.key]=Date.now()+5*6e4;stopRing();toast('Snoozed 5 minutes')};
 $('aTook').onclick=()=>{const id=ringing.medId;S.fired[ringing.key]=Date.now();stopRing();takeMed(id)};
@@ -827,7 +911,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){renderCal();renderCycle();renderMeds();renderHome()}
+function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
@@ -846,6 +930,32 @@ addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.
 function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];$('now').textContent=n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(nx?` · next: ${nx.e.t} ${fmtT(nx.e.time)}`:'')}
 setInterval(clockTick,1000);setInterval(()=>{checkAlarms();pruneFired()},5000);
 
+// ===== keep-coming-back (gentle): daily gift, stickers, good things jar =====
+const STICK=[['q1','First quest','⭐','Finish a quest',s=>s.stats.quests>=1],['q10','Quest pro','🏅','Finish 10 quests',s=>s.stats.quests>=10],['q50','Unstoppable','🏆','Finish 50 quests',s=>s.stats.quests>=50],
+ ['h1','Habit sprout','🌱','Check off a habit',s=>s.stats.habits>=1],['h30','Habit garden','🌳','Check off 30 habits',s=>s.stats.habits>=30],
+ ['m7','Med master','💊','Log 7 doses',s=>s.stats.meds>=7],['m30','Health hero','🦸','Log 30 doses',s=>s.stats.meds>=30],
+ ['f1','First focus','⏳','Finish a focus nap',s=>s.stats.focus>=1],['f10','Deep diver','🤿','Finish 10 focus naps',s=>s.stats.focus>=10],
+ ['mo7','Feelings friend','💛','Check in 7 times',s=>s.stats.moods>=7],['g5','Grateful heart','🫶','Add 5 good things',s=>s.stats.good>=5],['g30','Sunshine collector','🌞','Add 30 good things',s=>s.stats.good>=30],
+ ['lv3','Growing up','🐕','Reach Brave pup',()=>level()>=3],['lv6','Legend','👑','Reach Legend dog',()=>level()>=6],
+ ['fash','Fashionista','👗','Own 5 accessories',s=>s.pup.owned.length>=5],['home','Interior designer','🏡','Fill 6 spots in the room',s=>Object.keys(s.room.place||{}).length>=6],
+ ['d7','Showing up','📅','Open the app on 7 days',s=>Object.keys(s.visits).length>=7],['d30','30 days together','🎉','Open the app on 30 days',s=>Object.keys(s.visits).length>=30],
+ ['cal','Planner','🗓️','Add 5 calendar items',s=>s.events.length>=5],['cyc','In tune','🌸','Log a period start',s=>s.cycle.starts.length>=1]];
+function checkStickers(){const nw=STICK.filter(x=>!S.stickers[x[0]]&&x[4](S));if(!nw.length)return;
+ nw.forEach((x,i)=>{S.stickers[x[0]]=day();setTimeout(()=>{toast(`New sticker: ${x[2]} ${x[1]}! +10🦴`);chime();act('dance')},i*2400)});S.bones+=10*nw.length;$('bones').textContent='🦴 '+S.bones;save();renderStickers()}
+function renderStickers(){const got=STICK.filter(x=>S.stickers[x[0]]).length;$('stickCount').textContent=`${got} of ${STICK.length} collected. Each one gives your puppy 10 bones.`;
+ $('stickers').innerHTML=STICK.map(x=>{const h=S.stickers[x[0]];return `<div style="padding:8px 4px;border-radius:14px;background:var(--soft);${h?'':'opacity:.55'}"><div style="font-size:28px;${h?'':'filter:grayscale(1)'}">${h?x[2]:'❔'}</div><div style="font-size:11px;font-weight:800;line-height:1.2">${h?x[1]:x[3]}</div></div>`}).join('')}
+function giftUI(){if(!giftOpen)$('giftCard').hidden=S.gift===day()}
+let giftOpen=false;
+$('giftBtn').onclick=()=>{if(S.gift===day())return;S.gift=day();giftOpen=true;const b=5+Math.floor(Math.random()*11);let extra='';
+ if(Math.random()<.2){const pool=[...SHOP.filter(x=>x[2]<=60&&!S.pup.owned.includes(x[0])).map(x=>['o',x]),...DECOR.filter(x=>x[3]<=40&&!S.room.owned.includes(x[0])).map(x=>['d',x])];
+  if(pool.length){const [t,x]=pick(pool);if(t==='o')S.pup.owned.push(x[0]);else S.room.owned.push(x[0]);extra=` and a free ${x[1]}!`}}
+ S.bones+=b;$('giftBox').textContent='🦴';$('giftT').textContent=`+${b} bones${extra||'!'}`;$('giftS').textContent=extra?'Find it in Style & room.':'Come back tomorrow for another surprise.';$('giftBtn').hidden=true;
+ hearts(5);chime();act('dance');save();$('bones').textContent='🦴 '+S.bones;setTimeout(()=>{giftOpen=false;$('giftCard').hidden=true;$('giftBtn').hidden=false;$('giftBox').textContent='🎁'},4500)};
+function jarUI(){const today=S.jar.filter(j=>j.d===day()).length;$('jarCount').textContent=S.jar.length?`${S.jar.length} good thing${S.jar.length==1?'':'s'} in the jar${today?` · ${today} today`:''}`:'The jar is empty. Add the first one!'}
+$('jarForm').onsubmit=e=>{e.preventDefault();const t=$('jarIn').value.trim();if(!t)return;const today=S.jar.filter(j=>j.d===day()).length;S.jar.push({t,d:day()});S.jar=S.jar.slice(-1000);$('jarIn').value='';S.stats.good++;
+ if(today<3)reward(3,2,'Into the jar!');else{toast('Into the jar! 🫙');save();jarUI()}};
+$('jarShake').onclick=()=>{if(!S.jar.length)return toast('Add something good first');const j=pick(S.jar),o=$('jarOut');o.hidden=false;o.textContent=`“${j.t}” · ${fmtD(j.d)}`;act('tilt');tone(700,500,.1)};
+S.visits[day()]=1;
 // ===== installable app: notifications, schedule, badge, weather =====
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -866,19 +976,19 @@ async function subscribe(){const {key}=await api('vapid');let sub=await swReg.pu
  if(!sub)sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});await api('subscribe',{sub:sub.toJSON()})}
 async function resync(){if(S.notif.on&&permOK()&&swReg?.pushManager){try{await subscribe();await pushSchedule()}catch{}}}
 async function enableNotif(){
- if(isIOS&&!standalone){$('nSteps').hidden=false;notifUI();return toast('First add Pupper to your Home Screen')}
+ if(isIOS&&!standalone){$('nSteps').hidden=false;notifUI();return toast('First add Pawsitive to your Home Screen')}
  if(!('Notification' in window)||!swReg||!swReg.pushManager)return toast("This browser can't show notifications");
  const perm=await Notification.requestPermission();
- if(perm!=='granted'){notifUI();return toast('Notifications are blocked. Allow them in Settings → Notifications → Pupper')}
+ if(perm!=='granted'){notifUI();return toast('Notifications are blocked. Allow them in Settings → Notifications → Pawsitive')}
  try{await subscribe();S.notif.on=true;save();await pushSchedule();
   await api('test',{title:S.pup.name+' says hi! 🐶',body:"Notifications are on. I'll remind you about your stuff."});toast('Notifications on!');chime()}
  catch{toast("Couldn't turn on notifications. Try again in a moment.")}
  notifUI()}
 function notifUI(){const on=S.notif.on&&permOK(),st=$('nStatus');if(!st)return;
- if(on)st.textContent='On. Reminders, alarms, meds and your daily hello pop up on your phone even when Pupper is closed.';
- else if(isIOS&&!standalone){st.textContent='To get reminders on your iPhone, first add Pupper to your Home Screen (iOS 16.4 or newer).';$('nSteps').hidden=false}
- else if('Notification' in window&&Notification.permission==='denied')st.textContent='Notifications are blocked. Turn them on in your phone Settings → Notifications → Pupper.';
- else st.textContent='Off. Turn them on so reminders reach you when Pupper is closed.';
+ if(on)st.textContent='On. Reminders, alarms, meds and your daily hello pop up on your phone even when Pawsitive is closed.';
+ else if(isIOS&&!standalone){st.textContent='To get reminders on your iPhone, first add Pawsitive to your Home Screen (iOS 16.4 or newer).';$('nSteps').hidden=false}
+ else if('Notification' in window&&Notification.permission==='denied')st.textContent='Notifications are blocked. Turn them on in your phone Settings → Notifications → Pawsitive.';
+ else st.textContent='Off. Turn them on so reminders reach you when Pawsitive is closed.';
  $('nOn').textContent=on?'Notifications are on ✓':'Turn on notifications';$('nOn').disabled=on;$('nTest').hidden=!on;
  $('nDaily').checked=!!S.notif.daily;$('nCyc').checked=!!S.notif.cycle;if(document.activeElement!==$('nDailyAt'))$('nDailyAt').value=S.notif.dailyAt||'10:00'}
 function notifBanner(){return S.notif.on&&permOK()?'':'<button class="chip" data-gonotif="1" style="margin-bottom:6px">🔔 Turn on phone reminders</button>'}
@@ -904,7 +1014,7 @@ async function getWeather(){const W=S.wx;if(W.lat==null)return;
  const j=await fetch(u).then(r=>r.json());if(!j.current)throw 0;WX={t:Date.now(),unit:W.unit,cur:j.current,daily:j.daily};try{localStorage.setItem('pupper-wx',JSON.stringify(WX))}catch{}applyTheme();renderWx()}
 function locate(){if(!navigator.geolocation)return toast('Location is not available here');$('wStatus').textContent='Finding you…';
  navigator.geolocation.getCurrentPosition(p=>{S.wx.on=true;S.wx.lat=+p.coords.latitude.toFixed(2);S.wx.lon=+p.coords.longitude.toFixed(2);save();getWeather().then(()=>toast('Weather is on ☀️')).catch(()=>toast("Couldn't load the weather"))},
-  ()=>{$('wStatus').textContent='Location was blocked. Allow it in Settings → Privacy & Security → Location Services → Safari Websites (or Pupper).'},{timeout:15000,maximumAge:36e5})}
+  ()=>{$('wStatus').textContent='Location was blocked. Allow it in Settings → Privacy & Security → Location Services → Safari Websites (or Pawsitive).'},{timeout:15000,maximumAge:36e5})}
 function advice(c,hi,lo,rain){const f=S.wx.unit==='c'?x=>x*9/5+32:x=>x;
  if(isSnow(c))return'Snow! Warm socks and a cozy drink. I want to play in it!';if(rain>=50||isRain(c))return'Grab an umbrella or a hood today ☔';
  if(f(lo)<35)return'Brr! Bundle up in your warmest coat.';if(f(hi)>88)return'Hot one! Drink extra water and find some shade.';if(f(hi)>=60&&rain<30)return'Lovely out. A short walk would feel nice.';return'Maybe bring a light jacket.'}
