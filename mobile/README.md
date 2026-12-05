@@ -36,18 +36,18 @@ Outputs:
 
 Current local handoff copies (gitignored, on this machine):
 
-- `dist/pawsitive-1.0.0-release.aab` — signed with the upload key, the file to
+- `dist/pawsitive-1.1.0-release.aab` — signed with the upload key, the file to
   upload to Play Console.
-- `dist/pawsitive-1.0.0-universal.apk` — installable single APK generated from
+- `dist/pawsitive-1.1.0-universal.apk` — installable single APK generated from
   that bundle with bundletool, for direct device testing.
-- `dist/pawsitive-1.0.0-debug.apk` — debug build with devtools enabled.
-- `dist/Pawsitive-1.0.0-unsigned.xcarchive.zip` — CI verification archive;
+- `dist/pawsitive-1.1.0-debug.apk` — debug build with devtools enabled.
+- `dist/Pawsitive-1.1.0-unsigned.xcarchive.zip` — CI verification archive;
   it has no signing identity and is not uploadable by itself. On a Mac run
   `npm run ios:export` to archive with your team and produce the IPA.
 - `dist/SHA256SUMS` — SHA-256 for all four handoff files.
 
 The same four files are attached to the
-[v1.0.0 release](https://github.com/christiand0797/Afraid-of-Water/releases/tag/v1.0.0),
+[v1.1.0 release](https://github.com/christiand0797/Afraid-of-Water/releases/tag/v1.1.0),
 so they can be downloaded without this machine.
 
 Handy commands:
@@ -57,8 +57,23 @@ npm run build:android       # release AAB
 npm run build:android:debug # installable debug APK
 npm run build:universal     # signed single APK from the release AAB
 npm run build:ios           # unsigned Release archive (macOS only)
+npm run check:versions      # package.json, Android and iOS versions must agree
 npm run assets              # regenerate icons/splashes after changing assets/
 ```
+
+### Versions
+
+One marketing version lives in three places and they must match:
+`package.json`, `def appVersionName` in `android/app/build.gradle`, and
+`MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj`.
+`npm run check:versions` (run by CI before both builds) fails if they drift or
+if `store/release-notes-<version>.md` is missing.
+
+The build number is monotonic and separate: CI uses `10 + GITHUB_RUN_NUMBER`
+for both `versionCode` and `CURRENT_PROJECT_VERSION`, so every store upload is
+newer than the last. A local release build defaults to version code 2; set
+`PAWS_VERSION_CODE` to override it. Bump the marketing version for a release,
+never the build number by hand.
 
 ## Signing
 
@@ -144,11 +159,11 @@ The store binaries are attached to a GitHub release. The current one was
 created from the verified `dist/` files:
 
 ```bash
-gh release create v1.0.0 --verify-tag --latest \
-  --title "Pawsitive 1.0.0 — iOS and Android builds" \
-  --notes-file store/release-notes-1.0.0.md \
-  dist/pawsitive-1.0.0-release.aab dist/pawsitive-1.0.0-universal.apk \
-  dist/pawsitive-1.0.0-debug.apk dist/Pawsitive-1.0.0-unsigned.xcarchive.zip \
+gh release create v1.1.0 --verify-tag --latest \
+  --title "Pawsitive 1.1.0 — iOS and Android builds" \
+  --notes-file store/release-notes-1.1.0.md \
+  dist/pawsitive-1.1.0-release.aab dist/pawsitive-1.1.0-universal.apk \
+  dist/pawsitive-1.1.0-debug.apk dist/Pawsitive-1.1.0-unsigned.xcarchive.zip \
   dist/SHA256SUMS
 ```
 
@@ -178,10 +193,17 @@ gh release create v1.0.0 --verify-tag --latest \
   native HTTP bridge, so the WebView origin does not need CORS headers.
 - Web Push is a browser feature and does not work in the native shells, so
   the packaged page removes the push controls (`morning push`, the Me
-  reminders card, the streak reminder time), rewrites the Calendar, Health and
-  Money copy to in-app reminders, and does not register `/sw.js`. Background
-  notifications are unavailable on iOS/Android for now.
+  reminders card, the streak reminder time, the Work reminder switch),
+  rewrites the Calendar, Health and Money copy to in-app reminders, and does
+  not register `/sw.js`. Background notifications are unavailable on
+  iOS/Android for now.
+- Bank linking is web-only: Plaid's Link window and bank OAuth cannot complete
+  inside an app WebView, so the native build shows an explanation instead of a
+  button that cannot work. Already-linked banks still show balances.
+- Connecting Gmail or Outlook opens the system browser; when you return, the
+  app refreshes the inbox. The connection is read-only.
 - External links (Instagram, Snapchat, WhatsApp, calendar files) open in the
-  system browser; `sms:`, `tel:` and `mailto:` links go through the official
-  App Launcher plugin, so the app is never trapped inside a WebView.
+  system browser; `sms:`, `tel:`, `mailto:` and `otpauth://` links go through
+  the official App Launcher plugin, so two-step sign-in can hand its key to an
+  authenticator app and the app is never trapped inside a WebView.
 - The Android back button returns to Home before minimising the app.

@@ -9,6 +9,14 @@ def releaseKeyPassword = System.getenv("PAWS_ANDROID_KEY_PASSWORD")
 def releaseKeystoreFile = releaseKeystore ? file(releaseKeystore) : null
 def hasReleaseSigning = releaseKeystoreFile && releaseKeystoreFile.exists() && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
+// One marketing version for both stores, checked against package.json and the
+// iOS project by scripts/check-versions.mjs. The version code must only ever go
+// up: CI derives it from the run number, a local release build can set
+// PAWS_VERSION_CODE explicitly.
+def appVersionName = "1.1.0"
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
+def appVersionCode = System.getenv("PAWS_VERSION_CODE") ? System.getenv("PAWS_VERSION_CODE").toInteger() : (runNumber > 0 ? runNumber + 10 : 2)
+
 android {
     namespace = "com.christiand0797.pawsitive"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,9 +24,9 @@ android {
         applicationId "com.christiand0797.pawsitive"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // CI stamps every build: versionCode = 10 + GitHub run number, so each upload is newer than the last
-        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger() + 10)
-        versionName "1.2." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        // CI stamps the build number so every upload is newer than the last.
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

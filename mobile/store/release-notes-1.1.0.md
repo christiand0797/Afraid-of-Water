@@ -1,16 +1,71 @@
 # Pawsitive 1.1.0
 
-What's new for the store listings ("What's new" box):
+The second iOS and Android build of Pawsitive. Both packages run the same page as
+<https://pawsitive.christiand0797.workers.dev> and use the same Worker account
+API.
 
-- New Work tab: keep every job's schedule in one week view, clock in and out,
-  log tips, see hours and earnings since your last payday, and get a nudge
-  before shifts and on paydays.
-- Money: savings goals, a hide-amounts switch, and optional bank linking.
-- Daily affirmations, surprise flowers and treats, animated places and live
-  weather in the pet's world, and a catch game you can actually steer.
-- Security: change your password, log out on every device, and an optional
-  app-lock PIN.
+## What's new
 
-Build numbers: Android versionCode 2 / versionName 1.1.0; iOS build 2 /
-version 1.1.0. Built by the "Mobile builds" GitHub workflow on every push to
-pupper-daily (artifacts: pawsitive-android, pawsitive-ios-unsigned).
+- **Work tab:** every job in one week view, clock in and out, tips, hours and
+  earnings since the last payday, a paycheck log and a CSV export.
+- **Money:** savings goals, a hide-amounts switch and optional bank linking.
+- **Inbox helper:** optional read-only Gmail/Outlook sorting into people, work,
+  bills, orders and more.
+- **More to do:** daily affirmations, surprise flowers and treats, animated
+  places, live weather in the pet's world and a steerable catch game.
+- **Security:** change password, log out on every device, optional app-lock PIN
+  and optional two-step sign-in with an authenticator app.
+
+## Android
+
+- `pawsitive-1.1.0-release.aab` — signed release bundle for Play Console
+  (package `com.christiand0797.pawsitive`, version 1.1.0, version code 2,
+  minSdk 24, targetSdk 36). Upload it in Play Console → Testing → Internal
+  testing. Later CI builds stamp the version code from the workflow run number
+  (10 + run), so every upload is newer than this one.
+- `pawsitive-1.1.0-universal.apk` — the same build as one installable APK,
+  signed with the upload key (`CN=Pawsitive`, APK Signature Scheme v2 and v3),
+  for sideloading on a test phone. Enable "install unknown apps" for the
+  browser or file manager first.
+- `pawsitive-1.1.0-debug.apk` — debug build with WebView devtools enabled.
+
+## iOS
+
+`Pawsitive-1.1.0-unsigned.xcarchive.zip` is an unsigned Xcode archive (bundle
+`com.christiand0797.pawsitive`, 1.1.0, build 10 + the workflow run number,
+iOS 15 or later, iPhone-only). It proves the project archives, but it cannot be
+uploaded to App Store Connect as it is: an App Store IPA needs an Apple
+Developer team, certificate and provisioning profile. On a Mac signed into
+Xcode:
+
+```bash
+cd mobile
+APPLE_TEAM_ID=YOURTEAMID npm run ios:export
+```
+
+That writes `ios/App/build/ipa/Pawsitive.ipa`, which can be uploaded with
+Transporter or Xcode Organizer.
+
+## Native notes
+
+- Web Push is a browser feature and does not run inside the native shells. The
+  apps hide the push controls (including the Work reminder switch) and keep
+  reminders inside the app.
+- Bank linking needs a bank sign-in window that a phone app cannot show, so the
+  native build explains that it is web-only instead of offering a button that
+  cannot work. Existing linked banks still show their balances.
+- Connecting Gmail or Outlook opens the system browser; the app refreshes the
+  inbox when you come back.
+- The two-step sign-in screen hands the `otpauth://` link to the system, so the
+  authenticator app opens directly.
+
+## Verify
+
+`SHA256SUMS` holds the SHA-256 digest of each file:
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+Store copy, privacy text, screenshots and submission steps are in
+`mobile/store/` and `mobile/README.md`.

@@ -29,6 +29,13 @@ websites.
   spending. You can unlink a bank at any time, which removes that data and
   revokes the access key with Plaid. Plaid's own privacy policy:
   https://plaid.com/legal/#end-user-privacy-policy
+- **Email (optional):** if you connect Gmail or Outlook, Pawsitive keeps an
+  encrypted read-only token and the last 30 days of sender, subject, a short
+  preview and a simple category for the sorted inbox. It cannot send, delete or
+  change mail. Disconnecting removes that mail and token, and revokes the Gmail
+  access.
+- **Two-step sign-in (optional):** an authenticator secret, encrypted at rest,
+  used only to check the 6-digit codes you type.
 - **App lock PIN (optional):** stored only on your phone, as a salted hash.
 
 ## Where it goes
@@ -40,8 +47,11 @@ Open-Meteo. Nothing is sold or shared with advertisers.
 ## Your choices
 
 - **Delete account:** Me → Delete my account and data removes the account, the
-  synced state, reminder schedule, push subscriptions and any linked bank data.
+  synced state, reminder schedule, push subscriptions, any linked bank data and
+  any connected email data.
 - **Log out on all devices:** Me → Privacy & security ends every session.
+- **Unlink a bank or disconnect email:** removes that data from Pawsitive and
+  revokes the access token with Plaid or the mail provider.
 - **Sign out:** removes the session token from the device.
 - **On-device copy:** app data stays in the phone's app storage as well; deleting
   the app removes that copy.

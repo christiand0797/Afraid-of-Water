@@ -23,7 +23,7 @@
 - **Promotional text (170):** Your pocket puppy grows while you tick off the
   small things that keep you going. Feed them by feeding yourself, play toys,
   keep streaks and let them nap while you focus.
-- **Keywords (100):** pet,self care,habits,tasks,planner,adhd,streak,calendar,medication,cycle,mood,reminders,puppy,focus
+- **Keywords (100):** pet,selfcare,habits,tasks,adhd,streak,calendar,medication,cycle,mood,reminders,puppy,work,pay,budget
 - **Description:**
 
 > Pawsitive is a tiny puppy who lives on your phone and grows by helping you
@@ -35,10 +35,14 @@
 >
 > - A pet that reacts to your real day
 > - Tasks, habits and a calendar in one place
+> - A Work tab for every job: weekly schedule, clock in and out, tips, hours
+>   and paydays, with a paycheck log
+> - Bills, budgets, who-owes-who and savings goals that fill up
 > - Medication and cycle tracking
 > - Streaks for the friends you keep meaning to text
 > - 20 themes, animated colours, outfits and a room to decorate
 > - Account sync so your pet follows you to another phone
+> - Optional app lock PIN and two-step sign-in
 >
 > Pawsitive is gentle on purpose. Miss a day and nothing is lost; your puppy is
 > just happy you came back.
@@ -48,15 +52,22 @@
 - **Age rating:** 4+ (no objectionable content, no ads, no purchases)
 - **App privacy answers:** Data linked to the user, not used for tracking:
   Identifiers → User ID (the username); User Content → planner, tasks,
-  habits, pet and style; Health & Fitness → medication and cycle entries;
-  Location → coarse, only when "Use my location" is tapped and sent to
-  Open-Meteo to return the forecast. Not used for tracking. Data is encrypted
-  in transit and can be deleted in Me → Delete my account and data.
+  habits, pet, style, jobs, shifts and hours; Health & Fitness → medication
+  and cycle entries; Financial Info → bills, budgets, savings and, only when a
+  bank is linked, balances and transactions; Emails → sender, subject and a
+  short preview, only when Gmail or Outlook is connected; Location → coarse,
+  only when "Use my location" is tapped and sent to Open-Meteo to return the
+  forecast. Not used for tracking. Data is encrypted in transit and can be
+  deleted in Me → Delete my account and data; a bank or inbox can be
+  disconnected on its own.
 - **Review notes:** An account is required to enter the app (create one on the
   first screen with any unused username and an 8+ character password). The
   native build has no phone notifications; its reminder controls are hidden
   and the copy says reminders appear inside the app. Weather asks for location
-  only when tapped.
+  only when tapped. Two-step sign-in and the app-lock PIN are optional and off
+  by default. Bank linking is invite-only (Plaid's developer terms) and is not
+  offered inside the native build; email sorting needs Gmail/Outlook to be
+  configured on the server and is read-only.
 
 ## Google Play
 
@@ -66,10 +77,14 @@
 - **App category:** Lifestyle
 - **Tags:** Self care, Habit tracker, Virtual pet
 - **Content rating:** Everyone
-- **Data safety:** Account username and app content (planner, health and cycle
-  entries) are collected, encrypted in transit, and deletable in app. Optional
-  approximate location is sent to Open-Meteo only when weather is used, to
-  return a forecast. No data is sold, used for ads, or used for tracking.
+- **Data safety:** Account username and app content (planner, tasks, jobs and
+  hours, money and health entries) are collected, encrypted in transit, and
+  deletable in app. If a bank is linked, read-only balances and transactions
+  are stored; if Gmail or Outlook is connected, sender, subject and a short
+  preview of the last 30 days are stored. Both are optional and removable in
+  the app. Optional approximate location is sent to Open-Meteo only when
+  weather is used, to return a forecast. No data is sold, used for ads, or used
+  for tracking.
 - **Health apps declaration:** Pawsitive tracks medication and menstrual-cycle
   entries for the user's own planning. It is not a medical device, does not
   diagnose, and does not provide medical advice.

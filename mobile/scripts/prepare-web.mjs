@@ -58,6 +58,12 @@ for (const re of nativeRemove) {
   html = html.replace(re, '');
 }
 
+// The Work tab's reminder switch feeds the web push scheduler, which the shells
+// never start. Keep the input (renderWork reads it) but take the promise away.
+const workRemind = '<label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="wRemind" style="width:auto"> Remind me an hour before shifts, on paydays, and to log tips</label>';
+if (!html.includes(workRemind)) throw new Error('Work reminder control missing');
+html = html.split(workRemind).join(workRemind.replace('<label class="row"', '<label class="row" style="display:none"'));
+
 const boot = `<script>
 (function () {
   var API = ${JSON.stringify(API)};
@@ -77,13 +83,14 @@ const boot = `<script>
     var a = e.target && e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (!/^(https?|sms|tel|mailto):/i.test(href)) return;
-    try {
-      if (!/^https?:/i.test(href) || new URL(href).origin !== location.origin) {
-        e.preventDefault();
-        window.__pawsExternal(a.href);
-      }
-    } catch (err) {}
+    var m = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    if (!m) return;
+    var scheme = m[1].toLowerCase();
+    if (scheme === 'http' || scheme === 'https') {
+      try { if (new URL(href, location.href).origin === location.origin) return; } catch (err) { return; }
+    } else if (scheme === 'javascript' || scheme === 'data' || scheme === 'blob') return;
+    e.preventDefault();
+    window.__pawsExternal(a.href);
   }, true);
   document.addEventListener('DOMContentLoaded', function () {
     var P = (window.Capacitor && window.Capacitor.Plugins) || {};

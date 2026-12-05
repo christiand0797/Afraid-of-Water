@@ -1,6 +1,6 @@
 // ===== Inbox helper: Gmail / Outlook, read-only, sorted into simple groups =====
 const MCAT=[['all','📬 All'],['personal','💌 People'],['work','💼 Work'],['bills','🧾 Bills'],['orders','📦 Orders'],['plans','📅 Plans'],['social','📱 Social'],['security','🔐 Codes'],['updates','🔔 Updates'],['promos','🏷️ Promos']];
-let MAIL=null,mF={cat:'all',sender:'',unread:false,q:'',view:'list',acct:''};
+let MAIL=null,mF={cat:'all',sender:'',unread:false,q:'',view:'list',acct:''},mailPending=false;
 async function mailLoad(force){try{MAIL=await(force?api('mail/sync',{}):api('mail/status'))}catch(x){MAIL=MAIL||{on:{},accounts:[],msgs:[]};if(force)toast(x.msg||'Could not refresh email')}renderMail()}
 function mailFiltered(){const q=mF.q.toLowerCase();return(MAIL?.msgs||[]).filter(m=>(mF.cat==='all'||m.cat===mF.cat)&&(!mF.sender||m.from_addr===mF.sender)&&(!mF.unread||m.unread)&&(!mF.acct||m.acct===mF.acct)&&(!q||(m.subject+' '+m.from_name+' '+m.from_addr+' '+m.snippet).toLowerCase().includes(q)))}
 function mailWhen(t){const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
@@ -9,7 +9,7 @@ function renderMail(){const el=$('mailBox');if(!el)return;const M=MAIL;
  const on=M.on||{},accts=M.accounts||[];
  const conn=`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${on.google?'<button class="mini" data-mailadd="google">＋ Gmail</button>':''}${on.microsoft?'<button class="mini" data-mailadd="microsoft">＋ Outlook / Hotmail</button>':''}${accts.length?'<button class="mini" id="mailSync">↻ Refresh</button>':''}</div>`;
  if(!on.google&&!on.microsoft&&!accts.length){el.innerHTML='<p class="mute">Email sorting isn\'t switched on for this app yet. When it is, you can connect Gmail or Outlook here and see mail grouped by people, work, bills, orders, social and more.</p>';return}
- if(!accts.length){el.innerHTML='<p class="mute" style="margin:4px 0">Connect your email and Pawsitive sorts the last 30 days into simple groups. Read-only: it can\'t send, delete or change anything, and only sees sender, subject and a short preview.</p>'+conn;return}
+ if(!accts.length){el.innerHTML='<p class="mute" style="margin:4px 0">Connect your email and Pawsitive sorts the last 30 days into simple groups. Read-only: it can\'t send, delete or change anything, and only sees sender, subject and a short preview.</p>'+conn+(window.__PAWS_NATIVE__?'<p class="mute" style="font-size:12px">Connecting opens your browser. Finish there, come back here and tap Refresh.</p>':'');return}
  const all=M.msgs||[],cnt=c=>c==='all'?all.length:all.filter(m=>m.cat===c).length,unread=all.filter(m=>m.unread).length;
  const senders={};for(const m of all.filter(m=>mF.cat==='all'||m.cat===mF.cat)){const k=m.from_addr;(senders[k]=senders[k]||{n:0,u:0,name:m.from_name||m.from_addr,addr:k}).n++;if(m.unread)senders[k].u++}
  const top=Object.values(senders).sort((a,b)=>b.n-a.n);const L=mailFiltered();
@@ -28,7 +28,7 @@ function renderMail(){const el=$('mailBox');if(!el)return;const M=MAIL;
 function mailHome(){const c=$('mailHomeChip');if(!c)return;const all=MAIL?.msgs||[];if(!(MAIL?.accounts||[]).length){c.hidden=true;return}
  const u=all.filter(m=>m.unread),by=k=>u.filter(m=>m.cat===k).length;c.hidden=false;c.innerHTML=`📬 ${u.length} unread${by('personal')?` · 💌 ${by('personal')} people`:''}${by('bills')?` · 🧾 ${by('bills')} bills`:''}${by('work')?` · 💼 ${by('work')} work`:''}`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mailadd],[data-mailrm],[data-mcat],[data-mview],[data-msender],#mailSync,#mailUnread,#mailHomeChip');if(!b)return;const d=b.dataset;
- if(d.mailadd){try{const r=await api('mail/start',{provider:d.mailadd});(window.__pawsExternal||((u)=>location.href=u))(r.url)}catch(x){toast(x.msg||'Could not start')}}
+ if(d.mailadd){try{const r=await api('mail/start',{provider:d.mailadd});if(window.__PAWS_NATIVE__){mailPending=true;toast('Finish connecting in your browser, then come back')}(window.__pawsExternal||((u)=>location.href=u))(r.url)}catch(x){toast(x.msg||'Could not start')}}
  else if(d.mailrm){if(!confirm('Disconnect this email? Its sorted messages are removed from Pawsitive (your real mail is untouched).'))return;try{MAIL=await api('mail/remove',{id:d.mailrm});renderMail();toast('Disconnected')}catch{toast('Could not disconnect')}}
  else if(d.mcat){mF.cat=d.mcat;mF.sender='';renderMail()}
  else if(d.mview){mF.view=d.mview;renderMail()}
@@ -38,3 +38,4 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-mail
  else if(b.id==='mailHomeChip'){go('friends');setTimeout(()=>$('mailCard')?.scrollIntoView({behavior:'smooth'}),150)}});
 (function(){try{const q=new URLSearchParams(location.search),r=q.get('mail');if(!r)return;history.replaceState(null,'',location.pathname);setTimeout(()=>{go('friends');toast({ok:'Email connected 📬 sorting your inbox…',cancelled:'Email connection cancelled',norefresh:'Please try connecting again',toomany:'You can connect up to 5 inboxes'}[r]||'Could not connect email. Try again.');mailLoad(r==='ok')},600)}catch{}})();
 setTimeout(()=>{if(typeof TOK!=='undefined'&&TOK)mailLoad(false)},2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mailPending){mailPending=false;toast('Checking your inbox…');mailLoad(true)}});
