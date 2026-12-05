@@ -7,7 +7,7 @@
 - **Primary category:** Lifestyle
 - **Secondary category:** Productivity
 - **Support URL:** https://github.com/christiand0797/Afraid-of-Water/issues
-- **Privacy policy URL:** https://github.com/christiand0797/Afraid-of-Water/blob/3663c17edc55a3d72204fb3e4a7a922a73f9c6f5/mobile/store/privacy.md
+- **Privacy policy URL:** https://github.com/christiand0797/Afraid-of-Water/blob/4024285fa87cc3c1561a83575b1d73bda3460a6f/mobile/store/privacy.md
   (pinned to the source commit so the policy cannot change under the listing;
   update this URL if the policy changes)
 - **Copyright:** © 2026 Christian D.
