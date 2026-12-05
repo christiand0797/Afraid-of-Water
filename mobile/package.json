@@ -11,7 +11,7 @@
     "assets": "capacitor-assets generate",
     "build:android": "npm run sync:android && cd android && ./gradlew bundleRelease",
     "build:android:debug": "npm run sync:android && cd android && ./gradlew assembleDebug",
-    "build:ios": "npm run sync:ios && cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -archivePath build/Pawsitive.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
+    "build:ios": "npm run sync:ios && cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -archivePath build/Pawsitive.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
   },
   "engines": {
     "node": ">=22"
