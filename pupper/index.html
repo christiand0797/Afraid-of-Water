@@ -215,15 +215,13 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
       <div class="meter"><b>Happy <span id="mj"></span></b><div class="bar"><i id="bj" class="accentbar"></i></div></div>
       <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#8a9a5b"></i></div></div>
     </div>
+    <div class="lab" style="margin-top:12px">Toy box <span class="mute" style="font-weight:600" id="toySum"></span></div>
+    <p class="mute" style="margin:2px 0 6px">Tap a toy to play. The first three plays each day earn a bone.</p>
+    <div class="toys" id="toyBox"></div>
     <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; wardrobe ✨</button></div>
     <p class="mute" style="margin:12px 0 0">Tricks (more unlock as your pet grows):</p>
     <div class="chips" id="tricks"></div>
     <button class="pri" id="catchBtn" style="width:100%;margin-top:12px">Play catch 🦴</button>
-  </div>
-  <div class="card">
-    <div class="row"><h3 class="grow" style="font-size:20px">Toy box</h3><span class="mute" id="toySum"></span></div>
-    <p class="mute" style="margin:2px 0 10px">Tap a toy and they'll play. Toys never run out; the first three plays each day earn a bone.</p>
-    <div class="toys" id="toyBox"></div>
   </div>
   <div class="card" id="lowCard" hidden>
     <h3 style="font-size:20px">Low battery day 🪫</h3>
@@ -819,7 +817,7 @@ const PERS={playful:{n:'Playful',acts:['hop','zoom','spin','dance','tilt','wave'
  goofy:{n:'Goofy',acts:['tongue','shake','roll','zoom','spin','tongue'],likes:'bubbles, silly faces and stealing socks',lines:['I tried to catch my tail again. So close!','Blep.','I ate a leaf. No regrets.']},
  brave:{n:'Brave',acts:['sniff','wave','hop','ears','sniff'],likes:'adventures, sniffing everything and guarding the door',lines:["I'll guard you while you tackle that quest!",'No task is too scary for us.','Reporting for duty!']}};
 const TRICKS=[['sit','Sit',0],['wave','High five',1],['spin','Spin',1],['shake','Shake off',2],['roll','Roll over',2],['dance','Dance',3],['zoom','Zoomies',4]];
-const TOYS=[['ball','Ball','🎾','zoom','pop','Ball! BALL! *zoom*'],['frisbee','Frisbee','🥏','hop','pop','So high! Caught it!'],['rope','Rope','🪢','shake','swipe','Grrr… tug tug!'],['duck','Squeaky','🦆','tongue','pop','Squeak squeak squeak!'],['yarn','Yarn','🧶','spin','tap','*tangles* … worth it'],['bubbles','Bubbles','🫧','dance','sparkle','Pop pop pop!']];
+const TOYS=[['ball','Ball','🎾','zoom','pop','Ball! BALL! *zoom*',8],['frisbee','Frisbee','🥏','hop','pop','So high! Caught it!',7],['rope','Rope','🪢','shake','swipe','Grrr… tug tug!',6],['duck','Squeaky','🦆','tongue','pop','Squeak squeak squeak!',7],['yarn','Yarn','🧶','spin','tap','*tangles* … worth it',6],['bubbles','Bubbles','🫧','dance','sparkle','Pop pop pop!',8]];
 const DUR={hop:700,spin:900,roll:1100,tilt:1600,zoom:1800,dance:2100,shake:1000,wave:1400,sit:1600,sniff:1200,ears:1200,love:1600,yawn:1800,tongue:1800};
 const LVL=['Tiny baby','Little one','Playful pal','Brave buddy','Good buddy','Best buddy','Legend'];
 const SHOP=[
@@ -1367,12 +1365,12 @@ $('play').onclick=()=>{if(Date.now()-S.pup.played<20*6e4){act('yawn',1);sfx('tog
 $('toyBox').innerHTML=TOYS.map(([k,n,e])=>`<button class="toy" data-toy="${k}" aria-label="${n}"><i>${e}</i>${n}</button>`).join('');
 let toyAt=0;
 function flyToy(e){const b=$('pupbox');if(!b)return;const s=document.createElement('span');s.className='toyfly';s.textContent=e;b.appendChild(s);setTimeout(()=>s.remove(),950)}
+function playAct(a){const pb=$('pupbox');if(mood()==='sleep')return;if(busy){clearTimeout(busy);busy=0;[...pb.classList].filter(c=>c.startsWith('a-')).forEach(c=>pb.classList.remove(c))}act(a)}
 function playToy(id){const t=TOYS.find(x=>x[0]===id);if(!t)return;const now=Date.now();if(now-toyAt<2500){sfx('toggle');return toast('One more second to pounce!')}
- if(mood()==='sleep'){sfx('toggle');return toast(`${S.pup.name} is asleep. Toys can wait.`)}
- toyAt=now;S.pup.joy=Math.min(100,S.pup.joy+7);const d=day();if(S.toys.day!==d){S.toys.day=d;S.toys.n=0}
+ toyAt=now;const sleep=mood()==='sleep';S.pup.joy=Math.min(100,S.pup.joy+(t[6]||7));const d=day();if(S.toys.day!==d){S.toys.day=d;S.toys.n=0}
  let b=0;if(S.toys.n<3){S.toys.n++;S.bones++;b=1}
- sfx(t[4]);act(t[3]);flyToy(t[2]);hearts(2);if(b)setTimeout(()=>sfx('coin'),260);
- toast(t[5]+(b?' · +1🦴':''));save();render()}
+ sfx(t[4]);playAct(t[3]);flyToy(t[2]);hearts(2);if(b)setTimeout(()=>sfx('coin'),260);
+ toast(t[5]+(b?' · +1🦴':'')+(sleep?' · quiet play 💤':''));save();render()}
 $('oneThing').onclick=()=>{sfx('sparkle');toast(pick(['Drink some water 💧','Stretch for 30 seconds','Open a window or step outside','Eat a snack','Wash your face','Text someone "hi"','Lie down and pet the puppy (tap them!)']))};
 
 // ---- lists ----
@@ -1605,7 +1603,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-
  else if(d.flow||d.sym){const L=S.cycle.logs[day()]=S.cycle.logs[day()]||{flow:'',sym:[]};if(d.flow)L.flow=L.flow===d.flow?'':d.flow;else L.sym=L.sym.includes(d.sym)?L.sym.filter(x=>x!==d.sym):[...L.sym,d.sym];save();renderCycle()}
  else if(d.cdel){S.cycle.starts=S.cycle.starts.filter(s=>s.d!==d.cdel);save();render()}});
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}},{once:true});
-function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];$('now').textContent=n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(nx?` · next: ${nx.e.t} ${fmtT(nx.e.time)}`:'')}
+function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];const ts=$('toySum');if(ts){const tt=`${S.toys.day===day()?S.toys.n:0}/3 toy bones today`;if(ts.textContent!==tt)ts.textContent=tt}
+$('now').textContent=n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(nx?` · next: ${nx.e.t} ${fmtT(nx.e.time)}`:'')}
 setInterval(clockTick,1000);setInterval(()=>{checkAlarms();pruneFired()},5000);
 
 
