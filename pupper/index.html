@@ -155,8 +155,9 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
       <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#8a9a5b"></i></div></div>
     </div>
     <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; room ✨</button></div>
-    <p class="mute" style="margin:12px 0 0">Tricks (more unlock as your pup grows):</p>
+    <p class="mute" style="margin:12px 0 0">Tricks (more unlock as your pet grows):</p>
     <div class="chips" id="tricks"></div>
+    <button class="pri" id="catchBtn" style="width:100%;margin-top:12px">Play catch 🦴</button>
   </div>
   <div class="card" id="lowCard" hidden>
     <h3 style="font-size:20px">Low battery day 🪫</h3>
@@ -210,6 +211,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <p class="mute" style="margin:4px 0 10px">Big scary task? Add it, then tap ✨ Tiny steps and it gets broken into baby steps.</p>
     <form id="addTask"><input id="taskIn" placeholder="What needs doing?" autocomplete="off" maxlength="140">
     <div class="seg" id="sizeSeg"><button type="button" data-s="1" class="on">Tiny · 5🦴</button><button type="button" data-s="2">Medium · 10🦴</button><button type="button" data-s="3">Big · 20🦴</button></div>
+    <div class="seg" id="whenSeg"><button type="button" data-w="today" class="on">For today</button><button type="button" data-w="later">Someday</button></div>
     <button class="pri" style="width:100%">Add quest</button></form>
   </div>
   <div class="card"><div id="taskList"></div></div>
@@ -362,7 +364,8 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <div id="medList"></div>
     <form id="addMed" style="margin-top:12px">
       <div class="grid2"><label>Medication<input id="mN" placeholder="Name" maxlength="40" required></label><label>Dose<input id="mD" placeholder="e.g. 1 pill" maxlength="30"></label>
-      <label>Time<input type="time" id="mT1" value="09:00" required></label><label>2nd time (optional)<input type="time" id="mT2"></label></div>
+      <label>Time<input type="time" id="mT1" value="09:00" required></label><label>2nd time (optional)<input type="time" id="mT2"></label>
+      <label style="grid-column:1/-1">Pills left (optional, for refill reminders)<input type="number" id="mLeft" min="0" max="999" inputmode="numeric"></label></div>
       <button class="pri" style="width:100%;margin-top:10px">Add medication</button>
     </form>
   </div>
@@ -420,6 +423,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <div class="lab">Look</div><div class="seg" id="g-style"></div>
     <div class="lab">Font</div><div class="seg" id="g-font"></div>
     <div class="lab">Roundness</div><input type="range" id="round" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
+    <div class="lab">Text size</div><div class="seg" id="g-size"></div>
     <div class="lab">Light or dark</div><div class="seg" id="g-scheme"></div>
     <div class="lab">Pet sounds</div><div class="seg" id="g-sound"></div>
   </div>
@@ -447,6 +451,16 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   <button data-v="me"><i>⚙️</i>Me</button>
 </nav>
 <div class="toast" id="toast"></div>
+<style>
+.game{position:fixed;inset:0;z-index:25;background:linear-gradient(var(--sky) 72%,var(--grass) 72%);overflow:hidden;touch-action:manipulation}
+.gpet{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:150px;height:150px;transform:translateX(-50%);pointer-events:none}.gpet svg{width:100%;height:100%;overflow:visible}
+.game[hidden]{display:none}.ghud{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;font:800 22px var(--hfont),sans-serif;color:var(--ink)}
+.treat{position:absolute;top:-60px;font-size:40px;background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:56px;min-width:56px;animation:drop linear forwards}
+@keyframes drop{to{transform:translateY(calc(100vh + 80px)) rotate(200deg)}}
+.gdone{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--card);padding:20px;border-radius:20px;width:min(320px,86vw);text-align:center}.gdone[hidden]{display:none}
+</style>
+<div class="game" id="game" hidden><div class="ghud"><span>🦴 <span id="gScore">0</span></span><span>⏱ <span id="gTime">15</span></span></div><p style="position:absolute;top:calc(56px + env(safe-area-inset-top));width:100%;text-align:center;font-weight:800;margin:0">Tap the treats!</p><div class="gpet m-happy" id="gPet"></div><div id="gArea" style="position:absolute;inset:0"></div>
+<div class="gdone" id="gDone" hidden><h2 style="font-size:24px">Time's up!</h2><p id="gDoneT"></p><button class="pri" id="gClose" style="width:100%">Yay!</button></div></div>
 <div class="undo" id="undo" hidden><span id="undoT"></span><button id="undoB">Undo</button></div>
 
 <script>
@@ -516,7 +530,7 @@ const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8
 const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask'],['muzzle','Dark muzzle'],['blaze','White blaze']],
  coat:[['short','Short'],['fluffy','Fluffy'],['curly','Curly'],['long','Long & silky'],['teddy','Teddy cut']],
  tail:[['curly','Curly'],['fluffy','Fluffy'],['stubby','Stubby']],bg:[['auto','Auto day/night'],['meadow','Meadow'],['beach','Beach'],['room','Cozy room'],['snow','Snowy'],['night','Starry night']],
- style:[['pixel','Pixel handheld'],['smooth','Smooth']],font:[['pixel','Pixel'],['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
+ style:[['pixel','Pixel handheld'],['smooth','Smooth']],size:[['n','Normal'],['l','Large'],['xl','Extra large']],font:[['pixel','Pixel'],['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
 const FONTS={pixel:['"Pixelify Sans"','"Pixelify Sans"'],friendly:['Nunito','"Baloo 2"'],bubbly:['Fredoka','Fredoka'],hand:['"Patrick Hand"','"Patrick Hand"'],clean:['system-ui','system-ui']};
 const THEMES=[{id:'earth',n:'Terracotta & sage',a:'#c2683d',sky:'#c9d8c5',g:'#8a9a5b',bg:'#f6efe6'},{id:'canyon',n:'Red canyon',a:'#b3472f',sky:'#f2cfae',g:'#a8693f',bg:'#fbf1e7'},
  {id:'desert',n:'Desert sand',a:'#b5653a',sky:'#f0dcc0',g:'#c9a66b',bg:'#faf3e8'},{id:'forest',n:'Forest moss',a:'#5f7f4a',sky:'#d3dfc9',g:'#6b8f4e',bg:'#f3f4ec'},
@@ -717,7 +731,7 @@ function reward(b,xp,msg){const l0=level();S.bones+=b;S.pup.xp+=xp;S.pup.joy=Mat
 const SZ={1:['Tiny',5],2:['Medium',10],3:['Big',20]};
 
 // ---- theme ----
-function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],r=document.documentElement.style;
+function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],r=document.documentElement.style;const z={n:'',l:'1.12',xl:'1.25'}[T.size||'n'];document.querySelector('main').style.zoom=z;
  r.setProperty('--coral',T.accent||th.a);r.setProperty('--sky',th.sky);r.setProperty('--grass',th.g);
  r.setProperty('--bg',th.dark?th.bg:`light-dark(${th.bg},#1b1a16)`);
  document.body.classList.toggle('pixel',T.style!=='smooth');const f=FONTS[T.font]||FONTS.friendly;r.setProperty('--font',f[0]);r.setProperty('--hfont',f[1]);r.setProperty('--r',T.round+'px');
@@ -761,7 +775,7 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
  const SC={head:'Hats',face:'Glasses',neck:'Neck',body:'Outfits',back:'Capes & wings'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  $('shop').innerHTML=SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
- $('g-bg').innerHTML=segHTML('bg',T.bg);$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'pixel');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('g-sound').innerHTML=segHTML('sound',T.sound);
+ $('g-bg').innerHTML=segHTML('bg',T.bg);$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'pixel');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('g-sound').innerHTML=segHTML('sound',T.sound);
  $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
  $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round}
 function render(){decay();const p=S.pup,lv=level();
@@ -771,11 +785,12 @@ function render(){decay();const p=S.pup,lv=level();
  const pc=lv>=LVL.length-1?100:(p.xp-have(lv))/(need(lv)-have(lv))*100;$('bx').style.width=pc+'%';$('mx').textContent=lv>=LVL.length-1?'max!':Math.round(pc)+'%';
  $('tricks').innerHTML=TRICKS.map(([k,n,l])=>`<button class="chip" data-trick="${k}" ${lv<l?'disabled':''}>${lv<l?'🔒 ':''}${n}</button>`).join('');
  const open=S.tasks.filter(t=>!t.done),tm=S.moods[day()],low=tm&&tm.v<=2;$('lowCard').hidden=!low;
- const show=(low?open.filter(t=>t.s===1):open).slice(0,3);
+ const todayOpen=open.filter(t=>!t.later),show=(low?todayOpen.filter(t=>t.s===1):todayOpen).slice(0,3);
  $('homeTasks').innerHTML=show.length?show.map(taskHTML).join(''):`<p class="mute">${open.length?"Only tiny ones on low days. You're doing enough.":'All clear! Add a quest or just enjoy the moment.'}</p>`;
  $('homeHabits').innerHTML=S.habits.map(h=>habitHTML(h)).join('');
- const sorted=[...open,...S.tasks.filter(t=>t.done&&t.doneOn===day())];
- $('taskList').innerHTML=sorted.length?sorted.map(taskHTML).join(''):'<p class="mute">No quests yet. Add one above. Tiny is perfect.</p>';
+ const sorted=[...todayOpen,...S.tasks.filter(t=>t.done&&t.doneOn===day())],later=open.filter(t=>t.later);
+ $('taskList').innerHTML=(sorted.length?sorted.map(taskHTML).join(''):'<p class="mute">Nothing for today. Add one above, or pull something from Someday. Tiny is perfect.</p>')
+  +(later.length?`<details style="margin-top:10px" ${later.length<=3?'open':''}><summary style="cursor:pointer;font-weight:800">Someday (${later.length})</summary>${later.map(t=>`<div class="task"><div class="grow t" data-rename="task:${t.id}">${esc(t.t)}</div><button class="mini" data-today="${t.id}">→ Today</button><button class="mini" data-del="${t.id}" aria-label="Remove">✕</button></div>`).join('')}</details>`:'');
  $('dumpList').innerHTML=S.dump.map(d=>`<div class="task"><div class="grow t" style="font-weight:600">${esc(d.t)}</div><button class="mini" data-dq="${d.id}">→ Quest</button><button class="mini" data-dd="${d.id}" aria-label="Delete">✕</button></div>`).join('');
  $('habitList').innerHTML=S.habits.map(h=>habitHTML(h,true)).join('');
  const F=['😞','😕','😐','🙂','😄'];$('moods').innerHTML=F.map((f,i)=>`<button data-mood="${i+1}" class="${tm&&tm.v==i+1?'on':''}" aria-label="Mood ${i+1} of 5">${f}</button>`).join('');
@@ -815,7 +830,7 @@ $('oneThing').onclick=()=>toast(pick(['Drink some water 💧','Stretch for 30 se
 // ---- lists ----
 let size=1;
 $('sizeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.s;[...$('sizeSeg').children].forEach(x=>x.classList.toggle('on',x===b))};
-$('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if(!t)return;S.tasks.unshift({id:uid(),t,s:size,done:false,steps:[]});$('taskIn').value='';save();render()};
+$('addTask').onsubmit=e=>{e.preventDefault();const t=$('taskIn').value.trim();if(!t)return;S.tasks.unshift({id:uid(),t,s:size,done:false,steps:[],later:when==='later'});$('taskIn').value='';save();render()};
 $('addDump').onsubmit=e=>{e.preventDefault();const t=$('dumpIn').value.trim();if(!t)return;S.dump.unshift({id:uid(),t});$('dumpIn').value='';save();render()};
 $('addHabit').onsubmit=e=>{e.preventDefault();const t=$('habitIn').value.trim();if(!t)return;S.habits.push({id:uid(),t,days:{}});$('habitIn').value='';save();render()};
 
@@ -962,11 +977,11 @@ function medChart(md){const W=340,H=170,L=30,B=22,T=8,N=14,cw=(W-L-6)/N,Y=h=>T+(
  return s+`</svg><p class="mute" style="margin:2px 0 0">Taken on ${days} of the last 14 days. Each dot is a logged dose (by time of day); dashed lines are the scheduled times.</p>`}
 function medStatus(md){return md.times.map(tm=>{const t=doseTime(tm),tk=md.log.find(ts=>Math.abs(ts-t)<3*36e5);
  return `<span class="tag" style="${tk?'background:#c9f0d5;color:#155c2e':''}">${fmtT(tm)} · ${tk?'✓ '+new Date(tk).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):Date.now()>t?'due':'later'}</span>`}).join('')}
-function renderMeds(){$('medList').innerHTML=S.meds.length?S.meds.map(md=>`<div class="med"><div class="row"><div class="grow"><b style="font-size:17px">${esc(md.name)}</b> <span class="mute">${esc(md.dose||'')}</span><div>${medStatus(md)}</div></div><button class="pri" data-take="${md.id}">Took it ✓</button></div>
+function renderMeds(){$('medList').innerHTML=S.meds.length?S.meds.map(md=>`<div class="med"><div class="row"><div class="grow"><b style="font-size:17px">${esc(md.name)}</b> <span class="mute">${esc(md.dose||'')}</span><div>${medStatus(md)}${md.left!=null?`<span class="tag" data-left="${md.id}" style="cursor:pointer;${md.left<=7?'background:#ffe1c2;color:#8a4a10':''}">${md.left<=7?'⚠️ Refill soon · ':''}${md.left} left</span>`:`<span class="tag" data-left="${md.id}" style="cursor:pointer">+ track pills</span>`}</div></div><button class="pri" data-take="${md.id}">Took it ✓</button></div>
  <div class="row" style="gap:6px;margin-top:6px"><button class="mini" data-undo="${md.id}">Undo last</button><button class="mini" data-mics="${md.id}">📲 iPhone alarm</button><button class="mini" data-mdel="${md.id}">Remove</button></div>${medChart(md)}</div>`).join(''):'<p class="mute">No medications added yet.</p>'}
 $('addMed').onsubmit=e=>{e.preventDefault();const times=[$('mT1').value,$('mT2').value].filter(Boolean).sort();if(!times.length)return;
- S.meds.push({id:uid(),name:$('mN').value.trim(),dose:$('mD').value.trim(),times,log:[]});$('mN').value='';$('mD').value='';$('mT2').value='';toast('Medication added');save();render()};
-function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());S.stats.meds++;logDay('m');md.log=md.log.slice(-500);reward(4,3,`${md.name} logged`)}
+ S.meds.push({id:uid(),name:$('mN').value.trim(),dose:$('mD').value.trim(),times,log:[],left:$('mLeft').value===''?null:Math.max(0,parseInt($('mLeft').value,10)||0)});$('mLeft').value='';$('mN').value='';$('mD').value='';$('mT2').value='';toast('Medication added');save();render()};
+function takeMed(id){const md=S.meds.find(x=>x.id===id);if(!md)return;md.log.push(Date.now());S.stats.meds++;if(md.left!=null&&md.left>0){md.left--;if(md.left===7||md.left===3)setTimeout(()=>toast(`Only ${md.left} ${md.name} left. Time to refill soon 💊`),1500)}logDay('m');md.log=md.log.slice(-500);reward(4,3,`${md.name} logged`)}
 
 // ===== iPhone calendar export (.ics) =====
 const icsEsc=x=>String(x).replace(/[\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
@@ -1016,7 +1031,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  $('homeUp').innerHTML=(parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();setTimeout(checkStickers,600)}
+function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();catchUI();setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
@@ -1060,6 +1075,22 @@ function renderRecap(){const wd=new Date().getDay(),wk=addD(day(),-((wd+6)%7));c
  <p style="margin:10px 0 0">${w.mood?`Average mood ${F[Math.round(w.mood)-1]}. `:''}${wins.length>=3?'Look at everything you did. That counts, even on the hard days. 💛':'Every little thing you did this week counts. New week, fresh start. 💛'}</p>`;
  $('recapX').onclick=()=>{S.recapSeen=wk;save();c.hidden=true}}
 const CHAT={cat:['*purrs* You are doing better than you think.','I knocked a pen off the table. Your turn to do one tiny thing!','*slow blink* That means I love you.'],bunny:['*happy hop* Tiny steps count!','Nose wiggle of approval for you.','Let\'s nibble at one small task.'],bird:['Tweet tweet! One small thing?','I sang you a song. Now a sip of water?','Chirp! You\'ve got this.'],raccoon:['I found a snack. Can you find one tiny task?','Let\'s rummage through your to-do list together!','Sneaky plan: do the easiest thing first.'],fox:['Sly plan: start with the easiest thing.','*fluffy tail swish* Proud of you.','Clever you, showing up today.'],hamster:['*stuffs cheeks* Fueling up to cheer you on!','Wheel time! Want to do one tiny thing?','Tiny steps, tiny paws. We\'ve got this.']};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-left],[data-today]');if(!b)return;
+ if(b.dataset.today){const t=S.tasks.find(x=>x.id===b.dataset.today);if(t){t.later=false;toast('Moved to today');save();render()}return}
+ const md=S.meds.find(x=>x.id===b.dataset.left);if(!md)return;const v=prompt(`How many ${md.name} do you have left? (leave empty to stop tracking)`,md.left??'');if(v===null)return;
+ md.left=v.trim()===''?null:Math.max(0,parseInt(v,10)||0);save();render()});
+let when='today';$('whenSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;when=b.dataset.w;[...$('whenSeg').children].forEach(x=>x.classList.toggle('on',x===b))};
+// ===== D. treat catch mini-game =====
+function catchUI(){const left=3-((S.games||{})[day()]||0);$('catchBtn').textContent=left>0?`Play catch 🦴 (${left} left today)`:'Catch is resting until tomorrow 💤';$('catchBtn').disabled=left<=0}
+$('catchBtn').onclick=()=>{S.games=S.games||{};if((S.games[day()]||0)>=3)return;S.games={[day()]:(S.games[day()]||0)+1};save();catchUI();
+ const ov=$('game');ov.hidden=false;const gp=$('gPet');pupVars(gp);gp.innerHTML=pupSVG();let caught=0,time=15,alive=true;const area=$('gArea');area.innerHTML='';$('gScore').textContent='0';$('gTime').textContent=time;
+ const spawn=()=>{if(!alive)return;const t=document.createElement('button');t.className='treat';t.textContent=pick(['🦴','🍖','🧀','🥕','🍪']);t.style.left=(5+Math.random()*80)+'%';t.style.animationDuration=(2.2+Math.random()*1.5)+'s';
+  t.onclick=()=>{if(!alive)return;caught++;$('gScore').textContent=caught;t.remove();tone(700+caught*40,1100+caught*40,.07)};t.addEventListener('animationend',()=>t.remove());area.appendChild(t);setTimeout(spawn,450+Math.random()*350)};spawn();
+ const iv=setInterval(()=>{time--;$('gTime').textContent=time;if(time<=0){clearInterval(iv);alive=false;area.innerHTML='';const b=Math.min(12,caught);
+  $('gDone').hidden=false;$('gDoneT').textContent=caught?`You caught ${caught}! ${S.pup.name} shares ${b} bones with you 🦴`:`${S.pup.name} had fun anyway!`;S.bones+=b;S.pup.joy=Math.min(100,S.pup.joy+15);save()}},1000)};
+$('gClose').onclick=()=>{$('game').hidden=true;$('gDone').hidden=true;render();setTimeout(()=>act('dance'),300)};
+// ===== E. December surprise =====
+if(new Date().getMonth()===11&&!S.pup.owned.includes('santa')&&S.xmas!==new Date().getFullYear()){setTimeout(()=>{S.xmas=new Date().getFullYear();S.pup.owned.push('santa');save();toast('Happy holidays! A free Santa hat is in Style 🎅')},3500)}
 // ===== organize into tabs =====
 (function(){const pup=document.createElement('section');pup.className='view';pup.id='v-pup';const st=$('v-studio');st.before(pup);
  const petCard=$('pname').closest('.card');pup.append(petCard);
