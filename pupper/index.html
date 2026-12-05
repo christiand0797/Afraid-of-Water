@@ -29,7 +29,7 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
 .row{display:flex;gap:10px;align-items:center}.grow{flex:1}.mute{color:var(--mute);font-size:14px}
 .pri{background:var(--coral-bg);color:var(--on-coral)}.gold{background:var(--gold);color:#3b2a00}
 .view{display:none}.view.on{display:block;animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fxsp span{opacity:.5}.fxsp .bub{display:none}body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after{display:none}body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){box-shadow:0 0 0 3px color-mix(in srgb,var(--coral-line) 45%,transparent)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Pixel handheld look */
 body.pixel{--r:3px}
 body.pixel .card,body.pixel .bubble,body.pixel .item,body.pixel .abox,body.pixel .auth .box{border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
@@ -631,13 +631,14 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 @keyframes fxTw{0%,100%{opacity:0;transform:translateY(8px) scale(.7) rotate(0)}50%{opacity:.95;transform:translateY(-6px) scale(1.1) rotate(20deg)}}
 @keyframes fxBub{to{transform:translateY(-112vh) scale(1.06)}}
 @keyframes fxHue{to{background-position:300% 0}}
-@keyframes fxSheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
-@keyframes fxPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--coral-line) 60%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--coral-line) 0%,transparent)}}
+@keyframes fxSheen{0%{background-position:-150% 0}55%,100%{background-position:250% 0}}
+@keyframes fxPulse{0%,100%{opacity:0;transform:scale(.98)}50%{opacity:.8;transform:scale(1.03)}}
 body.fx-rainbow{--fx-rb:linear-gradient(90deg,#ff8a80,#ffd36e,#a8e07a,#6ee0d8,#7aa8ff,#d18aff,#ff8a80);--coral-bg:var(--fx-rb);--on-coral:#241d16}
 body.fx-rainbow :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on,.mbar i){background:var(--fx-rb);background-size:300% 100%;animation:fxHue 8s linear infinite}
-body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){position:relative;overflow:hidden}
-body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--on-coral) 55%,transparent) 50%,transparent 65%);transform:translateX(-130%);animation:fxSheen 3.4s ease-in-out infinite;pointer-events:none}
-body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){animation:fxPulse 2.8s ease-in-out infinite}
+body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){background-image:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--on-coral) 45%,transparent) 50%,transparent 65%);background-size:250% 100%;background-repeat:no-repeat;animation:fxSheen 3.4s ease-in-out infinite}
+body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on){position:relative}
+body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on)::before{content:'';position:absolute;inset:-3px;border-radius:inherit;box-shadow:0 0 0 3px color-mix(in srgb,var(--coral-line) 60%,transparent);opacity:0;animation:fxPulse 2.8s ease-in-out infinite;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.fxsp span{opacity:.55}.fxsp .bub{display:none}body.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.on){background-image:none}body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on)::before{opacity:.7;transform:none}}
 
 </style>
 <nav class="tabs" id="tabs">
@@ -1228,7 +1229,8 @@ function inkFor(x){const L=lumC(hex6(x));return 1.05/(L+.05)>=((L+.05)/(.0132+.0
 function mixHex(a,b,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
 function fitInk(x,ink){const hex=hex6(x),ik=ink==='#fff'?'#ffffff':'#241d16',tgt=ik==='#ffffff'?'#000000':'#ffffff';let c=hex;for(let i=1;i<=10&&contrastC(c,ik)<4.5;i++)c=mixHex(hex,tgt,i/10);return c}
 function fitContrast(x,against,ratio){const hex=hex6(x),base=hex6(against),tgt=lumC(base)>.5?'#000000':'#ffffff';let c=hex;for(let i=1;i<=10&&contrastC(c,base)<ratio;i++)c=mixHex(hex,tgt,i/10);if(contrastC(c,base)>=ratio)return c;return contrastC(tgt,base)>=ratio?tgt:hex}
-function paintFx(fx){document.body.classList.remove('fx-rainbow','fx-sparkle','fx-shimmer','fx-pulse','fx-bubbles');
+let lastFx=null;
+function paintFx(fx){if(fx===lastFx&&$('fxLayer'))return;lastFx=fx;document.body.classList.remove('fx-rainbow','fx-sparkle','fx-shimmer','fx-pulse','fx-bubbles');
  if(fx&&fx!=='off')document.body.classList.add('fx-'+fx);
  const L=$('fxLayer');if(!L)return;
  const SP=['#e0603f','#a87800','#2f9f8f','#8f5fd0','#d94f8f'];
@@ -2072,6 +2074,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.matches('[data-buy],[data-decor],[data-place],[data-done],[data-hab],[data-mood],[data-markall],[data-trick],[data-bpay],[data-opay],[data-take],[data-stk],#aTook,#feed,#hpFeed,#play,#oneThing,#impPasteGo,#copyBk,#restoreBtn,#waterPlus,#giftBtn,#jarShake,#surpBtn,#stkAll,#affSaid'))return;
  if(b.closest('form'))return;sfx('tap')},true);
 try{const q=new URLSearchParams(location.search);if(q.get('tab')==='friends'||location.hash==='#friends')go('friends')}catch{}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())}catch{}
 applyTheme();render();clockTick();setTimeout(checkAlarms,1500);
 setInterval(()=>{if(!focusEnd&&!busy){render()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();render()}});
