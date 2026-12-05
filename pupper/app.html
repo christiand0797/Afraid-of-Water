@@ -137,6 +137,16 @@ input,textarea{font-size:16px;width:100%;border:2px solid var(--line);border-rad
     <div id="homeUp"></div>
   </div>
   <div class="card">
+    <div class="row"><h3 class="grow" style="font-size:20px">Streaks &amp; keep in touch</h3><span class="mute" id="stkSum"></span></div>
+    <div id="stkList"></div>
+    <details style="margin-top:8px"><summary class="mute" style="cursor:pointer;font-weight:800">Add someone</summary>
+      <form id="stkForm" class="row" style="margin-top:8px;flex-wrap:wrap"><input id="stkName" placeholder="Name" maxlength="30" style="flex:1 1 140px" required>
+      <select id="stkApp" style="flex:1 1 120px;width:auto"><option value="snap">👻 Snapchat</option><option value="insta">📸 Instagram</option><option value="tiktok">🎵 TikTok</option><option value="text">💬 Text</option><option value="call">📞 Call</option><option value="email">✉️ Email</option></select>
+      <button class="pri" style="flex:none">Add</button></form>
+      <p class="mute" style="margin:6px 0 0">Tap "Sent" when you've snapped or messaged them. With notifications on, you get one evening reminder listing only who's left.</p>
+    </details>
+  </div>
+  <div class="card">
     <div class="row"><h3 class="grow" style="font-size:20px">Today's quests</h3><button id="goQuests" style="min-height:36px">All</button></div>
     <div id="homeTasks"></div>
   </div>
@@ -510,7 +520,7 @@ const fresh=()=>({ts:0,name:'',bones:10,
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[]});
-function fix(s){const f=fresh();s=Object.assign(f,s);s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
+function fix(s){const f=fresh();s=Object.assign(f,s);s.streaks=s.streaks||[];s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
 
 let timer=0,sTimer=0,UK='';const UK_KEY='pupper-ukey';try{UK=localStorage.getItem(UK_KEY)||''}catch{}
@@ -911,7 +921,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();setTimeout(checkStickers,600)}
+function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();giftUI();jarUI();renderStickers();renderStreaks();setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
@@ -930,6 +940,18 @@ addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.
 function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];$('now').textContent=n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(nx?` · next: ${nx.e.t} ${fmtT(nx.e.time)}`:'')}
 setInterval(clockTick,1000);setInterval(()=>{checkAlarms();pruneFired()},5000);
 
+
+// ===== streaks & keep in touch =====
+const APPS={snap:['👻','Snapchat','Snap'],insta:['📸','Instagram','DM'],tiktok:['🎵','TikTok','Send a TikTok to'],text:['💬','Text','Text'],call:['📞','Call','Call'],email:['✉️','Email','Email']};
+function stkCount(p){let n=0,d=day();if(!p.days[d])d=addD(d,-1);while(p.days[d]){n++;d=addD(d,-1)}return n}
+function renderStreaks(){const L=S.streaks,left=L.filter(p=>!p.days[day()]);
+ $('stkSum').textContent=L.length?(left.length?`${left.length} left today`:'All done today ✓'):'';
+ $('stkList').innerHTML=L.length?L.map(p=>{const a=APPS[p.app]||APPS.text,done=!!p.days[day()],n=stkCount(p);
+  return `<div class="task"><div style="font-size:24px;flex:none">${a[0]}</div><div class="grow"><div class="t">${esc(p.name)}</div><span class="mute">${a[1]}${n?` · 🔥 ${n} day${n==1?'':'s'}`:''}</span></div><button class="mini ${done?'pri':''}" data-stk="${p.id}">${done?'Sent ✓':'Sent?'}</button><button class="mini" data-stkdel="${p.id}" aria-label="Remove">✕</button></div>`}).join(''):'<p class="mute">Keep Snapchat streaks and friendships going without the stress. Add someone below.</p>'}
+$('stkForm').onsubmit=e=>{e.preventDefault();const n=$('stkName').value.trim();if(!n)return;S.streaks.push({id:uid(),name:n,app:$('stkApp').value,days:{}});$('stkName').value='';toast('Added '+n);save();renderStreaks()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-stk],[data-stkdel]');if(!b)return;
+ if(b.dataset.stk){const p=S.streaks.find(x=>x.id===b.dataset.stk);if(!p)return;if(p.days[day()]){delete p.days[day()];save();renderStreaks()}else{p.days[day()]=1;S.stats.habits++;reward(2,2,`${(APPS[p.app]||APPS.text)[2]} ${p.name} done!`);renderStreaks()}}
+ else{S.streaks=S.streaks.filter(x=>x.id!==b.dataset.stkdel);save();renderStreaks()}});
 // ===== keep-coming-back (gentle): daily gift, stickers, good things jar =====
 const STICK=[['q1','First quest','⭐','Finish a quest',s=>s.stats.quests>=1],['q10','Quest pro','🏅','Finish 10 quests',s=>s.stats.quests>=10],['q50','Unstoppable','🏆','Finish 50 quests',s=>s.stats.quests>=50],
  ['h1','Habit sprout','🌱','Check off a habit',s=>s.stats.habits>=1],['h30','Habit garden','🌳','Check off 30 habits',s=>s.stats.habits>=30],
@@ -939,7 +961,7 @@ const STICK=[['q1','First quest','⭐','Finish a quest',s=>s.stats.quests>=1],['
  ['lv3','Growing up','🐕','Reach Brave pup',()=>level()>=3],['lv6','Legend','👑','Reach Legend dog',()=>level()>=6],
  ['fash','Fashionista','👗','Own 5 accessories',s=>s.pup.owned.length>=5],['home','Interior designer','🏡','Fill 6 spots in the room',s=>Object.keys(s.room.place||{}).length>=6],
  ['d7','Showing up','📅','Open the app on 7 days',s=>Object.keys(s.visits).length>=7],['d30','30 days together','🎉','Open the app on 30 days',s=>Object.keys(s.visits).length>=30],
- ['cal','Planner','🗓️','Add 5 calendar items',s=>s.events.length>=5],['cyc','In tune','🌸','Log a period start',s=>s.cycle.starts.length>=1]];
+ ['cal','Planner','🗓️','Add 5 calendar items',s=>s.events.length>=5],['bff','Good friend','🔥','Keep a 7-day streak',s=>s.streaks.some(p=>stkCount(p)>=7)],['cyc','In tune','🌸','Log a period start',s=>s.cycle.starts.length>=1]];
 function checkStickers(){const nw=STICK.filter(x=>!S.stickers[x[0]]&&x[4](S));if(!nw.length)return;
  nw.forEach((x,i)=>{S.stickers[x[0]]=day();setTimeout(()=>{toast(`New sticker: ${x[2]} ${x[1]}! +10🦴`);chime();act('dance')},i*2400)});S.bones+=10*nw.length;$('bones').textContent='🦴 '+S.bones;save();renderStickers()}
 function renderStickers(){const got=STICK.filter(x=>S.stickers[x[0]]).length;$('stickCount').textContent=`${got} of ${STICK.length} collected. Each one gives your puppy 10 bones.`;
@@ -969,6 +991,7 @@ function scheduleItems(){const out=[],now=Date.now();
    if(at>now-6e4)out.push({id:e.id+'@'+ds,at,title:(e.kind==='alarm'?'⏰ ':e.kind==='appt'?'📅 ':'🔔 ')+e.t,body:(e.before?BEF[e.before]+' · ':'')+fmtT(e.time)+(i?' · '+fmtD(ds):'')})}
   for(const md of S.meds)for(const tm of md.times){const at=doseTime(tm,ds);if(at>now&&!takenNear(md,at))out.push({id:'med:'+md.id+'@'+ds+tm,at,title:'💊 Time for '+md.name,body:(md.dose?md.dose+' · ':'')+S.pup.name+' is cheering you on'})}
   if(S.notif.daily){const at=doseTime(S.notif.dailyAt||'10:00',ds);if(at>now)out.push({id:'daily@'+ds,at,title:S.pup.name+' misses you 🐶',body:['Got a minute for one tiny quest?','Drink some water with me?','Come say hi! My tail is wagging.','How are you feeling today?','You are doing better than you think.'][(parseD(ds).getDate())%5]})}}
+ if(S.streaks&&S.streaks.length)for(let i=0;i<14;i++){const ds=addD(day(),i),at=doseTime(S.notif.streakAt||'20:00',ds);if(at<=now)continue;const left=S.streaks.filter(p=>i>0||!p.days[day()]);if(!left.length)continue;out.push({id:'stk@'+ds+left.length,at,title:'🔥 Keep your streaks going',body:'Still to send: '+left.slice(0,5).map(p=>p.name).join(', ')+(left.length>5?' and more':'')})}
  const C=cycleInfo();if(S.notif.cycle&&C.next){const at=doseTime('09:00',addD(C.next,-2));if(at>now)out.push({id:'cyc@'+C.next,at,title:'🌸 Period may start in about 2 days',body:'Maybe pack supplies. Be gentle with yourself.'})}
  return out.sort((a,b)=>a.at-b.at).slice(0,450)}
 async function pushSchedule(){if(!S.notif.on)return;try{await api('schedule',{items:scheduleItems()})}catch{}}

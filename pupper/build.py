@@ -65,7 +65,7 @@ rep("$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;
 rep(" $('deco').innerHTML=d;"," $('deco').innerHTML=d+wxParticles(bg);")
 # badge in renderHome
 rep(" $('homeUp').innerHTML=(parts.join('')"," badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')")
-mod=open('/tmp/mod2.js').read()
+mod=open('/home/claude/pupper/mod2.js').read()
 rep("applyTheme();render();clockTick();",mod+"applyTheme();render();clockTick();")
 open('val/app.html','w').write(s)
 print(len(s))
