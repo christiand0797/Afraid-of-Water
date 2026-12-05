@@ -1,6 +1,6 @@
 {
   "name": "pawsitive-mobile",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Native iOS and Android shells for the Pawsitive PWA",
   "scripts": {

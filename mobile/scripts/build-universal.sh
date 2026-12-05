@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$ROOT/bundletool.jar}"
 AAB="${1:-$ROOT/android/app/build/outputs/bundle/release/app-release.aab}"
 VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*"\([^"]*\)".*/\1/p' "$ROOT/android/app/build.gradle" | head -1)"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 OUT="${2:-$ROOT/dist/pawsitive-$VERSION-universal.apk}"
 APKS="${TMPDIR:-/tmp}/pawsitive-universal.apks"
 

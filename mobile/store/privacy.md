@@ -12,7 +12,7 @@ websites.
   the phone (and hashed again on the server). The plain password is never
   stored. An account is required to use the app.
 - **App data:** the pet, tasks, habits, calendar events, medication and cycle
-  entries, streaks, styles and settings you enter. This is kept on your phone
+  entries, bills, budgets, savings goals, jobs, work shifts and hours, streaks, styles and settings you enter. This is kept on your phone
   and synced to your account so another phone can see it.
 - **Push subscription:** in the web app, if you turn on reminders, the browser's
   push endpoint and encryption keys are stored so the server can send those
@@ -21,6 +21,15 @@ websites.
 - **Weather location:** if you tap "Use my location", the app asks Open-Meteo
   for your local forecast using those coordinates. The coordinates are not
   stored on the server.
+
+- **Bank accounts (optional):** if you choose to link a bank, the connection
+  is made through Plaid. Your bank login goes only to your bank through Plaid's
+  window; Pawsitive never sees it. The server stores an encrypted Plaid access
+  key and read-only account names, balances and transactions to show your
+  spending. You can unlink a bank at any time, which removes that data and
+  revokes the access key with Plaid. Plaid's own privacy policy:
+  https://plaid.com/legal/#end-user-privacy-policy
+- **App lock PIN (optional):** stored only on your phone, as a salted hash.
 
 ## Where it goes
 
@@ -31,7 +40,8 @@ Open-Meteo. Nothing is sold or shared with advertisers.
 ## Your choices
 
 - **Delete account:** Me → Delete my account and data removes the account, the
-  synced state, reminder schedule and push subscriptions.
+  synced state, reminder schedule, push subscriptions and any linked bank data.
+- **Log out on all devices:** Me → Privacy & security ends every session.
 - **Sign out:** removes the session token from the device.
 - **On-device copy:** app data stays in the phone's app storage as well; deleting
   the app removes that copy.
