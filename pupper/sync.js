@@ -2,21 +2,27 @@ let timer=0,sTimer=0,TOK='',ME='',REM=null;
 try{TOK=localStorage.getItem('paws-token')||'';ME=localStorage.getItem('paws-user')||'';REM=JSON.parse(localStorage.getItem('paws-remember')||'null')}catch{}
 
 // ----- stay signed in on this phone -----
-// A session token on its own is easy to lose: Safari clears site storage after
-// seven days of not visiting, "clear website data" and reinstalls wipe it too,
-// and then the app can only ask for the password again. So we also keep the
-// stretched credential she signed in with (the same 43-character value the
-// server already stores a hash of, never her plain password) in two places and
-// quietly trade it for a fresh token whenever the old one is missing or refused.
-// She types her password once per phone; Log out forgets it.
+// A session token on its own is easy to lose: "clear website data", a reinstall
+// or a token the server no longer knows all drop the app back to the sign-in
+// screen. So we also keep the stretched credential she signed in with (the same
+// 43-character value the server already hashes, never her plain password) in
+// localStorage and IndexedDB, and trade it for a fresh token whenever the old
+// one is missing or refused. Safari's seven-day storage purge empties both
+// copies at once, so that one still asks; everything short of it does not.
+// She types her password once per phone; Log out forgets it for good.
 const idb=()=>new Promise((ok,no)=>{try{if(!window.indexedDB)return no(0);const q=indexedDB.open('paws',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
 const idbOp=(mode,fn)=>idb().then(db=>new Promise((ok,no)=>{try{const tx=db.transaction('k',mode),r=fn(tx.objectStore('k'));tx.oncomplete=()=>{db.close();ok(r?r.result:null)};tx.onerror=()=>{db.close();no(tx.error)};tx.onabort=()=>{db.close();no(tx.error)}}catch(e){db.close();no(e)}})).catch(()=>null);
 const idbGet=k=>idbOp('readonly',s=>s.get(k));
 const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k));
 const idbDel=k=>idbOp('readwrite',s=>s.delete(k));
-function remember(u,k){REM={u,k};try{localStorage.setItem('paws-remember',JSON.stringify(REM))}catch{}idbSet('remember',REM)}
-function forget(){REM=null;try{localStorage.removeItem('paws-remember')}catch{}idbDel('remember')}
-async function remembered(){if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
+const GONE='paws-forgotten';
+const wasForgotten=()=>{try{return localStorage.getItem(GONE)==='1'}catch{return false}};
+function remember(u,k){silentRes='';silentAt=0;REM={u,k};try{localStorage.removeItem(GONE);localStorage.setItem('paws-remember',JSON.stringify(REM));localStorage.setItem('paws-lastuser',u)}catch{}idbSet('remember',REM)}
+// the tombstone is written first: a tab torn down before IndexedDB commits must
+// still not resurrect the session on the next launch
+function forget(){silentRes='';silentAt=0;REM=null;try{localStorage.setItem(GONE,'1');localStorage.removeItem('paws-remember')}catch{}idbDel('remember')}
+async function remembered(){if(wasForgotten()){idbDel('remember');return null}
+ if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
 
 const raw=(p,b)=>fetch('/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
  .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'error'),{msg:j.error,status:r.status});return j});
@@ -51,7 +57,8 @@ function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}
 async function pullState(){const r=await api('state');if(r&&r.state&&r.ts>(S.ts||0)){S=fix(r.state);applyTheme();render();return true}return false}
 function signedOut(msg){TOK='';ME='';try{localStorage.removeItem('paws-token');localStorage.removeItem('paws-user')}catch{}showAuth(msg)}
 function showAuth(msg){const a=document.getElementById('auth');if(a){a.hidden=false;document.body.style.overflow='hidden';
-  const e=document.getElementById('aErr');if(e&&msg)e.textContent=msg}}
+  const e=document.getElementById('aErr');if(e&&msg)e.textContent=msg;
+  const u=document.getElementById('aUser');try{if(u&&!u.value)u.value=localStorage.getItem('paws-lastuser')||''}catch{}}}
 let authMode='register';
 async function stretch(user,pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('pawsitive:'+user.trim().toLowerCase()),iterations:210000},k,256));
@@ -71,6 +78,7 @@ function authInit(){const a=document.getElementById('auth');
    if(authMode==='login'){S=fix({});S.ts=0;try{localStorage.removeItem(KEY)}catch{}if(!(await pullState().catch(()=>false))){applyTheme();render()}}else{if(!S.name)S.name='';save()}
    acctUI();setSync(true);if(typeof resync==='function')resync();toast(authMode==='register'?'Welcome! First, pick your pet and give them a name 🐶':'Welcome back! 🐶');if(authMode==='register')setTimeout(()=>go('studio'),600)}
   catch(x){err.textContent=x.msg||"Couldn't reach the server. Check your connection."}btn.disabled=false;btn.textContent=authMode==='register'?'Create my account':'Log in'};
+ try{if(localStorage.getItem('paws-lastuser'))setMode('login')}catch{}
  (async()=>{
    if(TOK){a.hidden=true;try{const got=await pullState();if(!got)save();setSync(true)}catch{setSync(false)}return}
    const rec=await remembered();
@@ -79,7 +87,8 @@ function authInit(){const a=document.getElementById('auth');
    const r=await signInSilently();
    if(r==='ok'){acctUI();if(typeof resync==='function')resync();try{if(!(await pullState()))save()}catch{}if(typeof toast==='function')toast('Welcome back! 🐶');return}
    if(r==='none'){showAuth();return}
-   if(r==='offline'){setSync(false);window.addEventListener('online',()=>signInSilently().then(x=>{if(x==='ok')pullState().catch(()=>{})}),{once:true});return}
+   if(r==='offline'){setSync(false);const again=()=>{if(TOK)return;signInSilently().then(x=>{if(x==='ok'){acctUI();if(typeof resync==='function')resync();pullState().then(g=>{if(!g)save()}).catch(()=>{})}})};
+     window.addEventListener('online',again);document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()});return}
    showAuth('Your saved login stopped working. Please sign in again.');
  })()}
 function acctUI(){const n=document.getElementById('acctName');if(n)n.textContent=ME?'Signed in as '+ME+' · no password needed on this phone':''}
