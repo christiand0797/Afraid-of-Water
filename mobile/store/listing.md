@@ -24,13 +24,15 @@ Paste into App Store Connect → What's New and Play Console → What's new:
 
 > A Work tab for every job: your week at a glance, clock in and out, tips,
 > hours and paydays, and a paycheck log.
-> Savings goals and a hide-amounts switch in Money, plus optional bank linking.
-> An optional read-only inbox that sorts Gmail and Outlook into people, work,
-> bills and orders.
+> Savings goals and a hide-amounts switch in Money.
 > Daily affirmations, surprise treats, animated places, live weather and a catch
 > game you can steer.
 > Security: change your password, log out on every device, an optional app-lock
 > PIN and optional two-step sign-in.
+
+Bank linking and the read-only Gmail/Outlook inbox helper ship in this build
+but only appear once they are switched on for the app, so the notes above list
+only what every account sees.
 
 ## App Store
 

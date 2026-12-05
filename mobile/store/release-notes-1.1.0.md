@@ -8,13 +8,17 @@ API.
 
 - **Work tab:** every job in one week view, clock in and out, tips, hours and
   earnings since the last payday, a paycheck log and a CSV export.
-- **Money:** savings goals, a hide-amounts switch and optional bank linking.
-- **Inbox helper:** optional read-only Gmail/Outlook sorting into people, work,
-  bills, orders and more.
+- **Money:** savings goals and a hide-amounts switch.
+- **Inbox helper (when enabled):** read-only Gmail/Outlook sorting into people,
+  work, bills, orders and more.
 - **More to do:** daily affirmations, surprise flowers and treats, animated
   places, live weather in the pet's world and a steerable catch game.
 - **Security:** change password, log out on every device, optional app-lock PIN
   and optional two-step sign-in with an authenticator app.
+
+Bank linking ships in this build too, but it and the inbox helper only appear
+once they are switched on for the app, so every account can use everything else
+listed here on day one.
 
 ## Android
 
