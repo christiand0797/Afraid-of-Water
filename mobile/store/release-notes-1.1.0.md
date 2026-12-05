@@ -32,8 +32,9 @@ API.
 ## iOS
 
 `Pawsitive-1.1.0-unsigned.xcarchive.zip` is an unsigned Xcode archive (bundle
-`com.christiand0797.pawsitive`, 1.1.0, build 10 + the workflow run number,
-iOS 15 or later, iPhone-only). It proves the project archives, but it cannot be
+`com.christiand0797.pawsitive`, 1.1.0, build 29, iOS 15 or later,
+iPhone-only). CI stamps the build number as 10 + the workflow run number, so
+the next archive is newer than this one. It proves the project archives, but it cannot be
 uploaded to App Store Connect as it is: an App Store IPA needs an Apple
 Developer team, certificate and provisioning profile. On a Mac signed into
 Xcode:

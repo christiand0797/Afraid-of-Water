@@ -119,7 +119,7 @@ PAWS_ANDROID_KEY_PASSWORD=... \
 npm run build:universal
 ```
 
-It writes `dist/pawsitive-1.0.0-universal.apk`, signs it with the upload key
+It writes `dist/pawsitive-<version>-universal.apk`, signs it with the upload key
 and prints the signer certificate. Use the AAB for Play; this APK is only for
 sideloading.
 
