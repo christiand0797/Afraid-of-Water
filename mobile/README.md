@@ -46,6 +46,10 @@ Current local handoff copies (gitignored, on this machine):
   `npm run ios:export` to archive with your team and produce the IPA.
 - `dist/SHA256SUMS` — SHA-256 for all four handoff files.
 
+The same four files are attached to the
+[v1.0.0 release](https://github.com/christiand0797/Afraid-of-Water/releases/tag/v1.0.0),
+so they can be downloaded without this machine.
+
 Handy commands:
 
 ```bash
@@ -117,10 +121,12 @@ workflow_dispatch) and uploads:
 1. Create the app in App Store Connect and Play Console with the ID above.
 2. Fill the listings from `store/listing.md`; host `store/privacy.md` publicly
    (the listing uses the GitHub URL) and point both stores at it.
-3. Screenshots: `store/screenshots/appstore-6.9/` has the three 6.9-inch
-   iPhone PNGs for App Store Connect; `store/screenshots/play/` has 16:9
-   copies for Play, alongside `store/play-feature-1024x500.png`. Recapture on a
-   device or simulator if you want native status bars.
+3. Screenshots: `store/screenshots/appstore-6.3/` has the three 1206×2622
+   PNGs App Store Connect now requires (iPhone with Dynamic Island, medium
+   display); `store/screenshots/appstore-6.9/` has 1290×2796 copies for the
+   optional large-display slot; `store/screenshots/play/` has 16:9 copies for
+   Play, alongside `store/play-feature-1024x500.png`. Recapture on a device or
+   simulator if you want native status bars.
 4. Android: Play Console → Testing → Internal testing → upload the `.aab`.
    New personal Play accounts must run a closed test with 12 testers for 14
    days before production.
