@@ -10,6 +10,8 @@ function scheduleItems(){const out=[],now=Date.now();
   for(const e of S.events){if(!e.time||e.before<0||!occurs(e,ds))continue;const at=doseTime(e.time,ds)-e.before*6e4;
    if(at>now-6e4)out.push({id:e.id+'@'+ds,at,title:(e.kind==='alarm'?'⏰ ':e.kind==='appt'?'📅 ':'🔔 ')+e.t,body:(e.before?BEF[e.before]+' · ':'')+fmtT(e.time)+(i?' · '+fmtD(ds):'')})}
   for(const md of S.meds)for(const tm of md.times){const at=doseTime(tm,ds);if(at>now&&!takenNear(md,at))out.push({id:'med:'+md.id+'@'+ds+tm,at,title:'💊 Time for '+md.name,body:(md.dose?md.dose+' · ':'')+S.pup.name+' is cheering you on'})}
+  if(window.surpriseFor){const x=surpriseFor(ds);if(x){const at=new Date(parseD(ds));at.setHours(x.hour,x.min,0,0);if(+at>now)out.push({id:'surp@'+ds,at:+at,title:`${x.k[1]} A surprise delivery!`,body:`${S.pup.name} is holding something for you. Come see!`})}}
+  if(S.notif.affirm!==false&&window.affOfDay){const at=doseTime('08:30',ds);if(at>now)out.push({id:'affirm@'+ds,at,title:'Your daily reminder 💖',body:affOfDay(parseD(ds))})}
   if(S.notif.daily){const at=doseTime(S.notif.dailyAt||'10:00',ds);if(at>now)out.push({id:'daily@'+ds,at,title:S.pup.name+' misses you 🐶',body:['Got a minute for one tiny quest?','Drink some water with me?','Come say hi! My tail is wagging.','How are you feeling today?','You are doing better than you think.'][(parseD(ds).getDate())%5]})}}
  if(S.streaks&&S.streaks.length)for(let i=0;i<14;i++){const ds=addD(day(),i),at=doseTime(S.notif.streakAt||'20:00',ds);if(at<=now)continue;const left=S.streaks.filter(p=>i>0||!p.days[day()]);if(!left.length)continue;out.push({id:'stk@'+ds+left.length,at,title:'🔥 Keep your streaks going',body:'Still to send: '+left.slice(0,5).map(p=>p.name).join(', ')+(left.length>5?' and more':'')})}
  for(const md of S.meds)if(md.left!=null&&md.left<=5){const at=doseTime('10:00',addD(day(),doseTime('10:00')>now?0:1));out.push({id:'refill:'+md.id+'@'+day(at>now?undefined:undefined)+md.left,at,title:'💊 Refill '+md.name+' soon',body:'About '+md.left+' left. A quick call or app refill now saves stress later.'})}
@@ -52,9 +54,23 @@ $('delAcct').onclick=async()=>{const pw=prompt('This permanently deletes your ac
 const WC={0:['☀️','Clear'],1:['🌤️','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],45:['🌫️','Foggy'],48:['🌫️','Foggy'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌦️','Drizzle'],56:['🌧️','Freezing drizzle'],57:['🌧️','Freezing drizzle'],61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],66:['🌧️','Freezing rain'],67:['🌧️','Freezing rain'],71:['🌨️','Light snow'],73:['🌨️','Snow'],75:['❄️','Heavy snow'],77:['🌨️','Snow grains'],80:['🌦️','Showers'],81:['🌧️','Showers'],82:['⛈️','Heavy showers'],85:['🌨️','Snow showers'],86:['❄️','Snow showers'],95:['⛈️','Thunderstorms'],96:['⛈️','Thunderstorms'],99:['⛈️','Thunderstorms']};
 let WX=null;try{WX=JSON.parse(localStorage.getItem('pupper-wx'))}catch{}
 const isRain=c=>[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(c),isSnow=c=>[71,73,75,77,85,86].includes(c);
-function wxParticles(bg){if(!WX?.cur||bg==='room')return'';const c=WX.cur.weather_code;
- if(isRain(c))return[...Array(26)].map(()=>`<div class="drop" style="left:${Math.random()*105}%;animation-duration:${.6+Math.random()*.5}s;animation-delay:-${Math.random()*2}s"></div>`).join('');
- if(isSnow(c)&&bg!=='snow')return[...Array(16)].map(()=>`<div class="flake" style="left:${Math.random()*100}%;animation-duration:${5+Math.random()*5}s;animation-delay:-${Math.random()*8}s"></div>`).join('');return''}
+function wxKind(){const f=S.theme.wxfx||'live';if(f==='off')return'';if(f!=='live')return f;if(!WX?.cur)return'';const c=WX.cur.weather_code,w=WX.cur.wind_speed_10m||0;
+ if([95,96,99].includes(c))return'storm';if(isRain(c))return'rain';if(isSnow(c))return'snow';if([45,48].includes(c))return'fog';if(w>=28)return'wind';if(c<=1&&new Date().getHours()>=7&&new Date().getHours()<19)return'clear';return''}
+function wxFX(bg){const k=wxKind(),R=Math.random,n=(m,f)=>[...Array(m)].map(f).join('');const out=typeof INDOOR!=='undefined'&&INDOOR.has(bg);
+ const sc=$('scene');sc.dataset.wx=k||'';if(!k)return'';
+ if(out){// indoors: weather visible only through the window + cozy reactions
+  return k==='rain'||k==='storm'?'<div class="winfx rain"></div>'+(k==='storm'?'<div class="flash" style="opacity:0;mix-blend-mode:screen"></div>':''):k==='snow'?'<div class="winfx snow"></div>':''}
+ let d='';
+ if(k==='rain'||k==='storm'){d+='<div class="dim"></div>'+n(k==='storm'?44:30,()=>`<div class="drop" style="left:${R()*105}%;animation-duration:${.5+R()*.4}s;animation-delay:-${R()*2}s"></div>`)+n(6,()=>`<div class="ripple" style="left:${8+R()*84}%;bottom:${4+R()*22}%;animation-delay:-${R()*1.4}s"></div>`);if(k==='storm')d+='<div class="flash"></div>'}
+ if(k==='snow'&&bg!=='snow')d+=n(22,()=>`<div class="flake" style="left:${R()*100}%;animation-duration:${5+R()*5}s;animation-delay:-${R()*8}s"></div>`)+'<div class="snowpile"></div>';
+ if(k==='fog')d+=[0,1,2].map(i=>`<div class="fog" style="bottom:${12+i*22}%;animation-duration:${16+i*6}s;opacity:${.8-i*.2}"></div>`).join('');
+ if(k==='wind')d+=n(9,()=>`<div class="leaf" style="top:${15+R()*60}%;animation-duration:${2.5+R()*2.5}s;animation-delay:-${R()*4}s">${['🍂','🍃','🍁'][R()*3|0]}</div>`);
+ if(k==='clear'&&bg!=='night'&&bg!=='space')d+='<div class="rays"></div>'+((WX?.cur?.temperature_2m??0)>(S.wx.unit==='fahrenheit'?88:31)?'<div class="heat"></div>':'');
+ if(bg==='night'&&!k)d+='';return d}
+function wxPetReact(){const k=$('scene')?.dataset.wx,t=WX?.cur?.temperature_2m,cold=t!=null&&t<(S.wx.unit==='fahrenheit'?40:4),pet=$('pupbox');if(!pet)return;
+ pet.classList.toggle('shiver',!!cold&&!INDOOR.has($('scene').className.match(/bg-(\w+)/)?.[1]));
+ let u=$('umbHat');const need=(k==='rain'||k==='storm')&&!INDOOR.has($('scene').className.match(/bg-(\w+)/)?.[1]);
+ if(need&&!u){u=document.createElement('div');u.id='umbHat';u.className='umb';u.textContent='☂️';pet.appendChild(u)}else if(!need&&u)u.remove()}
 async function getWeather(){const W=S.wx;if(W.lat==null)return;
  const u=`https://api.open-meteo.com/v1/forecast?latitude=${W.lat}&longitude=${W.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=${W.unit==='c'?'celsius':'fahrenheit'}&wind_speed_unit=mph&timezone=auto&forecast_days=4`;
  const j=await fetch(u).then(r=>r.json());if(!j.current)throw 0;WX={t:Date.now(),unit:W.unit,cur:j.current,daily:j.daily};try{localStorage.setItem('pupper-wx',JSON.stringify(WX))}catch{}applyTheme();renderWx()}

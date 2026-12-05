@@ -75,7 +75,6 @@ rep("$('fgo').onclick=()=>{if(focusEnd)return;","let wl=null;$('fgo').onclick=()
 rep("if(left<=0){clearInterval(tick);focusEnd=0;","if(left<=0){clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;")
 rep("$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;","$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;")
 # weather particles at end of applyTheme deco build
-rep(" $('deco').innerHTML=d;"," $('deco').innerHTML=d+wxParticles(bg);")
 # badge in renderHome
 rep(" $('homeUp').innerHTML=(parts.join('')"," badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')")
 mod=open('/home/claude/pupper/mod2.js').read()
