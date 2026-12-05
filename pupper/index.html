@@ -1723,8 +1723,9 @@ function applyImport(list,defApp){
   let handle=String(p.handle||p.nick||'').trim().replace(/^@+/,'').slice(0,40);
   if(!handle&&p.tel)handle=String(p.tel).replace(/[^\d+]/g,'');
   if(!handle&&p.email)handle=String(p.email).trim().slice(0,40);
-  const key=name.toLowerCase();if(seen[key])continue;seen[key]=1;
-  const ex=S.streaks.find(x=>x.name.toLowerCase()===key||(handle&&x.handle&&String(x.handle).toLowerCase()===handle.toLowerCase()));
+  const key=name.toLowerCase(),hk=handle.toLowerCase(),sk=key+'|'+hk;
+  if(seen[sk])continue;seen[sk]=1;
+  const ex=S.streaks.find(x=>(handle&&x.handle&&String(x.handle).toLowerCase()===hk)||(x.name.toLowerCase()===key&&(!x.handle||!handle)));
   if(ex){if(!ex.bday&&p.bday)ex.bday=p.bday;if(!ex.handle&&handle){ex.handle=handle;ex.app=ex.app||(p.email&&!p.tel?'email':defApp)}merged++;continue}
   let app='snap';
   if(handle){if(p.app)app=p.app;else if(p.email&&!p.tel&&!/^\+?\d/.test(handle))app='email';else if(p.tel||/^\+?\d[\d\s().\-]{5,}$/.test(handle))app=defApp}
