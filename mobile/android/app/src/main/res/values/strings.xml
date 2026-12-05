@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pawsitive</string>
+    <string name="title_activity_main">Pawsitive</string>
+    <string name="package_name">com.christiand0797.pawsitive</string>
+    <string name="custom_url_scheme">com.christiand0797.pawsitive</string>
+</resources>

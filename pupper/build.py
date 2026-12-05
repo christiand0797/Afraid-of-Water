@@ -69,7 +69,7 @@ a=s.index("try{const sample=window.claude?.use");b=s.index("}}catch{}",a)+len("}
 s=s[:a]+"try{const r=await api('steps',{task:t.t});if(Array.isArray(r.steps))steps=r.steps.filter(x=>typeof x==='string').slice(0,6)}catch{}"+s[b:]
 # ics
 a=s.index("async function saveIcs(name,body){");e='toast("Couldn\'t save the file here")}}}';b=s.index(e,a)+len(e)
-s=s[:a]+"""async function saveIcs(name,body){try{const r=await api('ics',{name,body});toast('Opening Calendar… tap "Add All"');setTimeout(()=>{location.href=r.url},400)}catch{toast("Couldn't make the calendar file. Check your connection.")}}"""+s[b:]
+s=s[:a]+"""async function saveIcs(name,body){try{const r=await api('ics',{name,body});toast('Opening Calendar… tap "Add All"');const u=(window.__PAWS_API__||'')+r.url;setTimeout(()=>{if(window.__pawsExternal)window.__pawsExternal(u);else location.href=u},400)}catch{toast("Couldn't make the calendar file. Check your connection.")}}"""+s[b:]
 # fix(): add notif/wx
 rep("for(const k of ['pup','look','theme','room','cycle'])","s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])")
 # wake lock in focus

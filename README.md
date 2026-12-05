@@ -7,3 +7,4 @@ Live at https://pawsitive.christiand0797.workers.dev (Cloudflare Worker `pawsiti
 - `pupper/app.html`: the app page the Worker serves (built from `index.html` + `mod2.js` by `build.py`). Pushing a new app.html updates the live app within about 5 minutes.
 - `pupper/cloudflare/worker.js`: server, sync, Web Push, reminder cron. Changes here must be deployed in the Cloudflare dashboard.
 - `pupper/main.ts`, `pupper/reminders.ts`: older Val Town version (Val Town shuts down Jan 10, 2027).
+- `mobile/`: Capacitor iOS and Android builds of the same page, plus store copy and icons. See `mobile/README.md` for build, signing and submission steps.

@@ -1,0 +1,104 @@
+name: Mobile builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pupper-daily]
+    paths:
+      - 'mobile/**'
+      - 'pupper/app.html'
+      - '.github/workflows/mobile.yml'
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  android:
+    name: Android App Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+
+      - run: npm ci
+      - run: npm run sync:android
+
+      - name: Decode signing key
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/pawsitive.keystore"
+
+      - name: Build release bundle and debug APK
+        working-directory: mobile/android
+        env:
+          PAWS_ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/pawsitive.keystore', runner.temp) || '' }}
+          PAWS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PAWS_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PAWS_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pawsitive-android
+          if-no-files-found: error
+          path: |
+            mobile/android/app/build/outputs/bundle/release/*.aab
+            mobile/android/app/build/outputs/apk/debug/*.apk
+
+  ios:
+    name: iOS archive
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+      - run: npm run sync:ios
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Build unsigned archive
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/Pawsitive.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Zip archive
+        working-directory: mobile/ios/App/build
+        run: ditto -c -k --keepParent Pawsitive.xcarchive Pawsitive.xcarchive.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pawsitive-ios-unsigned
+          path: mobile/ios/App/build/Pawsitive.xcarchive.zip

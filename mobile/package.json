@@ -1,0 +1,33 @@
+{
+  "name": "pawsitive-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native iOS and Android shells for the Pawsitive PWA",
+  "scripts": {
+    "web": "node scripts/prepare-web.mjs",
+    "sync": "npm run web && cap sync",
+    "sync:android": "npm run web && cap sync android",
+    "sync:ios": "npm run web && cap sync ios",
+    "assets": "capacitor-assets generate",
+    "build:android": "npm run sync:android && cd android && ./gradlew bundleRelease",
+    "build:android:debug": "npm run sync:android && cd android && ./gradlew assembleDebug",
+    "build:ios": "npm run sync:ios && cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -archivePath build/Pawsitive.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "typescript": "^5.9.3"
+  }
+}

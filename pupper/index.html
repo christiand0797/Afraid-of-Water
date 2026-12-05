@@ -1754,7 +1754,7 @@ function chatURL(p){const a=APPS[p.app]||APPS.text,h=String(p.handle||'').trim()
  return a[3](h)}
 let hand=null;
 function recordHand(app,ids){hand={app,ids:(ids||[]).slice(),t:Date.now()};try{sessionStorage.setItem('paws-hand',JSON.stringify(hand))}catch{}}
-function handOff(app,ids,url){recordHand(app,ids);location.href=url||(APPLAUNCH[app]||APPLAUNCH.snap)}
+function handOff(app,ids,url){recordHand(app,ids);const u=url||(APPLAUNCH[app]||APPLAUNCH.snap);if(window.__pawsExternal)return window.__pawsExternal(u);location.href=u}
 function markIds(ids,on,t){t=t||on||day();let n=0;for(const id of ids){const p=(S.streaks||[]).find(x=>x.id===id);if(p&&!(p.days&&p.days[t])){(p.days=p.days||{})[t]=1;n++}}return n}
 function markSent(ids,on){const t=on||day(),before={streaks:JSON.parse(JSON.stringify(S.streaks||[])),habits:S.stats.habits};
  const n=markIds(ids,t);if(!n)return null;
@@ -2081,7 +2081,7 @@ document.addEventListener('click',e=>{
  const o=e.target.closest('[data-openapp]');if(o){const k=o.dataset.openapp,t=day();
   const first=(S.streaks||[]).find(p=>(p.app||'snap')===k&&!(p.days&&p.days[t])&&chatURL(p));
   if(first)return handOff(k,[first.id],chatURL(first));
-  location.href=APPLAUNCH[k]||APPLAUNCH.snap;return}
+  const u=APPLAUNCH[k]||APPLAUNCH.snap;if(window.__pawsExternal)return window.__pawsExternal(u);location.href=u;return}
  if(e.target.closest('[data-markall]')){markAll();const b=$('backBar');if(b)b.hidden=true}
  if(e.target.closest('[data-backx]')){const b=$('backBar');if(b)b.hidden=true}});
 document.addEventListener('visibilitychange',()=>{

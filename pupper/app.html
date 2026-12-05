@@ -1014,13 +1014,16 @@ function forget(){REM=null;try{localStorage.setItem(GONE,'1');localStorage.remov
 async function remembered(){if(wasForgotten()){idbDel('remember');return null}
  if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
 
-const raw=(p,b)=>fetch('/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
+// Empty in the browser (same origin). The packaged iOS/Android app injects its
+// production origin because its own origin is capacitor://localhost.
+const API_BASE=(typeof window!=='undefined'&&typeof window.__PAWS_API__==='string')?window.__PAWS_API__:'';
+const raw=(p,b)=>fetch(API_BASE+'/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
  .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'error'),{msg:j.error,status:r.status});return j});
 let silent=null;
 function signInSilently(){
   if(silent)return silent;
   silent=(async()=>{const rec=await remembered();if(!rec)return 'none';
-    try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
+    try{const r=await fetch(API_BASE+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
       const j=await r.json().catch(()=>({}));
       if(r.status===401||r.status===403){forget();return 'bad'}
       if(r.status===429)return 'locked';
@@ -1681,7 +1684,7 @@ function vevent(id,title,ds,time,rep,before){const dt=ds.replace(/-/g,''),L=['BE
  if(before>=0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-PT'+before+'M','END:VALARM');
  L.push('END:VEVENT');return L.join('\r\n')}
 const wrapIcs=v=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pawsitive//EN','CALSCALE:GREGORIAN',...v,'END:VCALENDAR'].join('\r\n')+'\r\n';
-async function saveIcs(name,body){try{const r=await api('ics',{name,body});toast('Opening Calendar… tap "Add All"');setTimeout(()=>{location.href=r.url},400)}catch{toast("Couldn't make the calendar file. Check your connection.")}}
+async function saveIcs(name,body){try{const r=await api('ics',{name,body});toast('Opening Calendar… tap "Add All"');const u=(window.__PAWS_API__||'')+r.url;setTimeout(()=>{if(window.__pawsExternal)window.__pawsExternal(u);else location.href=u},400)}catch{toast("Couldn't make the calendar file. Check your connection.")}}
 const evIcs=e=>vevent(e.id,e.t,e.date,e.time,e.rep,e.time?e.before:-1);
 const medIcs=md=>md.times.map((tm,i)=>vevent(md.id+'-'+i,`💊 ${md.name}${md.dose?' ('+md.dose+')':''}`,day(),tm,'daily',0));
 $('icsAll').onclick=()=>{const v=[...S.events.map(evIcs),...S.meds.flatMap(medIcs)];if(!v.length)return toast('Nothing to add yet');saveIcs('pupper-calendar',wrapIcs(v))};
@@ -1882,7 +1885,7 @@ function chatURL(p){const a=APPS[p.app]||APPS.text,h=String(p.handle||'').trim()
  return a[3](h)}
 let hand=null;
 function recordHand(app,ids){hand={app,ids:(ids||[]).slice(),t:Date.now()};try{sessionStorage.setItem('paws-hand',JSON.stringify(hand))}catch{}}
-function handOff(app,ids,url){recordHand(app,ids);location.href=url||(APPLAUNCH[app]||APPLAUNCH.snap)}
+function handOff(app,ids,url){recordHand(app,ids);const u=url||(APPLAUNCH[app]||APPLAUNCH.snap);if(window.__pawsExternal)return window.__pawsExternal(u);location.href=u}
 function markIds(ids,on,t){t=t||on||day();let n=0;for(const id of ids){const p=(S.streaks||[]).find(x=>x.id===id);if(p&&!(p.days&&p.days[t])){(p.days=p.days||{})[t]=1;n++}}return n}
 function markSent(ids,on){const t=on||day(),before={streaks:JSON.parse(JSON.stringify(S.streaks||[])),habits:S.stats.habits};
  const n=markIds(ids,t);if(!n)return null;
@@ -2209,7 +2212,7 @@ document.addEventListener('click',e=>{
  const o=e.target.closest('[data-openapp]');if(o){const k=o.dataset.openapp,t=day();
   const first=(S.streaks||[]).find(p=>(p.app||'snap')===k&&!(p.days&&p.days[t])&&chatURL(p));
   if(first)return handOff(k,[first.id],chatURL(first));
-  location.href=APPLAUNCH[k]||APPLAUNCH.snap;return}
+  const u=APPLAUNCH[k]||APPLAUNCH.snap;if(window.__pawsExternal)return window.__pawsExternal(u);location.href=u;return}
  if(e.target.closest('[data-markall]')){markAll();const b=$('backBar');if(b)b.hidden=true}
  if(e.target.closest('[data-backx]')){const b=$('backBar');if(b)b.hidden=true}});
 document.addEventListener('visibilitychange',()=>{

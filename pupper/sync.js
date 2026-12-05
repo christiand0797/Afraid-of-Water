@@ -24,13 +24,16 @@ function forget(){REM=null;try{localStorage.setItem(GONE,'1');localStorage.remov
 async function remembered(){if(wasForgotten()){idbDel('remember');return null}
  if(REM&&REM.u&&REM.k)return REM;const r=await idbGet('remember');if(wasForgotten())return null;if(r&&r.u&&r.k){REM=r;try{localStorage.setItem('paws-remember',JSON.stringify(r))}catch{}}return REM}
 
-const raw=(p,b)=>fetch('/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
+// Empty in the browser (same origin). The packaged iOS/Android app injects its
+// production origin because its own origin is capacitor://localhost.
+const API_BASE=(typeof window!=='undefined'&&typeof window.__PAWS_API__==='string')?window.__PAWS_API__:'';
+const raw=(p,b)=>fetch(API_BASE+'/api/'+p,{method:b?'POST':'GET',headers:Object.assign({'content-type':'application/json'},TOK?{authorization:'Bearer '+TOK}:{}),body:b?JSON.stringify(b):undefined})
  .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'error'),{msg:j.error,status:r.status});return j});
 let silent=null;
 function signInSilently(){
   if(silent)return silent;
   silent=(async()=>{const rec=await remembered();if(!rec)return 'none';
-    try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
+    try{const r=await fetch(API_BASE+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:rec.u,password:rec.k})});
       const j=await r.json().catch(()=>({}));
       if(r.status===401||r.status===403){forget();return 'bad'}
       if(r.status===429)return 'locked';
