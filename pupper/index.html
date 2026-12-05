@@ -140,6 +140,10 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .gshelf{padding:6px 2px;border-radius:12px;background:var(--soft)}
 .pinov{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center}.pinbox{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(300px,86vw);text-align:center}.pinbox input{text-align:center;font-size:24px;letter-spacing:.4em}
 .mhide #v-money b,.mhide #v-money .msum b,.mhide #mSum b,.mhide #v-money [style*='font-weight:800;white-space:nowrap'],.mhide .mamt,.mhide #moneyHome [style*='font-weight:800']{filter:blur(7px)}
+.wweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.wday{min-height:96px;border-radius:12px;background:var(--soft);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.wday.today{outline:2px solid var(--coral)}.wday b{font-size:12px}.wday small{font-size:11px;opacity:.7}
+.wblk{display:block;width:100%;font-style:normal;font-size:10px;font-weight:800;color:#fff;border-radius:6px;padding:3px 0;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.3)}.wblk.off{opacity:.4;text-decoration:line-through}
+.wjob{padding:10px 10px 10px 12px;margin:8px 0;border-radius:14px;background:var(--soft)}.wpay{display:flex;gap:10px;margin:8px 0;font-size:12px}.wpay span{flex:1;display:flex;flex-direction:column;opacity:.85}.wpay b{font-size:14px;opacity:1}
+.wtab{width:100%;border-collapse:collapse;font-size:13px}.wtab th{text-align:left;font-size:12px;opacity:.7}.wtab td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
 .win{position:absolute;left:8%;top:calc(52px + env(safe-area-inset-top));width:70px;height:62px;border:6px solid #fff;border-radius:8px;background:linear-gradient(#9ee3ff,#c9f0ff);box-shadow:inset 0 0 0 2px #fff}
 .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-50%)}
 .rug{position:absolute;left:50%;bottom:8px;width:260px;height:36px;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(#ff9b8f 0 8px,#ffd0c9 8px 16px);opacity:.8}
@@ -246,6 +250,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <div class="row"><h3 class="grow" style="font-size:20px">Little habits</h3><button id="goHabits" style="min-height:36px">All</button></div>
     <div id="homeHabits" class="chips"></div>
   </div>
+  <div class="card" id="workCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Work</h3><button class="mini" data-gowork="1">Open 💼</button></div><div id="workHome"></div></div>
   <div class="card" id="moneyCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Money</h3><button id="goMoney" style="min-height:36px">Open</button></div><div id="moneyHome"></div></div>  <div class="card">
     <h3 style="font-size:20px">Good things jar 🫙</h3>
     <p class="mute" style="margin:4px 0 8px">Drop in one good thing from today. Tiny counts: a warm drink, a nice text, a cute dog.</p>
@@ -324,6 +329,62 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .gz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .gz label{font-size:13px;color:var(--mute)}
 </style>
+<section class="view" id="v-work">
+  <div class="card">
+    <div class="row"><h2 class="grow" style="font-size:28px">Work</h2><button class="mini" id="wNewJob">＋ Job</button></div>
+    <p class="mute" style="margin:4px 0 10px">All your jobs in one place: schedules, hours and what you've earned.</p>
+    <div class="msum" id="wSum"></div>
+    <div id="wClock" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="row"><button class="mini" id="wPrev" aria-label="Previous week">◀</button><b class="grow" style="text-align:center" id="wWeekLbl"></b><button class="mini" id="wNext" aria-label="Next week">▶</button></div>
+    <div class="wweek" id="wWeek"></div>
+    <p class="mute" style="font-size:12px;margin:6px 0 0">Tap a day to add a shift, or a shift to change it.</p>
+    <details style="margin-top:10px" id="wShiftAdd"><summary style="cursor:pointer;font-weight:800">＋ Add a shift</summary>
+      <form id="wShiftForm" style="margin-top:10px">
+        <label>Job<select id="wJobSel"></select></label>
+        <div class="gz" style="margin-top:8px">
+          <label>Date<input id="wsD" type="date" required></label>
+          <label>Unpaid break (min)<input id="wsB" type="number" min="0" step="5" value="0"></label>
+          <label>Start<input id="wsS" type="time" required></label>
+          <label>End<input id="wsE" type="time" required></label>
+          <label id="wsTipL">Tips ($)<input id="wsTip" type="number" inputmode="decimal" min="0" step="0.01"></label>
+          <label>Note<input id="wsN" maxlength="60" placeholder="optional"></label>
+          <label id="wsRepRow" style="grid-column:1/-1">Repeat weekly<select id="wsRep"><option value="0">Just this once</option><option value="1">2 weeks</option><option value="3">4 weeks</option><option value="7">8 weeks</option><option value="11">12 weeks</option></select></label>
+        </div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="pri grow" id="wsGo">Add shift</button><button type="button" id="wsOff" hidden>Called off</button><button type="button" id="wsDel" hidden>Delete</button></div>
+      </form></details>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Jobs &amp; pay</h3>
+    <div id="wJobs"></div>
+    <details style="margin-top:10px" id="wJobAdd"><summary style="cursor:pointer;font-weight:800">＋ Add a job</summary>
+      <form id="wJobForm" style="margin-top:10px">
+        <label>Job name<input id="wjN" maxlength="40" placeholder="Starbucks, Target…" required></label>
+        <div class="gz" style="margin-top:8px">
+          <label>Pay type<select id="wjT"><option value="hourly">Hourly</option><option value="salary">Salary</option></select></label>
+          <label>Hourly rate ($)<input id="wjR" type="number" inputmode="decimal" min="0" step="0.01"></label>
+          <label>Paid<select id="wjF"><option value="weekly">Every week</option><option value="biweekly" selected>Every 2 weeks</option><option value="semimonthly">15th &amp; end of month</option><option value="monthly">Monthly</option></select></label>
+          <label>A recent payday<input id="wjP" type="date"></label>
+          <label>Overtime after (hrs/wk)<input id="wjOT" type="number" min="0" step="1" value="40"></label>
+          <label>Emoji<input id="wjE" maxlength="4"></label>
+        </div>
+        <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="wjTips" style="width:auto"> I get tips here</label>
+        <label class="row" style="gap:8px"><input type="checkbox" id="wjTipsIn" style="width:auto"> Tips come in my paycheck</label>
+        <div class="sw" id="wjC"></div>
+        <div class="row" style="gap:8px;margin-top:6px"><button class="pri grow" id="wjGo">Add job</button><button type="button" id="wjDel" hidden>Delete job</button></div>
+      </form></details>
+  </div>
+  <div class="card">
+    <div class="row seg" id="wTabs" style="margin-bottom:6px"><button data-wv="up" class="on">Upcoming</button><button data-wv="past">Worked</button></div>
+    <div id="wList"></div>
+  </div>
+  <div class="card">
+    <div class="row"><h3 class="grow" style="font-size:20px">Totals &amp; paychecks</h3><button class="mini" id="wCSV">⬇ Hours (CSV)</button></div>
+    <div id="wTotals"></div><div id="wChecks" style="margin-top:8px"></div>
+    <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="wRemind" style="width:auto"> Remind me an hour before shifts, on paydays, and to log tips</label>
+  </div>
+</section>
 <section class="view" id="v-money">
   <div class="card">
     <div class="row"><h2 class="grow" style="font-size:28px">Money</h2><button class="mini" id="mHide">👁 Hide amounts</button></div>
@@ -636,8 +697,8 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 <div class="row"><button class="grow" id="aSnooze">Snooze 5 min</button><button class="grow gold" id="aOk">Got it</button></div></div></div>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.tabs button{background:none;display:flex;flex-direction:column;align-items:center;font-size:10px;white-space:nowrap;padding:4px 0;min-height:52px;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:none;display:flex;flex-direction:column;align-items:center;font-size:9.5px;letter-spacing:-.2px;white-space:nowrap;padding:4px 0;min-height:52px;color:var(--mute)}
 .tabs button i{font-style:normal;font-size:22px;line-height:1.2}.tabs button.on{color:var(--on-coral);background:var(--coral-bg);border-radius:14px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;transition:.3s;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
@@ -669,6 +730,7 @@ body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on
   <button data-v="home" class="on"><i>🏡</i>Home</button>
   <button data-v="quests"><i>⭐</i>To-do</button>
   <button data-v="cal"><i>📅</i>Calendar</button>
+  <button data-v="work"><i>💼</i>Work</button>
   <button data-v="money"><i>💰</i>Money</button>
   <button data-v="health"><i>💗</i>Health</button>
   <button data-v="pup"><i>🐾</i>Pet</button>
@@ -1604,7 +1666,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  moneyHome();$('homeUp').innerHTML=(parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();renderMoney();renderStkHome();renderFriendsExtras();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();catchUI();setTimeout(checkStickers,600)}
+function renderExtra(){try{renderWork()}catch(e){console.warn(e)}renderCal();renderCycle();renderMeds();renderHome();renderMoney();renderStkHome();renderFriendsExtras();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();catchUI();setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;

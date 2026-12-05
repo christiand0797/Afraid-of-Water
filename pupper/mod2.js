@@ -19,6 +19,7 @@ function scheduleItems(){const out=[],now=Date.now();
  for(const b of (S.money.bills||[])){
   if(!b.rep||b.rep==='none'){billRem(out,now,b,b.due);continue}
   let ds=billDue(b),g=0;while(g++<40&&ds<=addD(day(),40)){billRem(out,now,b,ds);ds=nextRep(ds,b.rep)}}
+ try{workRem(out,now)}catch(e){}
  for(const o of (S.money.owed||[])){if(o.paid||!o.due)continue;const at=doseTime('09:00',o.due);
   if(at>now)out.push({id:'owe:'+o.id+'@'+o.due,at,title:((o.dir||'in')==='in'?'💸 ':'💸 You owe ')+o.t+(o.dir==='out'?'':' owes you'),body:fmtMoney(o.amt)+((o.dir||'in')==='in'?' · a gentle nudge is fine':' · due '+fmtD(o.due))})}
  for(const p of (S.streaks||[])){const bd=stkBday(p);if(bd==null||bd>14)continue;

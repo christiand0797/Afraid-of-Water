@@ -142,6 +142,10 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .gshelf{padding:6px 2px;border-radius:12px;background:var(--soft)}
 .pinov{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center}.pinbox{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(300px,86vw);text-align:center}.pinbox input{text-align:center;font-size:24px;letter-spacing:.4em}
 .mhide #v-money b,.mhide #v-money .msum b,.mhide #mSum b,.mhide #v-money [style*='font-weight:800;white-space:nowrap'],.mhide .mamt,.mhide #moneyHome [style*='font-weight:800']{filter:blur(7px)}
+.wweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.wday{min-height:96px;border-radius:12px;background:var(--soft);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.wday.today{outline:2px solid var(--coral)}.wday b{font-size:12px}.wday small{font-size:11px;opacity:.7}
+.wblk{display:block;width:100%;font-style:normal;font-size:10px;font-weight:800;color:#fff;border-radius:6px;padding:3px 0;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.3)}.wblk.off{opacity:.4;text-decoration:line-through}
+.wjob{padding:10px 10px 10px 12px;margin:8px 0;border-radius:14px;background:var(--soft)}.wpay{display:flex;gap:10px;margin:8px 0;font-size:12px}.wpay span{flex:1;display:flex;flex-direction:column;opacity:.85}.wpay b{font-size:14px;opacity:1}
+.wtab{width:100%;border-collapse:collapse;font-size:13px}.wtab th{text-align:left;font-size:12px;opacity:.7}.wtab td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
 .win{position:absolute;left:8%;top:calc(52px + env(safe-area-inset-top));width:70px;height:62px;border:6px solid #fff;border-radius:8px;background:linear-gradient(#9ee3ff,#c9f0ff);box-shadow:inset 0 0 0 2px #fff}
 .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#fff;transform:translateX(-50%)}
 .rug{position:absolute;left:50%;bottom:8px;width:260px;height:36px;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(#ff9b8f 0 8px,#ffd0c9 8px 16px);opacity:.8}
@@ -249,6 +253,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
     <div class="row"><h3 class="grow" style="font-size:20px">Little habits</h3><button id="goHabits" style="min-height:36px">All</button></div>
     <div id="homeHabits" class="chips"></div>
   </div>
+  <div class="card" id="workCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Work</h3><button class="mini" data-gowork="1">Open 💼</button></div><div id="workHome"></div></div>
   <div class="card" id="moneyCard" hidden><div class="row"><h3 class="grow" style="font-size:20px">Money</h3><button id="goMoney" style="min-height:36px">Open</button></div><div id="moneyHome"></div></div>  <div class="card">
     <h3 style="font-size:20px">Good things jar 🫙</h3>
     <p class="mute" style="margin:4px 0 8px">Drop in one good thing from today. Tiny counts: a warm drink, a nice text, a cute dog.</p>
@@ -327,6 +332,62 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .gz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .gz label{font-size:13px;color:var(--mute)}
 </style>
+<section class="view" id="v-work">
+  <div class="card">
+    <div class="row"><h2 class="grow" style="font-size:28px">Work</h2><button class="mini" id="wNewJob">＋ Job</button></div>
+    <p class="mute" style="margin:4px 0 10px">All your jobs in one place: schedules, hours and what you've earned.</p>
+    <div class="msum" id="wSum"></div>
+    <div id="wClock" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="row"><button class="mini" id="wPrev" aria-label="Previous week">◀</button><b class="grow" style="text-align:center" id="wWeekLbl"></b><button class="mini" id="wNext" aria-label="Next week">▶</button></div>
+    <div class="wweek" id="wWeek"></div>
+    <p class="mute" style="font-size:12px;margin:6px 0 0">Tap a day to add a shift, or a shift to change it.</p>
+    <details style="margin-top:10px" id="wShiftAdd"><summary style="cursor:pointer;font-weight:800">＋ Add a shift</summary>
+      <form id="wShiftForm" style="margin-top:10px">
+        <label>Job<select id="wJobSel"></select></label>
+        <div class="gz" style="margin-top:8px">
+          <label>Date<input id="wsD" type="date" required></label>
+          <label>Unpaid break (min)<input id="wsB" type="number" min="0" step="5" value="0"></label>
+          <label>Start<input id="wsS" type="time" required></label>
+          <label>End<input id="wsE" type="time" required></label>
+          <label id="wsTipL">Tips ($)<input id="wsTip" type="number" inputmode="decimal" min="0" step="0.01"></label>
+          <label>Note<input id="wsN" maxlength="60" placeholder="optional"></label>
+          <label id="wsRepRow" style="grid-column:1/-1">Repeat weekly<select id="wsRep"><option value="0">Just this once</option><option value="1">2 weeks</option><option value="3">4 weeks</option><option value="7">8 weeks</option><option value="11">12 weeks</option></select></label>
+        </div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="pri grow" id="wsGo">Add shift</button><button type="button" id="wsOff" hidden>Called off</button><button type="button" id="wsDel" hidden>Delete</button></div>
+      </form></details>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Jobs &amp; pay</h3>
+    <div id="wJobs"></div>
+    <details style="margin-top:10px" id="wJobAdd"><summary style="cursor:pointer;font-weight:800">＋ Add a job</summary>
+      <form id="wJobForm" style="margin-top:10px">
+        <label>Job name<input id="wjN" maxlength="40" placeholder="Starbucks, Target…" required></label>
+        <div class="gz" style="margin-top:8px">
+          <label>Pay type<select id="wjT"><option value="hourly">Hourly</option><option value="salary">Salary</option></select></label>
+          <label>Hourly rate ($)<input id="wjR" type="number" inputmode="decimal" min="0" step="0.01"></label>
+          <label>Paid<select id="wjF"><option value="weekly">Every week</option><option value="biweekly" selected>Every 2 weeks</option><option value="semimonthly">15th &amp; end of month</option><option value="monthly">Monthly</option></select></label>
+          <label>A recent payday<input id="wjP" type="date"></label>
+          <label>Overtime after (hrs/wk)<input id="wjOT" type="number" min="0" step="1" value="40"></label>
+          <label>Emoji<input id="wjE" maxlength="4"></label>
+        </div>
+        <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="wjTips" style="width:auto"> I get tips here</label>
+        <label class="row" style="gap:8px"><input type="checkbox" id="wjTipsIn" style="width:auto"> Tips come in my paycheck</label>
+        <div class="sw" id="wjC"></div>
+        <div class="row" style="gap:8px;margin-top:6px"><button class="pri grow" id="wjGo">Add job</button><button type="button" id="wjDel" hidden>Delete job</button></div>
+      </form></details>
+  </div>
+  <div class="card">
+    <div class="row seg" id="wTabs" style="margin-bottom:6px"><button data-wv="up" class="on">Upcoming</button><button data-wv="past">Worked</button></div>
+    <div id="wList"></div>
+  </div>
+  <div class="card">
+    <div class="row"><h3 class="grow" style="font-size:20px">Totals &amp; paychecks</h3><button class="mini" id="wCSV">⬇ Hours (CSV)</button></div>
+    <div id="wTotals"></div><div id="wChecks" style="margin-top:8px"></div>
+    <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="wRemind" style="width:auto"> Remind me an hour before shifts, on paydays, and to log tips</label>
+  </div>
+</section>
 <section class="view" id="v-money">
   <div class="card">
     <div class="row"><h2 class="grow" style="font-size:28px">Money</h2><button class="mini" id="mHide">👁 Hide amounts</button></div>
@@ -660,8 +721,8 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 <div class="row"><button class="grow" id="aSnooze">Snooze 5 min</button><button class="grow gold" id="aOk">Got it</button></div></div></div>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.tabs button{background:none;display:flex;flex-direction:column;align-items:center;font-size:10px;white-space:nowrap;padding:4px 0;min-height:52px;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:none;display:flex;flex-direction:column;align-items:center;font-size:9.5px;letter-spacing:-.2px;white-space:nowrap;padding:4px 0;min-height:52px;color:var(--mute)}
 .tabs button i{font-style:normal;font-size:22px;line-height:1.2}.tabs button.on{color:var(--on-coral);background:var(--coral-bg);border-radius:14px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;transition:.3s;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
@@ -713,6 +774,7 @@ body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on
   <button data-v="home" class="on"><i>🏡</i>Home</button>
   <button data-v="quests"><i>⭐</i>To-do</button>
   <button data-v="cal"><i>📅</i>Calendar</button>
+  <button data-v="work"><i>💼</i>Work</button>
   <button data-v="money"><i>💰</i>Money</button>
   <button data-v="health"><i>💗</i>Health</button>
   <button data-v="pup"><i>🐾</i>Pet</button>
@@ -1737,7 +1799,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  moneyHome(); badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){renderCal();renderCycle();renderMeds();renderHome();renderMoney();renderStkHome();renderFriendsExtras();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();catchUI();setTimeout(checkStickers,600)}
+function renderExtra(){try{renderWork()}catch(e){console.warn(e)}renderCal();renderCycle();renderMeds();renderHome();renderMoney();renderStkHome();renderFriendsExtras();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();catchUI();setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
@@ -2271,6 +2333,7 @@ function scheduleItems(){const out=[],now=Date.now();
  for(const b of (S.money.bills||[])){
   if(!b.rep||b.rep==='none'){billRem(out,now,b,b.due);continue}
   let ds=billDue(b),g=0;while(g++<40&&ds<=addD(day(),40)){billRem(out,now,b,ds);ds=nextRep(ds,b.rep)}}
+ try{workRem(out,now)}catch(e){}
  for(const o of (S.money.owed||[])){if(o.paid||!o.due)continue;const at=doseTime('09:00',o.due);
   if(at>now)out.push({id:'owe:'+o.id+'@'+o.due,at,title:((o.dir||'in')==='in'?'💸 ':'💸 You owe ')+o.t+(o.dir==='out'?'':' owes you'),body:fmtMoney(o.amt)+((o.dir||'in')==='in'?' · a gentle nudge is fine':' · due '+fmtD(o.due))})}
  for(const p of (S.streaks||[])){const bd=stkBday(p);if(bd==null||bd>14)continue;
@@ -2401,6 +2464,100 @@ async function bankLoad(force){try{window.BANK=await(force?api('plaid/sync',{}):
 function loadPlaid(){return new Promise((ok,no)=>{if(window.Plaid)return ok();const s=document.createElement('script');s.src='https://cdn.plaid.com/link/v2/stable/link-initialize.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function bankConnect(){try{const[r]=await Promise.all([api('plaid/link',{}),loadPlaid()]);if(!r.link_token)throw Object.assign(new Error(),{msg:'Bank linking is off'});
  Plaid.create({token:r.link_token,onSuccess:async(pt,meta)=>{toast('Linking…');try{window.BANK=await api('plaid/exchange',{public_token:pt,inst:(meta&&meta.institution&&meta.institution.name)||'Bank'});reward(5,5,'Bank linked! 🏦')}catch(x){toast(x.msg||'Could not link')}renderMoney()}}).open()}catch(x){toast(x.msg||'Could not open bank linking')}}
+
+// ===== Work: multiple jobs, schedules, clock in/out, hours, pay =====
+const WCOLORS=['#c2683d','#6b8a3e','#4f7fb8','#b3472f','#8a5cb8','#d4a017','#2f8f8a','#c2255c'];
+const WEMO=['💼','☕','🛍️','🍽️','🏥','🐶','📚','💻','🚗','💇','🏋️','🎨'];
+function wFix(){const w=S.work=S.work&&typeof S.work==='object'?S.work:{};w.jobs=Array.isArray(w.jobs)?w.jobs:[];w.shifts=Array.isArray(w.shifts)?w.shifts:[];w.checks=Array.isArray(w.checks)?w.checks:[];w.wk=+w.wk||0;w.remind=w.remind!==false;return w}
+const wJob=id=>S.work.jobs.find(j=>j.id===id);
+const tmin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
+function shiftHrs(s){let a=tmin(s.start),b=tmin(s.end);if(b<a)b+=1440;return Math.max(0,(b-a-(+s.brk||0))/60)}
+const hrsTxt=h=>{const H=Math.floor(h+1e-9),M=Math.round((h-H)*60);return M?`${H}h ${M}m`:`${H}h`};
+const weekStart=(ds,off=0)=>{const d=parseD(ds),wd=(d.getDay()+6)%7;return addD(ds,-wd+off*7)};// Monday
+const worked=s=>!s.off&&(s.date<day()||(s.date===day()&&tmin(s.end)<=new Date().getHours()*60+new Date().getMinutes())||s.clock);
+// pay for a set of shifts of one job, with weekly overtime
+function payFor(job,shifts){let tot=0,hrs=0,tips=0;const byWeek={};for(const s of shifts){const h=shiftHrs(s);hrs+=h;tips+=+s.tips||0;const k=weekStart(s.date);byWeek[k]=(byWeek[k]||0)+h}
+ const rate=+job.rate||0;if(job.type==='salary')return{hrs,tips,gross:0,ot:0};let ot=0;
+ for(const k in byWeek){const h=byWeek[k],lim=+job.otAfter||0;if(lim&&h>lim){ot+=h-lim;tot+=lim*rate+(h-lim)*rate*(+job.otMult||1.5)}else tot+=h*rate}
+ return{hrs,tips,ot,gross:Math.round((tot+(job.tipsInPay?tips:0))*100)/100}}
+function paydays(job,fromDs){// returns [prev, next] payday around fromDs
+ if(!job.payday)return[null,null];const f=job.freq||'biweekly';let p=job.payday;const step=(d,dir)=>{const t=parseD(d);
+  if(f==='weekly')t.setDate(t.getDate()+7*dir);else if(f==='biweekly')t.setDate(t.getDate()+14*dir);
+  else if(f==='monthly'){const dd=parseD(job.payday).getDate();t.setDate(1);t.setMonth(t.getMonth()+dir);t.setDate(Math.min(dd,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()))}
+  else{const dd=t.getDate();if(dir>0){if(dd<15)t.setDate(15);else{t.setDate(1);t.setMonth(t.getMonth()+1);t.setDate(15)}}else{if(dd>15)t.setDate(15);else if(dd>1&&dd<=15){t.setDate(0)}else{t.setDate(0);t.setDate(15)}}}
+  return day(t)};
+ let g=0;while(p>fromDs&&g++<400)p=step(p,-1);while(step(p,1)<=fromDs&&g++<800)p=step(p,1);return[p,step(p,1)]}
+function jobPeriod(job){const[prev,next]=paydays(job,day());const sh=S.work.shifts.filter(s=>s.job===job.id&&worked(s)&&(!prev||s.date>prev));return{prev,next,...payFor(job,sh)}}
+let wEditJob=null,wEditShift=null,wView='week';
+function renderWork(){const w=wFix();workHome();if(!$('wSum'))return;const t=day();
+ const clockBtn=w.clock?`<button class="pri" id="wClockOut" style="width:100%">⏹ Clock out of ${esc(wJob(w.clock.job)?.name||'work')} · <span id="wClockT">${hrsTxt((Date.now()-w.clock.at)/36e5)}</span></button>`
+  :(w.jobs.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${w.jobs.map(j=>`<button class="mini" data-wclock="${j.id}" style="border-left:5px solid ${j.color}">▶ Clock in · ${esc(j.emoji||'💼')} ${esc(j.name)}</button>`).join('')}</div>`:'');
+ const ws=weekStart(t,w.wk),days=[...Array(7)].map((_,i)=>addD(ws,i));
+ const wkSh=w.shifts.filter(s=>s.date>=ws&&s.date<=days[6]&&!s.off);let wkH=0,wkPay=0;
+ for(const j of w.jobs){const p=payFor(j,wkSh.filter(s=>s.job===j.id));wkH+=p.hrs;wkPay+=p.gross+(j.tipsInPay?0:p.tips)}
+ const next=w.shifts.filter(s=>!s.off&&(s.date>t||(s.date===t&&tmin(s.end)>new Date().getHours()*60+new Date().getMinutes()))).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0];
+ $('wSum').innerHTML=`<div><span>${w.wk===0?'This week':w.wk<0?'That week':'Coming week'}</span><b>${hrsTxt(wkH)}</b><span>${fmtMoney(wkPay)} est.</span></div><div><span>Next shift</span><b style="font-size:17px">${next?esc(wJob(next.job)?.name||'Shift'):'None yet'}</b><span>${next?(next.date===t?'Today':fmtD(next.date))+' · '+fmtT(next.start):'Add your schedule ↓'}</span></div>`;
+ $('wClock').innerHTML=clockBtn;
+ $('wWeekLbl').textContent=`${parseD(ws).toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${parseD(days[6]).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
+ $('wWeek').innerHTML=days.map(d=>{const L=w.shifts.filter(s=>s.date===d).sort((a,b)=>a.start.localeCompare(b.start));return `<div class="wday ${d===t?'today':''}" data-wday="${d}"><b>${parseD(d).toLocaleDateString(undefined,{weekday:'narrow'})}</b><small>${parseD(d).getDate()}</small>${L.map(s=>{const j=wJob(s.job)||{};return `<i class="wblk ${s.off?'off':''}" style="background:${j.color||'#999'}" data-wshift="${s.id}" title="${esc(j.name||'')}">${fmtT(s.start).replace(':00','').replace(' ','').toLowerCase()}</i>`}).join('')}</div>`}).join('');
+ // jobs
+ $('wJobs').innerHTML=w.jobs.length?w.jobs.map(j=>{const p=jobPeriod(j),wk=payFor(j,wkSh.filter(s=>s.job===j.id));return `<div class="wjob" style="border-left:6px solid ${j.color}"><div class="row"><span style="font-size:24px">${esc(j.emoji||'💼')}</span><div class="grow"><b>${esc(j.name)}</b><div class="mute" style="font-size:13px">${j.type==='salary'?'Salary':fmtMoney(j.rate)+'/hr'}${j.tips?' + tips':''} · ${hrsTxt(wk.hrs)} this week${wk.ot?` · ${hrsTxt(wk.ot)} OT`:''}</div></div><button class="mini" data-wjedit="${j.id}" aria-label="Edit job">✎</button></div>
+  <div class="wpay"><span>Since last payday<b>${hrsTxt(p.hrs)} · ${fmtMoney(p.gross)}${p.tips&&!j.tipsInPay?` + ${fmtMoney(p.tips)} tips`:''}</b></span>${p.next?`<span>Next payday<b>${p.next===t?'Today! 🎉':fmtD(p.next)}</b></span>`:'<span class="mute">Add a payday to see paychecks</span>'}</div>
+  ${p.next?`<button class="mini" data-wcheck="${j.id}">💵 Log paycheck</button>`:''}</div>`}).join(''):'<p class="mute">Add each job once — name, pay rate and payday — then add shifts or clock in.</p>';
+ // shifts list
+ const list=w.shifts.filter(s=>wView==='up'?s.date>=t:s.date<t).sort((a,b)=>wView==='up'?(a.date+a.start).localeCompare(b.date+b.start):(b.date+b.start).localeCompare(a.date+a.start)).slice(0,30);
+ $('wTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.wv===wView));
+ $('wList').innerHTML=list.length?list.map(s=>{const j=wJob(s.job)||{name:'?',color:'#999'},h=shiftHrs(s);return `<div class="task" style="border-left:5px solid ${j.color};padding-left:8px${s.off?';opacity:.55':''}"><div class="grow"><div class="t">${esc(j.emoji||'')} ${esc(j.name)}${s.off?' · <s>called off</s>':''}</div><span class="mute">${s.date===t?'Today':fmtD(s.date)} · ${fmtT(s.start)}–${fmtT(s.end)} · ${hrsTxt(h)}${s.tips?` · ${fmtMoney(s.tips)} tips`:''}${s.note?' · '+esc(s.note):''}</span></div><button class="mini" data-wsedit="${s.id}" aria-label="Edit shift">✎</button></div>`}).join(''):`<p class="mute">${wView==='up'?'No upcoming shifts. Add your schedule below.':'Worked shifts show up here.'}</p>`;
+ // totals
+ const mo=t.slice(0,7),yr=t.slice(0,4);$('wTotals').innerHTML=w.jobs.length?`<table class="wtab"><tr><th></th><th>This month</th><th>This year</th></tr>${w.jobs.map(j=>{const m=payFor(j,w.shifts.filter(s=>s.job===j.id&&worked(s)&&s.date.startsWith(mo))),y=payFor(j,w.shifts.filter(s=>s.job===j.id&&worked(s)&&s.date.startsWith(yr)));return `<tr><td>${esc(j.emoji||'')} ${esc(j.name)}</td><td>${hrsTxt(m.hrs)}<br><b>${fmtMoney(m.gross+(j.tipsInPay?0:m.tips))}</b></td><td>${hrsTxt(y.hrs)}<br><b>${fmtMoney(y.gross+(j.tipsInPay?0:y.tips))}</b></td></tr>`}).join('')}</table><p class="mute" style="font-size:12px;margin:6px 0 0">Estimates before taxes. Paychecks you log appear below.</p>`:'';
+ const ch=w.checks.slice(-12).reverse();$('wChecks').innerHTML=ch.length?ch.map(c=>`<div class="mrow"><div class="grow"><b>${esc(wJob(c.job)?.name||'Job')}</b> <span class="mute">${fmtD(c.d)}</span></div><b>${fmtMoney(c.amt)}</b><span class="mute" style="margin-left:6px;font-size:12px">${c.exp?'est. '+fmtMoney(c.exp):''}</span><button class="mini" data-wchdel="${c.id}" aria-label="Delete" style="margin-left:6px">✕</button></div>`).join(''):'';
+ $('wJobSel').innerHTML=w.jobs.map(j=>`<option value="${j.id}">${esc(j.emoji||'')} ${esc(j.name)}</option>`).join('');$('wShiftAdd').hidden=!w.jobs.length;$('wRemind').checked=w.remind}
+function workHome(){const c=$('workCard');if(!c)return;const w=S.work,t=day();if(!w||!w.jobs.length){c.hidden=true;return}
+ const L=w.shifts.filter(s=>!s.off&&s.date>=t&&s.date<=addD(t,2)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,3);c.hidden=!L.length&&!w.clock;
+ $('workHome').innerHTML=(w.clock?`<p style="margin:4px 0"><b>⏱ On the clock at ${esc(wJob(w.clock.job)?.name||'work')}</b> since ${new Date(w.clock.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</p>`:'')+L.map(s=>{const j=wJob(s.job)||{};return `<div class="task" style="border-left:5px solid ${j.color};padding-left:8px"><div class="grow"><div class="t">${esc(j.emoji||'')} ${esc(j.name||'')}</div><span class="mute">${s.date===t?'Today':fmtD(s.date)} · ${fmtT(s.start)}–${fmtT(s.end)}</span></div></div>`}).join('')}
+function wJobForm(j){wEditJob=j?j.id:null;$('wjN').value=j?.name||'';$('wjR').value=j?.rate??'';$('wjT').value=j?.type||'hourly';$('wjF').value=j?.freq||'biweekly';$('wjP').value=j?.payday||'';$('wjE').value=j?.emoji||WEMO[S.work.jobs.length%WEMO.length];
+ $('wjTips').checked=!!j?.tips;$('wjTipsIn').checked=!!j?.tipsInPay;$('wjOT').value=j?.otAfter??40;$('wjC').innerHTML=WCOLORS.map(c=>`<button type="button" class="${((j?.color)||WCOLORS[S.work.jobs.length%WCOLORS.length])===c?'on':''}" data-wcol="${c}" style="background:${c}" aria-label="Color"></button>`).join('');
+ $('wjDel').hidden=!j;$('wjGo').textContent=j?'Save job':'Add job';$('wJobAdd').open=true}
+function wShiftForm(s,date){wEditShift=s?s.id:null;const j0=S.work.jobs[0];$('wJobSel').value=s?.job||S.work.lastJob||j0?.id||'';$('wsD').value=s?.date||date||day();$('wsS').value=s?.start||'09:00';$('wsE').value=s?.end||'17:00';$('wsB').value=s?.brk??0;$('wsTip').value=s?.tips||'';$('wsN').value=s?.note||'';$('wsRep').value='0';
+ $('wsRepRow').hidden=!!s;$('wsDel').hidden=!s;$('wsOff').hidden=!s;$('wsOff').textContent=s?.off?'Undo call-off':'Called off';$('wsGo').textContent=s?'Save shift':'Add shift';$('wShiftAdd').open=true;wTipVis()}
+function wTipVis(){const j=wJob($('wJobSel').value);$('wsTipL').hidden=!(j&&j.tips)}
+function workRem(out,now){const w=S.work;if(!w||!w.remind)return;const t=day();for(const s of w.shifts){if(s.off||s.date<t||s.date>addD(t,14))continue;const j=wJob(s.job);if(!j)continue;
+ const at=doseTime(s.start,s.date)-60*6e4;if(at>now)out.push({id:'shift:'+s.id,at,title:`${j.emoji||'💼'} ${j.name} in 1 hour`,body:`${fmtT(s.start)}–${fmtT(s.end)} · you've got this!`});
+ let e=doseTime(s.end,s.date);if(tmin(s.end)<tmin(s.start))e+=864e5;if(j.tips&&e+15*6e4>now)out.push({id:'shiftend:'+s.id,at:e+15*6e4,title:`${j.emoji||'💼'} Shift done — nice work!`,body:'Tap to log your tips while you remember.'})}
+ for(const j of w.jobs){const[,nx]=paydays(j,t);if(nx&&nx>=t){const at=doseTime('09:00',nx);if(at>now)out.push({id:'payday:'+j.id+'@'+nx,at,title:'💵 Payday!',body:`${j.name} pays today. Log your paycheck in Work.`})}}}
+function wCSV(){const rows=[['Job','Date','Start','End','Break (min)','Hours','Tips','Note']];for(const s of [...S.work.shifts].filter(worked).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))){const j=wJob(s.job);rows.push([j?.name||'',s.date,s.start,s.end,s.brk||0,shiftHrs(s).toFixed(2),s.tips||0,s.note||''])}
+ const csv=rows.map(r=>r.map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+ const f=new File([csv],'work-hours.csv',{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Work hours'}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='work-hours.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+$('wJobForm').onsubmit=e=>{e.preventDefault();const w=S.work,col=$('wjC').querySelector('.on')?.dataset.wcol||WCOLORS[0];
+ const o={name:$('wjN').value.trim().slice(0,40),rate:Math.max(0,Math.round((+$('wjR').value||0)*100)/100),type:$('wjT').value,freq:$('wjF').value,payday:$('wjP').value,emoji:($('wjE').value||'💼').slice(0,4),tips:$('wjTips').checked,tipsInPay:$('wjTipsIn').checked,otAfter:Math.max(0,+$('wjOT').value||0),otMult:1.5,color:col};if(!o.name)return;
+ if(wEditJob)Object.assign(wJob(wEditJob)||{},o);else{w.jobs.push({id:uid(),...o});try{sfx('pop')}catch{}}wEditJob=null;$('wJobForm').reset();$('wjC').innerHTML='';$('wJobAdd').open=false;save();renderWork();toast('Job saved 💼')};
+$('wjDel').onclick=()=>{if(!wEditJob)return;const n=S.work.shifts.filter(s=>s.job===wEditJob).length;if(!confirm(`Delete this job${n?` and its ${n} shift${n==1?'':'s'}`:''}?`))return;S.work.shifts=S.work.shifts.filter(s=>s.job!==wEditJob);S.work.checks=S.work.checks.filter(c=>c.job!==wEditJob);S.work.jobs=S.work.jobs.filter(j=>j.id!==wEditJob);wEditJob=null;$('wJobAdd').open=false;save();renderWork()};
+$('wShiftForm').onsubmit=e=>{e.preventDefault();const w=S.work,o={job:$('wJobSel').value,date:$('wsD').value,start:$('wsS').value,end:$('wsE').value,brk:Math.max(0,+$('wsB').value||0),tips:Math.max(0,Math.round((+$('wsTip').value||0)*100)/100),note:$('wsN').value.trim().slice(0,60)};if(!o.job||!o.date||!o.start||!o.end)return;w.lastJob=o.job;
+ if(wEditShift)Object.assign(w.shifts.find(s=>s.id===wEditShift)||{},o);else{const rep=+$('wsRep').value||0;for(let i=0;i<=rep;i++)w.shifts.push({id:uid(),...o,date:addD(o.date,7*i)});toast(rep?`Added ${rep+1} weekly shifts 📅`:'Shift added')}
+ if(w.shifts.length>3000)w.shifts=w.shifts.sort((a,b)=>a.date.localeCompare(b.date)).slice(-3000);wEditShift=null;$('wShiftForm').reset();$('wsD').value='';$('wShiftAdd').open=false;save();renderWork();if(typeof pushSchedule==='function')pushSchedule()};
+$('wsDel').onclick=()=>{if(!wEditShift)return;S.work.shifts=S.work.shifts.filter(s=>s.id!==wEditShift);wEditShift=null;$('wShiftAdd').open=false;save();renderWork()};
+$('wsOff').onclick=()=>{const s=S.work.shifts.find(x=>x.id===wEditShift);if(!s)return;s.off=!s.off;wEditShift=null;$('wShiftAdd').open=false;save();renderWork()};
+$('wJobSel').onchange=wTipVis;$('wRemind').onchange=e=>{S.work.remind=e.target.checked;save();if(typeof pushSchedule==='function')pushSchedule()};
+document.addEventListener('click',e=>{const b=e.target.closest('#v-work [data-wclock],#v-work [data-wjedit],#v-work [data-wcol],#v-work [data-wshift],#v-work [data-wsedit],#v-work [data-wday],#v-work [data-wcheck],#v-work [data-wchdel],#v-work [data-wv],#wClockOut,#wPrev,#wNext,#wNewJob,#wNewShift,#wCSV');if(!b)return;const d=b.dataset,w=S.work;
+ if(d.wclock){w.clock={job:d.wclock,at:Date.now()};save();renderWork();toast('Clocked in ⏱ have a good shift!')}
+ else if(b.id==='wClockOut'){const c=w.clock;if(!c)return;const a=new Date(c.at),z=new Date(),p=n=>String(n).padStart(2,'0');const brk=+prompt('Minutes of unpaid break? (0 if none)','0')||0;const j=wJob(c.job);let tips=0;if(j&&j.tips)tips=+prompt('Tips today? ($)','')||0;
+  w.shifts.push({id:uid(),job:c.job,date:day(a),start:p(a.getHours())+':'+p(a.getMinutes()),end:p(z.getHours())+':'+p(z.getMinutes()),brk,tips,clock:1});w.clock=null;save();renderWork();reward(3,4,'Shift logged! Proud of you 💪')}
+ else if(d.wjedit)wJobForm(wJob(d.wjedit));
+ else if(b.id==='wNewJob')wJobForm(null);
+ else if(d.wcol){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(d.wshift||d.wsedit){e.stopPropagation();wShiftForm(w.shifts.find(s=>s.id===(d.wshift||d.wsedit)));$('wShiftAdd').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(d.wday){if(!w.jobs.length)return wJobForm(null);wShiftForm(null,d.wday);$('wShiftAdd').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(b.id==='wNewShift')wShiftForm(null);
+ else if(b.id==='wPrev'){w.wk--;renderWork()}else if(b.id==='wNext'){w.wk++;renderWork()}
+ else if(d.wv){wView=d.wv;renderWork()}
+ else if(d.wcheck){const j=wJob(d.wcheck),p=jobPeriod(j),exp=p.gross;const v=parseFloat(prompt(`Paycheck amount from ${j.name}?${exp?` (estimate before taxes: ${fmtMoney(exp)})`:''}`,'')||'');if(!(v>0))return;w.checks.push({id:uid(),job:j.id,d:day(),amt:Math.round(v*100)/100,exp});w.checks=w.checks.slice(-200);save();renderWork();reward(3,3,'Payday! 💵')}
+ else if(d.wchdel){w.checks=w.checks.filter(c=>c.id!==d.wchdel);save();renderWork()}
+ else if(b.id==='wCSV')wCSV()});
+$('wShiftAdd').addEventListener('toggle',()=>{if($('wShiftAdd').open&&!wEditShift&&!$('wsD').value)wShiftForm(null)});
+$('wJobAdd').addEventListener('toggle',()=>{if($('wJobAdd').open&&!wEditJob&&!$('wjC').children.length)wJobForm(null)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-gowork]'))go('work')});
+setInterval(()=>{if(S.work?.clock&&$('wClockT'))$('wClockT').textContent=hrsTxt((Date.now()-S.work.clock.at)/36e5)},30000);
+wFix();
 applyTheme();render();clockTick();setTimeout(checkAlarms,1500);
 setInterval(()=>{if(!focusEnd&&!busy){render()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();render()}});
