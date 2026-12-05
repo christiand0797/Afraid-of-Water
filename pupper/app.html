@@ -217,7 +217,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
       <div class="meter"><b>Happy <span id="mj"></span></b><div class="bar"><i id="bj" style="background:var(--coral)"></i></div></div>
       <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#8a9a5b"></i></div></div>
     </div>
-    <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; room ✨</button></div>
+    <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; wardrobe ✨</button></div>
     <p class="mute" style="margin:12px 0 0">Tricks (more unlock as your pet grows):</p>
     <div class="chips" id="tricks"></div>
     <button class="pri" id="catchBtn" style="width:100%;margin-top:12px">Play catch 🦴</button>
@@ -1190,7 +1190,7 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=normLook(S.look),sc=.82+lv*.
  <g ${ST!=='smooth'?`filter="url(#px${ST})"`:''}><g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
  ${layer(wear,BACKW)}${layer(wear,HAIRB)}${tailPart(SP,L.tail,P)}${SP==='hedgehog'?spines():''}
  ${body}<ellipse cx="100" cy="180" rx="44" ry="9" fill="${SH}"/>${bird?'':tex.body||''}${markings(P,'body',SP)}${wings}
- ${layer(wear,BODYW)}${petPaws(SP,P)}${layer(wear,FEETW)}
+ ${layer(wear,BODYW)}${petPaws(SP,P)}${layer(wear,FEETW)?`<g transform="translate(0 -6)">${layer(wear,FEETW)}</g>`:''}
  <path d="M66 126 Q100 142 134 126" stroke="var(--collar)" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="140" r="6" fill="#ffd85c" stroke="#e0a800" stroke-width="2"/>
  <g class="headg">${tex.back||''}${eb}${headShape(SP)}<ellipse cx="86" cy="64" rx="18" ry="8" fill="${HI}"/><path d="M60 106 Q100 140 140 106 Q100 126 60 106Z" fill="${SH}"/>
  ${markings(P,'head',SP)}${bird?'':tex.head||''}${ef}${layer(wear,HAIRW)}${muzzleFace(SP,P)}
@@ -1669,7 +1669,7 @@ if(new Date().getMonth()===11&&!S.pup.owned.includes('santa')&&S.xmas!==new Date
  const H=$('v-health');H.prepend($('moods').closest('.card'));H.append($('jarForm').closest('.card'));H.append(document.querySelector('.breath').closest('.card'));
  const Q=$('v-quests');const f=document.createElement('div');f.className='card';f.innerHTML='<div class="row"><div class="grow"><h3 style="font-size:20px">Need to focus?</h3><div class="mute">Your pet naps while you work. Even 5 minutes counts.</div></div><button class="pri" id="qFocus" style="flex:none">Focus nap ⏳</button></div>';
  Q.insertBefore(f,Q.children[1]);Q.append($('stkList').closest('.card'));$('qFocus').onclick=()=>go('focus');
- $('studioBtn').textContent='Style & room ↓';$('hpFeed').onclick=()=>$('feed').click();$('hpVisit').onclick=()=>go('pup');})();
+ $('studioBtn').textContent='Style & wardrobe ↓';$('hpFeed').onclick=()=>$('feed').click();$('hpVisit').onclick=()=>go('pup');})();
 function renderHomePet(){const p=S.pup,m=mood();$('hpName').textContent=p.name+(m==='sleep'?' 💤':m==='sad'?' 🥺':m==='happy'?' 😊':'');$('hpStat').textContent=`Tummy ${Math.round(p.food)}% · Happy ${Math.round(p.joy)}% · ${LVL[level()]}`}
 // ===== getting started checklist =====
 function startItems(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
