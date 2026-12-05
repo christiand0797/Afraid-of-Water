@@ -212,14 +212,14 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
   <div class="card" id="giftCard" hidden style="text-align:center"><div style="font-size:46px;line-height:1.1" id="giftBox">🎁</div><h3 style="font-size:20px;margin-top:6px" id="giftT">Your pet found something for you!</h3><p class="mute" id="giftS" style="margin:4px 0 10px">A little gift for showing up today.</p><button class="pri" id="giftBtn" style="width:100%">Open it</button></div>
   <div class="card">
     <div class="row" style="margin-bottom:10px"><h2 class="grow" style="font-size:22px" id="pname">Biscuit</h2><span class="mute" id="lvl"></span></div>
-    <div class="meters">
+    <div class="lab">Toy box <span class="mute" style="font-weight:600" id="toySum"></span></div>
+    <p class="mute" style="margin:2px 0 6px">Tap a toy to play.</p>
+    <div class="toys" id="toyBox"></div>
+    <div class="meters" style="margin-top:14px">
       <div class="meter"><b>Tummy <span id="mf"></span></b><div class="bar"><i id="bf" style="background:var(--gold)"></i></div></div>
       <div class="meter"><b>Happy <span id="mj"></span></b><div class="bar"><i id="bj" class="accentbar"></i></div></div>
       <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#8a9a5b"></i></div></div>
     </div>
-    <div class="lab" style="margin-top:12px">Toy box <span class="mute" style="font-weight:600" id="toySum"></span></div>
-    <p class="mute" style="margin:2px 0 6px">Tap a toy to play. The first three plays each day earn a bone.</p>
-    <div class="toys" id="toyBox"></div>
     <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; wardrobe ✨</button></div>
     <p class="mute" style="margin:12px 0 0">Tricks (more unlock as your pet grows):</p>
     <div class="chips" id="tricks"></div>
@@ -858,6 +858,7 @@ const PERS={playful:{n:'Playful',acts:['hop','zoom','spin','dance','tilt','wave'
  goofy:{n:'Goofy',acts:['tongue','shake','roll','zoom','spin','tongue'],likes:'bubbles, silly faces and stealing socks',lines:['I tried to catch my tail again. So close!','Blep.','I ate a leaf. No regrets.']},
  brave:{n:'Brave',acts:['sniff','wave','hop','ears','sniff'],likes:'adventures, sniffing everything and guarding the door',lines:["I'll guard you while you tackle that quest!",'No task is too scary for us.','Reporting for duty!']}};
 const TRICKS=[['sit','Sit',0],['wave','High five',1],['spin','Spin',1],['shake','Shake off',2],['roll','Roll over',2],['dance','Dance',3],['zoom','Zoomies',4]];
+const TOY_CAP=3;
 const TOYS=[['ball','Ball','🎾','zoom','pop','Ball! BALL! *zoom*',8],['frisbee','Frisbee','🥏','hop','pop','So high! Caught it!',7],['rope','Rope','🪢','shake','swipe','Grrr… tug tug!',6],['duck','Squeaky','🦆','tongue','pop','Squeak squeak squeak!',7],['yarn','Yarn','🧶','spin','tap','*tangles* … worth it',6],['bubbles','Bubbles','🫧','dance','sparkle','Pop pop pop!',8]];
 const DUR={hop:700,spin:900,roll:1100,tilt:1600,zoom:1800,dance:2100,shake:1000,wave:1400,sit:1600,sniff:1200,ears:1200,love:1600,yawn:1800,tongue:1800};
 const LVL=['Tiny baby','Little one','Playful pal','Brave buddy','Good buddy','Best buddy','Legend'];
@@ -982,7 +983,7 @@ const fresh=()=>({ts:0,name:'',bones:10,
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},toys:{day:'',n:0},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],me:{acc:{}},money:{bills:[],owed:[],spent:[],budget:0}});
-function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=(Array.isArray(s.streaks)?s.streaks:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({days:{}},p));s.me=Object.assign({acc:{}},s.me);s.toys=Object.assign({day:'',n:0},s.toys);s.toys.n=Math.max(0,Math.min(3,+s.toys.n||0));if(typeof s.toys.day!=='string')s.toys.day='';s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);
+function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=(Array.isArray(s.streaks)?s.streaks:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({days:{}},p));s.me=Object.assign({acc:{}},s.me);s.toys=Object.assign({day:'',n:0},s.toys);s.toys.n=Math.max(0,Math.min(TOY_CAP,+s.toys.n||0));if(typeof s.toys.day!=='string')s.toys.day='';s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);
  const CLR=/^#[0-9a-f]{6}$/i,D=fresh();for(const k of ['fur','ear','eye','collar'])if(!CLR.test(s.look[k]||''))s.look[k]=D.look[k];for(const k of ['belly','hair'])if(s.look[k]&&!CLR.test(s.look[k]))delete s.look[k];
  if(!CLR.test(s.room.wall||''))s.room.wall=D.room.wall;if(!CLR.test(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!CLR.test(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!OPTS.fx.some(o=>o[0]===s.theme.fx))s.theme.fx='off';if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
@@ -1452,7 +1453,7 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
  $('bf').style.width=p.food+'%';$('mf').textContent=Math.round(p.food)+'%';$('bj').style.width=p.joy+'%';$('mj').textContent=Math.round(p.joy)+'%';
  const pc=lv>=LVL.length-1?100:(p.xp-have(lv))/(need(lv)-have(lv))*100;$('bx').style.width=pc+'%';$('mx').textContent=lv>=LVL.length-1?'max!':Math.round(pc)+'%';
  $('tricks').innerHTML=TRICKS.map(([k,n,l])=>`<button class="chip" data-trick="${k}" ${lv<l?'disabled':''}>${lv<l?'🔒 ':''}${n}</button>`).join('');
- $('toySum').textContent=`${S.toys.day===day()?S.toys.n:0}/3 toy bones today`;
+ $('toySum').textContent=toyLabel();
  const open=S.tasks.filter(t=>!t.done),tm=S.moods[day()],low=tm&&tm.v<=2;$('lowCard').hidden=!low;
  const todayOpen=open.filter(t=>!t.later),show=(low?todayOpen.filter(t=>t.s===1):todayOpen).slice(0,3);
  $('homeTasks').innerHTML=show.length?show.map(taskHTML).join(''):`<p class="mute">${open.length?"Only tiny ones on low days. You're doing enough.":'All clear! Add a quest or just enjoy the moment.'}</p>`;
@@ -1471,7 +1472,7 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
 // ---- navigation ----
 function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
- if(!toStudio)scrollTo({top:v==='home'?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
+ if(!toStudio)scrollTo({top:(v==='home'||v==='pup')?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
 
@@ -1497,12 +1498,14 @@ $('play').onclick=()=>{if(Date.now()-S.pup.played<20*6e4){act('yawn',1);sfx('tog
 $('toyBox').innerHTML=TOYS.map(([k,n,e])=>`<button class="toy" data-toy="${k}" aria-label="${n}"><i>${e}</i>${n}</button>`).join('');
 let toyAt=0;
 function flyToy(e){const b=$('pupbox');if(!b)return;const s=document.createElement('span');s.className='toyfly';s.textContent=e;b.appendChild(s);setTimeout(()=>s.remove(),950)}
+const toyLabel=()=>`${S.toys.day===day()?S.toys.n:0}/${TOY_CAP} toy bones today`;
 function playAct(a){const pb=$('pupbox');if(mood()==='sleep')return;if(busy){clearTimeout(busy);busy=0;[...pb.classList].filter(c=>c.startsWith('a-')).forEach(c=>pb.classList.remove(c))}act(a)}
-function playToy(id){const t=TOYS.find(x=>x[0]===id);if(!t)return;const now=Date.now();if(now-toyAt<2500){sfx('toggle');return toast('One more second to pounce!')}
+function playToy(id){const t=TOYS.find(x=>x[0]===id);if(!t)return;const now=Date.now(); if(now-toyAt<2500){sfx('toggle');return toast('One more second to pounce!')}
  toyAt=now;const sleep=mood()==='sleep';S.pup.joy=Math.min(100,S.pup.joy+(t[6]||7));const d=day();if(S.toys.day!==d){S.toys.day=d;S.toys.n=0}
- let b=0;if(S.toys.n<3){S.toys.n++;S.bones++;b=1}
+ let b=0;if(S.toys.n<TOY_CAP){S.toys.n++;S.bones++;b=1}
+ const capped=!b&&S.toys.n>=TOY_CAP;
  sfx(t[4]);playAct(t[3]);flyToy(t[2]);hearts(2);if(b)setTimeout(()=>sfx('coin'),260);
- toast(t[5]+(b?' · +1🦴':'')+(sleep?' · quiet play 💤':''));save();render()}
+ toast(t[5]+(b?' · +1🦴':'')+(capped?' · bones done for today':'')+(sleep?' · quiet play 💤':''));save();render()}
 $('oneThing').onclick=()=>{sfx('sparkle');toast(pick(['Drink some water 💧','Stretch for 30 seconds','Open a window or step outside','Eat a snack','Wash your face','Text someone "hi"','Lie down and pet the puppy (tap them!)']))};
 
 // ---- lists ----
@@ -1731,7 +1734,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-
  else if(d.flow||d.sym){const L=S.cycle.logs[day()]=S.cycle.logs[day()]||{flow:'',sym:[]};if(d.flow)L.flow=L.flow===d.flow?'':d.flow;else L.sym=L.sym.includes(d.sym)?L.sym.filter(x=>x!==d.sym):[...L.sym,d.sym];save();renderCycle()}
  else if(d.cdel){S.cycle.starts=S.cycle.starts.filter(s=>s.d!==d.cdel);save();render()}});
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}},{once:true});
-function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];const ts=$('toySum');if(ts){const tt=`${S.toys.day===day()?S.toys.n:0}/3 toy bones today`;if(ts.textContent!==tt)ts.textContent=tt}
+function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];const ts=$('toySum');if(ts){const tt=toyLabel();if(ts.textContent!==tt)ts.textContent=tt}
 $('now').textContent=n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(nx?` · next: ${nx.e.t} ${fmtT(nx.e.time)}`:'')}
 setInterval(clockTick,1000);setInterval(()=>{checkAlarms();pruneFired()},5000);
 
