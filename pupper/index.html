@@ -525,6 +525,9 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   <div class="card">
     <div class="row"><h2 class="grow" style="font-size:28px">Friends</h2><button id="friendsDone">Done</button></div>
     <p class="mute" style="margin:4px 0 10px">Bring your people over once. The app then tracks who still needs a snap today, remembers birthdays, and opens the right chat in one tap.</p>
+    <details class="imp" id="myAccBox" style="margin-bottom:10px"><summary><b>Your accounts</b> <span class="mute" id="myAccSum">Connect the apps you use</span></summary>
+      <p class="mute" style="margin:6px 0 8px">Add your own handle for each app you actually use. It stays on your account only: nobody else's setup is used or seen.</p>
+      <div id="myAccList"></div></details>
     <div class="imp">
       <b>Import your contacts</b>
       <p class="mute" style="margin:4px 0 8px">iPhone: iCloud.com → Contacts → select all → Export vCard. Google: contacts.google.com → Export → Google CSV. Nothing leaves your own account.</p>
@@ -894,8 +897,8 @@ const fresh=()=>({ts:0,name:'',bones:10,
   theme:{id:'earth',style:'detail',accent:'',font:'pixel',round:16,scheme:'auto',bg:'auto',sound:'on'},
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
-  habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],money:{bills:[],owed:[],spent:[],budget:0}});
-function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=s.streaks||[];s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
+  habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],me:{acc:{}},money:{bills:[],owed:[],spent:[],budget:0}});
+function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=s.streaks||[];s.me=Object.assign({acc:{}},s.me);s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
 
 let ref=null,timer=0;
@@ -1663,6 +1666,30 @@ function renderMoodChart(){const N=30,W=340,H=120,L=8,Rr=8,T=10,B=18,F=['😞','
 // ===== streaks & keep in touch =====
 const APPS={snap:['👻','Snapchat','Snap',h=>'https://www.snapchat.com/add/'+encodeURIComponent(h)],insta:['📸','Instagram','DM',h=>'https://ig.me/m/'+encodeURIComponent(h)],messenger:['💬','Messenger','Message',h=>'https://m.me/'+encodeURIComponent(h)],whatsapp:['🟢','WhatsApp','WhatsApp',h=>'https://wa.me/'+String(h||'').replace(/[^\d]/g,'')],telegram:['✈️','Telegram','Message',h=>'https://t.me/'+encodeURIComponent(h)],tiktok:['🎵','TikTok','Send a TikTok to',h=>'https://www.tiktok.com/@'+encodeURIComponent(h)],text:['📱','Text','Text',h=>'sms:'+String(h||'').replace(/[^\d+]/g,'')],call:['📞','Call','Call',h=>'tel:'+String(h||'').replace(/[^\d+]/g,'')],email:['✉️','Email','Email',h=>'mailto:'+encodeURIComponent(h)]};
 const APPLAUNCH={snap:'https://www.snapchat.com/',insta:'https://www.instagram.com/direct/inbox/',messenger:'https://www.messenger.com/',whatsapp:'https://web.whatsapp.com/',telegram:'https://web.telegram.org/',tiktok:'https://www.tiktok.com/',text:'sms:',call:'tel:',email:'mailto:'};
+function chatURL(p){const a=APPS[p.app]||APPS.text;return p.handle&&a[3]?a[3](p.handle):(APPLAUNCH[p.app]||APPLAUNCH.snap)}
+let hand=null;
+function handOff(app,ids,url){hand={app,ids:(ids||[]).slice(),t:Date.now()};try{sessionStorage.setItem('paws-hand',JSON.stringify(hand))}catch{}
+ location.href=url||(APPLAUNCH[app]||APPLAUNCH.snap)}
+function handBack(){let h=hand;try{const j=JSON.parse(sessionStorage.getItem('paws-hand')||'null');if(j)h=j}catch{}
+ try{sessionStorage.removeItem('paws-hand')}catch{}hand=null;
+ if(!h||Date.now()-(h.t||0)<1200)return false;
+ const t=day(),before=JSON.parse(JSON.stringify(S.streaks||[]));let n=0;
+ for(const id of h.ids||[]){const p=(S.streaks||[]).find(x=>x.id===id);if(p&&!(p.days&&p.days[t])){(p.days=p.days||{})[t]=1;n++}}
+ if(!n)return false;
+ S.stats.habits+=n;save();renderStreaks();renderStkHome();renderFriendsExtras();
+ sfx('success');toast(n+' sent ✓ streaks safe');undoable('Undo sent',()=>{S.streaks=before;save();renderStreaks();renderStkHome();renderFriendsExtras()});
+ return true}
+function renderMyAcc(){const el=$('myAccList');if(!el)return;const A=S.me.acc||{};
+ el.innerHTML=Object.keys(APPS).filter(k=>k!=='call').map(k=>{const a=APPS[k],num=k==='text'||k==='whatsapp';
+  return `<label class="row" style="gap:8px;margin:8px 0"><span style="font-size:20px;flex:none">${a[0]}</span><span class="grow" style="font-size:14px;font-weight:800">${a[1]}</span><input data-myacc="${k}" value="${esc(A[k]||'')}" placeholder="${num?'your number':k==='email'?'you@example.com':'your @handle'}" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1 1 150px;width:auto"></label>`}).join('');
+ const n=Object.values(A).filter(Boolean).length,s=$('myAccSum');if(s)s.textContent=n?n+' connected · only on your account':'Connect the apps you use'}
+document.addEventListener('change',e=>{const i=e.target&&e.target.closest?e.target.closest('[data-myacc]'):null;if(!i)return;
+ const v=i.value.trim().replace(/^@+/,'').slice(0,40),k=i.dataset.myacc;S.me.acc=S.me.acc||{};
+ if(v)S.me.acc[k]=v;else delete S.me.acc[k];
+ save();if(v)sfx('pop');renderMyAcc();renderFriendsExtras();renderStkHome()});
+document.addEventListener('click',e=>{const a=e.target&&e.target.closest?e.target.closest('[data-stkopen]'):null;if(!a)return;
+ const p=(S.streaks||[]).find(x=>x.id===a.dataset.stkopen);if(!p)return;
+ hand={app:p.app||'snap',ids:[p.id],t:Date.now()};try{sessionStorage.setItem('paws-hand',JSON.stringify(hand))}catch{}},true);
 function stkCount(p){let n=0,d=day();if(!p.days[d])d=addD(d,-1);while(p.days[d]){n++;d=addD(d,-1)}return n}
 function stkSent(p){const k=Object.keys(p.days||{});return k.length?k.sort().pop():''}
 function stkGap(p){const l=stkSent(p);return l?Math.max(0,Math.round((parseD(day())-parseD(l))/864e5)):999}
@@ -1682,10 +1709,10 @@ function renderStreaks(){const L=S.streaks||[],t=day(),done=p=>!!(p.days&&p.days
    <div class="t" data-stkedit="${p.id}" title="Tap to edit">${esc(p.name)}</div>
    <span class="mute" style="font-size:13px">${esc(bits.join(' · '))}</span>
    ${late?'<div class="mute" style="font-size:13px">💛 A quick hi would make their day</div>':''}
-   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${link?`<a href="${link}" target="_blank" rel="noopener" class="mini" style="display:inline-flex;align-items:center;padding:0 10px;border:2px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:800;min-height:34px">Open</a>`:''}<button class="mini ${on?'pri':''}" data-stk="${p.id}">${on?'Sent ✓':'Sent?'}</button><button class="mini" data-stkdel="${p.id}" aria-label="Remove">✕</button></div></div></div>`}).join('')
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${link?`<a href="${link}" target="_blank" rel="noopener" data-stkopen="${p.id}" class="mini" style="display:inline-flex;align-items:center;padding:0 10px;border:2px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:800;min-height:34px">Open</a>`:''}<button class="mini ${on?'pri':''}" data-stk="${p.id}">${on?'Sent ✓':'Sent?'}</button><button class="mini" data-stkdel="${p.id}" aria-label="Remove">✕</button></div></div></div>`}).join('')
  :'<p class="mute">Keep streaks and friendships going without the stress. Add someone below.</p>'}
 let stkEdit=null;
-function stkFill(p){$('stkName').value=p?p.name:'';$('stkApp').value=p?(p.app||'snap'):'snap';$('stkHandle').value=p?(p.handle||''):'';
+function stkFill(p){$('stkName').value=p?p.name:'';const myApp=Object.keys(S.me.acc||{}).find(k=>S.me.acc[k]&&APPS[k]);$('stkApp').value=p?(p.app||'snap'):(myApp||'snap');$('stkHandle').value=p?(p.handle||''):'';
  $('stkBday').value=p?(p.bday||''):'';$('stkEvery').value=String(p?(p.every||0):0);$('stkGo').textContent=p?'Save changes':'Add'}
 $('stkForm').onsubmit=e=>{e.preventDefault();const n=$('stkName').value.trim();if(!n)return;
  const rec={name:n.slice(0,30),app:$('stkApp').value,handle:$('stkHandle').value.trim().replace(/^@+/,'').slice(0,40),bday:$('stkBday').value||'',every:+$('stkEvery').value||0};
@@ -1927,6 +1954,7 @@ function renderStkHome(){
   +(!left.length?'<p class="mute" style="margin:6px 0 0">Everyone got a message today. Streaks are safe ✓</p>':'')
   +(soon?`<p class="mute" style="margin:8px 0 0">🎂 ${esc(soon.p.name)}${soon.d===0?"'s birthday is today!":`'s birthday in ${soon.d} day${soon.d===1?'':'s'}`}</p>`:'')}
 function renderFriendsExtras(){
+ renderMyAcc();
  const L=S.streaks||[],t=day(),q=$('appQuick');
  if(q){const ks=Object.keys(APPS).filter(k=>(S.streaks||[]).some(p=>(p.app||'snap')===k));
   q.innerHTML=ks.length?ks.map(k=>{const n=L.filter(p=>!(p.days&&p.days[t])&&(p.app||'snap')===k).length;
@@ -1955,12 +1983,17 @@ $('impPasteGo').onclick=()=>{const t=$('impPaste').value.trim();if(!t){sfx('erro
  const list=parsePeopleText(t);if(!list.length){sfx('error');return toast('No names found there')}
  const res=applyImport(list,$('impPhone').value||'text');$('impPaste').value='';sfx('sparkle');toast(`Added ${res.added} friend${res.added===1?'':'s'}${res.merged?' · updated '+res.merged:''}`)};
 document.addEventListener('click',e=>{
- const o=e.target.closest('[data-openapp]');if(o){const u=APPLAUNCH[o.dataset.openapp]||APPLAUNCH.snap;location.href=u;return}
+ const o=e.target.closest('[data-openapp]');if(o){const k=o.dataset.openapp,t=day();
+  const ids=(S.streaks||[]).filter(p=>(p.app||'snap')===k&&!(p.days&&p.days[t])).map(p=>p.id);
+  const first=(S.streaks||[]).find(p=>ids.includes(p.id)&&p.handle);
+  if(ids.length)return handOff(k,ids,first?chatURL(first):'');
+  location.href=APPLAUNCH[k]||APPLAUNCH.snap;return}
  if(e.target.closest('[data-markall]')){markAll();const b=$('backBar');if(b)b.hidden=true}
  if(e.target.closest('[data-backx]')){const b=$('backBar');if(b)b.hidden=true}});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){awayAt=Date.now();return}
- if(!awayAt)return;const away=Date.now()-awayAt;awayAt=0;
+ const away=awayAt?Date.now()-awayAt:0;awayAt=0;
+ if(handBack())return;
  if(away>25000&&leftToday()>0)setTimeout(()=>backBar(leftToday()),700)});
 (function hashImport(){const m=location.hash.match(/^#friends=([A-Za-z0-9_\-]+)$/);if(!m)return;
  try{const raw=m[1].replace(/-/g,'+').replace(/_/g,'/');const bin=atob(raw+'='.repeat((4-raw.length%4)%4));
@@ -1973,6 +2006,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.closest('.tabs'))return sfx('swipe');
  if(b.matches('[data-buy],[data-decor],[data-place],[data-done],[data-hab],[data-mood],[data-markall],[data-trick],[data-bpay],[data-opay],[data-take],[data-stk],#aTook,#feed,#hpFeed,#play,#oneThing,#impPasteGo,#copyBk,#restoreBtn,#waterPlus,#giftBtn,#jarShake,#surpBtn,#stkAll,#affSaid'))return;
  if(b.closest('form'))return;sfx('tap')},true);
+try{const q=new URLSearchParams(location.search);if(q.get('tab')==='friends'||location.hash==='#friends')go('friends')}catch{}
 applyTheme();render();clockTick();setTimeout(checkAlarms,1500);
 setInterval(()=>{if(!focusEnd&&!busy){render()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();render()}});
