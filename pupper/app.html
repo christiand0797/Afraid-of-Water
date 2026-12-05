@@ -711,7 +711,8 @@ const BREEDS=[['golden','Golden Retriever',{fur:'#e3b06b',ear:'#c98b45',earStyle
  ['shihtzu','Shih Tzu',{fur:'#f3e6d3',ear:'#b88a5a',earStyle:'floppy',pattern:'patch',tail:'plume',eye:'#3a2a22',coat:'long',belly:'#fff1de'}],
  ['bernese','Bernese',{fur:'#2b2a2e',ear:'#2b2a2e',earStyle:'floppy',pattern:'blaze',tail:'fluffy',eye:'#6b4423',coat:'fluffy',belly:'#fbf8f2'}],
  ['mutt','Mixed / custom',null]];
-const SPECIES=[['dog','🐶 Dog'],['cat','🐱 Cat'],['bunny','🐰 Bunny'],['raccoon','🦝 Raccoon'],['redpanda','🔴 Red panda'],['fox','🦊 Fox'],['bird','🐦 Bird'],['hamster','🐹 Hamster'],['hedgehog','🦔 Hedgehog']];
+const SPECIES=[['dog','🐶 Dog'],['cat','🐱 Cat'],['bunny','🐰 Bunny'],['raccoon','🦝 Raccoon'],['redpanda','🔴 Red panda'],['fox','🦊 Fox'],['bird','🐦 Bird'],['hamster','🐹 Hamster'],['hedgehog','🦔 Hedgehog'],
+ ['panda','🐼 Panda'],['koala','🐨 Koala'],['otter','🦦 Otter'],['deer','🦌 Deer'],['penguin','🐧 Penguin'],['owl','🦉 Owl'],['mouse','🐭 Mouse'],['sheep','🐑 Sheep'],['pig','🐷 Pig'],['capybara','🌿 Capybara'],['seal','🦭 Seal'],['dragon','🐲 Dragon']];
 const CRITTERS={
  cat:[['tabby','Orange tabby',{fur:'#e8a15a',ear:'#c2702f',earStyle:'perky',tail:'long',pattern:'stripes',eye:'#6fa83c',coat:'short',belly:'#fbe3c4'}],['tux','Tuxedo',{fur:'#2e2c33',ear:'#2e2c33',earStyle:'perky',tail:'long',pattern:'blaze',eye:'#d4a72c',coat:'short',belly:'#fbf8f2'}],
   ['siamese','Siamese',{fur:'#f3e7d3',ear:'#6b4a3a',earStyle:'big',tail:'long',pattern:'mask',eye:'#4b8fd6',coat:'short',belly:'#fbf3e6'}],['calico','Calico',{fur:'#fbf3e6',ear:'#e08a3c',earStyle:'perky',tail:'long',pattern:'spots',eye:'#c98a1c',coat:'short',belly:'#ffffff'}],
@@ -731,8 +732,33 @@ const CRITTERS={
   ['lovebird','Lovebird',{fur:'#7cc35a',ear:'#3f8f4f',earStyle:'none',tail:'short',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#ff9a6b'}]],
  hamster:[['goldenham','Golden hamster',{fur:'#e8b36f',ear:'#e8b36f',earStyle:'round',tail:'nub',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbefdc'}],['whiteham','White hamster',{fur:'#fbf6ee',ear:'#fbf6ee',earStyle:'round',tail:'nub',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}],
   ['dwarf','Dwarf gray',{fur:'#a8a39b',ear:'#a8a39b',earStyle:'tiny',tail:'none',pattern:'stripes',eye:'#3a2a22',coat:'short',belly:'#f3efe8'}],['teddyham','Teddy bear hamster',{fur:'#d9a46a',ear:'#d9a46a',earStyle:'big',tail:'none',pattern:'none',eye:'#3a2a22',coat:'long',belly:'#f6e6cf'}]],
- hedgehog:[['hedgehog','Hedgehog',{fur:'#f3e3c8',ear:'#6b5442',earStyle:'round',tail:'none',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbf3e5'}],['albinohog','Snowflake hedgehog',{fur:'#fbf6ee',ear:'#e9e0d4',earStyle:'tiny',tail:'none',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}]]};
-const PETWORD={dog:'puppy',cat:'kitty',bunny:'bunny',raccoon:'raccoon',redpanda:'red panda',bird:'birdie',fox:'fox',hamster:'hamster',hedgehog:'hedgie'};
+ hedgehog:[['hedgehog','Hedgehog',{fur:'#f3e3c8',ear:'#6b5442',earStyle:'round',tail:'none',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbf3e5'}],['albinohog','Snowflake hedgehog',{fur:'#fbf6ee',ear:'#e9e0d4',earStyle:'tiny',tail:'none',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}]],
+ panda:[['giant','Giant panda',{fur:'#f7f4ef',ear:'#2b2a30',earStyle:'round',tail:'nub',pattern:'patch',eye:'#2b2320',coat:'fluffy',belly:'#fbf8f2'}],['qinling','Qinling panda',{fur:'#c9a98a',ear:'#5e4630',earStyle:'round',tail:'nub',pattern:'patch',eye:'#3a2a22',coat:'fluffy',belly:'#f3e6d4'}],
+   ['snowpanda','Snow panda',{fur:'#ffffff',ear:'#b8bcc6',earStyle:'fluffy',tail:'nub',pattern:'none',eye:'#3d7bd9',coat:'fluffy',belly:'#ffffff'}],['toypanda','Toy panda',{fur:'#e6d8c6',ear:'#3a3436',earStyle:'round',tail:'nub',pattern:'patch',eye:'#3a2a22',coat:'teddy',belly:'#fbf8f2'}]],
+  koala:[['koala','Koala',{fur:'#a8adb5',ear:'#f2f0ec',earStyle:'big',tail:'nub',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#f0eee9'}],['northern','Northern koala',{fur:'#c9cdd3',ear:'#fbf8f2',earStyle:'big',tail:'nub',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#fbf8f2'}],
+   ['albino','Cream koala',{fur:'#f6efe4',ear:'#fffaf0',earStyle:'round',tail:'nub',pattern:'none',eye:'#c94a5a',coat:'fluffy',belly:'#ffffff'}]],
+  otter:[['river','River otter',{fur:'#8a5a3b',ear:'#5e3a22',earStyle:'round',tail:'thick',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#d9b98f'}],['sea','Sea otter',{fur:'#6b4a34',ear:'#4a3324',earStyle:'tiny',tail:'thick',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#c9a882'}],
+   ['giant','Giant otter',{fur:'#4a3324',ear:'#2e2018',earStyle:'round',tail:'long',pattern:'none',eye:'#6b4423',coat:'short',belly:'#a8875f'}],['whiteotter','Blonde otter',{fur:'#d9b98f',ear:'#b8976b',earStyle:'round',tail:'thick',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbefdc'}]],
+  deer:[['fallow','Fallow deer',{fur:'#c99a63',ear:'#8a5a3b',earStyle:'antler',tail:'puff',pattern:'spots',eye:'#3a2a22',coat:'short',belly:'#f6e6cf'}],['whitetail','White-tailed deer',{fur:'#a9784f',ear:'#7a4a2a',earStyle:'antlerbig',tail:'puff',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#f3e2c9'}],
+   ['reindeer','Reindeer',{fur:'#8a6a4a',ear:'#5e4630',earStyle:'antlerbig',tail:'short',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#e8d5bd'}],['sika','Sika deer',{fur:'#b07a4a',ear:'#7a4a2a',earStyle:'small',tail:'puff',pattern:'spots',eye:'#3a2a22',coat:'short',belly:'#f6eadb'}]],
+  penguin:[['emperor','Emperor penguin',{fur:'#2b3145',ear:'#1a1f2e',earStyle:'none',tail:'wedge',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#fbf8f2'}],['little','Little blue penguin',{fur:'#6f93bf',ear:'#4a6a92',earStyle:'none',tail:'wedge',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#f2f6fb'}],
+   ['macaroni','Macaroni penguin',{fur:'#2b2a30',ear:'#ffd85c',earStyle:'tuft',tail:'wedge',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#fbf8f2'}],['gentoo','Gentoo penguin',{fur:'#3a4650',ear:'#ff7a4b',earStyle:'tuft',tail:'fan',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#fbf8f2'}]],
+  owl:[['barn','Barn owl',{fur:'#e8d3b0',ear:'#c9a882',earStyle:'none',tail:'fan',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#fbf3e6'}],['snowy','Snowy owl',{fur:'#fbf8f2',ear:'#e3dccf',earStyle:'tuft',tail:'fan',pattern:'spots',eye:'#ffd43b',coat:'fluffy',belly:'#ffffff'}],
+   ['horned','Great horned owl',{fur:'#8a6a4a',ear:'#5e4630',earStyle:'horns',tail:'short',pattern:'stripes',eye:'#ffd43b',coat:'fluffy',belly:'#e8d5bd'}],['screech','Screech owl',{fur:'#9ea4ad',ear:'#6f757e',earStyle:'tuft',tail:'short',pattern:'none',eye:'#ffd43b',coat:'short',belly:'#e4e6ea'}]],
+  mouse:[['house','House mouse',{fur:'#a8a39b',ear:'#f2b3c1',earStyle:'big',tail:'thin',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#f3efe8'}],['white','White mouse',{fur:'#fbf6ee',ear:'#ffb3c1',earStyle:'big',tail:'thin',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}],
+   ['fancy','Fancy mouse',{fur:'#d2a679',ear:'#e8b9a0',earStyle:'round',tail:'long',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#fbf3e6'}],['field','Field mouse',{fur:'#8a6a4a',ear:'#c9a0a8',earStyle:'big',tail:'thin',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#e8d5bd'}]],
+  sheep:[['merino','Merino sheep',{fur:'#f6f2ea',ear:'#e0d8c9',earStyle:'floppy',tail:'puff',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#ffffff'}],['blacksheep','Black sheep',{fur:'#3a3436',ear:'#2b2628',earStyle:'floppy',tail:'nub',pattern:'none',eye:'#c98a1c',coat:'fluffy',belly:'#4a4550'}],
+   ['lamb','Spring lamb',{fur:'#fffaf0',ear:'#ffc2d1',earStyle:'perky',tail:'puff',pattern:'none',eye:'#3a2a22',coat:'teddy',belly:'#ffffff'}],['jacob','Jacob sheep',{fur:'#fbf8f2',ear:'#3a3436',earStyle:'floppy',tail:'nub',pattern:'spots',eye:'#3a2a22',coat:'fluffy',belly:'#ffffff'}]],
+  pig:[['pink','Pink pig',{fur:'#ffc2d0',ear:'#ffa8bc',earStyle:'floppy',tail:'curly',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#ffe0e8'}],['spotty','Spotty pig',{fur:'#f7d9c4',ear:'#3a3436',earStyle:'floppy',tail:'curly',pattern:'spots',eye:'#3a2a22',coat:'short',belly:'#fff0e6'}],
+   ['mini','Mini pig',{fur:'#c98a6a',ear:'#a86a4f',earStyle:'perky',tail:'curly',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#e8c0a8'}],['kunekune','Kunekune pig',{fur:'#4a3a34',ear:'#2e221d',earStyle:'floppy',tail:'nub',pattern:'none',eye:'#6b4423',coat:'fluffy',belly:'#6b554c'}]],
+  capybara:[['capybara','Capybara',{fur:'#8a6a4a',ear:'#5e4630',earStyle:'tiny',tail:'nub',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#c9a882'}],['blonde','Blonde capybara',{fur:'#c9a06a',ear:'#a07848',earStyle:'round',tail:'nub',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#f0dcc0'}],
+   ['baby','Baby capybara',{fur:'#a8875f',ear:'#7a5a3b',earStyle:'tiny',tail:'nub',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#e8d5bd'}]],
+  seal:[['harbor','Harbor seal',{fur:'#9aa4ad',ear:'#7d8790',earStyle:'none',tail:'flipper',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#e4e6ea'}],['grey','Grey seal',{fur:'#7d8790',ear:'#5e6870',earStyle:'tiny',tail:'flipper',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#c9d0d6'}],
+   ['harp','Harp seal pup',{fur:'#fbf8f2',ear:'#e3dccf',earStyle:'none',tail:'wedge',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#ffffff'}],['leopardseal','Leopard seal',{fur:'#4a5560',ear:'#343d46',earStyle:'tiny',tail:'flipper',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#c9d0d6'}]],
+  dragon:[['emerald','Emerald dragon',{fur:'#5bb36a',ear:'#2f7a44',earStyle:'horn',tail:'spike',pattern:'spots',eye:'#ffd43b',coat:'short',belly:'#e8f7c9'}],['ice','Ice dragon',{fur:'#9fd8ff',ear:'#6fb2e0',earStyle:'curved',tail:'long',pattern:'none',eye:'#2f5fd6',coat:'short',belly:'#eaf7ff'}],
+   ['red','Red dragon',{fur:'#d6403a',ear:'#9a2a26',earStyle:'horn',tail:'spike',pattern:'spots',eye:'#ffd43b',coat:'short',belly:'#ffd6a5'}],['night','Night dragon',{fur:'#4a3a6a',ear:'#2e2444',earStyle:'curved',tail:'curved',pattern:'spots',eye:'#ff8fb1',coat:'short',belly:'#c9b8ff'}]]
+};
+const PETWORD={dog:'puppy',cat:'kitty',bunny:'bunny',raccoon:'raccoon',redpanda:'red panda',bird:'birdie',fox:'fox',hamster:'hamster',hedgehog:'hedgie',panda:'panda',koala:'koala',otter:'otter',deer:'deer',penguin:'penguin',owl:'owl',mouse:'mouse',sheep:'sheep',pig:'pig',capybara:'capybara',seal:'seal',dragon:'dragon'};
 function earsFor(sp,st){
  if(sp==='cat')return'<g class="earL"><path d="M58 70 L64 34 L90 54Z" fill="var(--ear)"/><path d="M64 62 L66 44 L80 54Z" fill="#ffb3c1"/></g><g class="earR"><path d="M142 70 L136 34 L110 54Z" fill="var(--ear)"/><path d="M136 62 L134 44 L120 54Z" fill="#ffb3c1"/></g>';
  if(sp==='bunny')return st==='floppy'?'<g class="earL"><ellipse cx="54" cy="104" rx="13" ry="34" fill="var(--ear)" transform="rotate(12 54 72)"/></g><g class="earR"><ellipse cx="146" cy="104" rx="13" ry="34" fill="var(--ear)" transform="rotate(-12 146 72)"/></g>'
@@ -753,15 +779,23 @@ function faceFor(sp,P){let f='';
  if(sp==='raccoon')f+='<path d="M54 82 Q70 70 88 82 Q100 88 112 82 Q130 70 146 82 Q140 100 120 98 Q106 92 100 98 Q94 92 80 98 Q60 100 54 82Z" fill="#2b2a30"/><path d="M64 72 q16 -8 30 2 M106 74 q14 -10 30 -2" stroke="#f4f2ee" stroke-width="5" fill="none" stroke-linecap="round"/>';
  if(sp==='hamster')f+='<circle cx="68" cy="110" r="15" fill="#fff1de"/><circle cx="132" cy="110" r="15" fill="#fff1de"/>';
  if(sp==='fox')f+='<path d="M60 96 Q80 128 100 116 Q120 128 140 96 Q120 108 100 104 Q80 108 60 96Z" fill="#fffaf3"/>';
+ if(sp==='panda')f+='<ellipse cx="80" cy="86" rx="17" ry="15" fill="var(--ear)" transform="rotate(-14 80 86)"/><ellipse cx="120" cy="86" rx="17" ry="15" fill="var(--ear)" transform="rotate(14 120 86)"/><ellipse cx="100" cy="112" rx="20" ry="14" fill="#fbf8f2"/>';
+ if(sp==='koala')f+='<ellipse cx="100" cy="110" rx="26" ry="18" fill="var(--ear)" opacity=".45"/>';
+ if(sp==='owl')f+='<path d="M56 92 Q60 44 100 44 Q140 44 144 92 Q122 122 100 122 Q78 122 56 92Z" fill="var(--belly)" opacity=".85"/>';
+ if(sp==='penguin')f+='<ellipse cx="100" cy="104" rx="30" ry="27" fill="#fffaf3"/>';
+ if(sp==='seal')f+='<ellipse cx="100" cy="108" rx="27" ry="21" fill="var(--belly)"/>';
+ if(sp==='capybara')f+='<ellipse cx="100" cy="112" rx="27" ry="17" fill="var(--belly)"/>';
+ if(sp==='deer'||sp==='dragon'||sp==='mouse'||sp==='sheep')f+='<ellipse cx="100" cy="110" rx="22" ry="15" fill="var(--belly)"/>';
  return f}
 function noseFor(sp){if(sp==='bird')return'<path class="nose" d="M88 100 L112 100 L100 118Z" fill="#f0a04b" stroke="#c97a2a" stroke-width="2"/>';
  if(sp==='cat'||sp==='bunny'||sp==='hamster')return'<path class="nose" d="M94 103 L106 103 L100 110Z" fill="#ff8fa3"/>'+(sp==='bunny'||sp==='hamster'?'<rect x="96" y="118" width="8" height="7" rx="1.5" fill="#fff" stroke="#ddd"/>':'');
  return'<ellipse class="nose" cx="100" cy="103" rx="'+(sp==='raccoon'||sp==='fox'?6:8)+'" ry="'+(sp==='raccoon'||sp==='fox'?4.5:5.5)+'" fill="#3a2a22"/>'}
 const WHISK='<g stroke="rgba(60,40,30,.45)" stroke-width="2" stroke-linecap="round"><path d="M80 110 h-20 M80 115 l-19 5 M120 110 h20 M120 115 l19 5"/></g>';
-const FUR=[['Golden','#f2c48d','#b97a4a'],['Cream','#fbe7c6','#e0b98a'],['Chocolate','#9a6644','#5e3a22'],['Black','#45434c','#25232a'],['Snow','#ffffff','#e3d6c8'],['Gray','#b8bcc6','#7d8290'],['Red','#d9824a','#a2532a'],['Bubblegum','#ffc2d9','#ff8ab8'],['Sky','#bfe0ff','#78aee8'],['Mint','#c8f2dc','#7fcfa5']];
-const EYES=['#6b4423','#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6'];
-const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222'];
-const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask'],['muzzle','Dark muzzle'],['blaze','White blaze']],
+const FUR=[['Golden','#f2c48d','#b97a4a'],['Cream','#fbe7c6','#e0b98a'],['Chocolate','#9a6644','#5e3a22'],['Black','#45434c','#25232a'],['Snow','#ffffff','#e3d6c8'],['Gray','#b8bcc6','#7d8290'],['Red','#d9824a','#a2532a'],['Bubblegum','#ffc2d9','#ff8ab8'],['Sky','#bfe0ff','#78aee8'],['Mint','#c8f2dc','#7fcfa5'],
+ ['Peach','#ffd6a5','#e8a878'],['Lilac','#d9c2ff','#a98ae0'],['Sand','#e8d3a9','#c2a878'],['Coal','#2b2a30','#111013'],['Caramel','#d99a5b','#a86a35'],['Rose','#f7b7b0','#d9857f'],['Ocean','#7fb7d9','#4f86a8'],['Olive','#a8b36a','#7a854a'],['Cocoa','#6b4a3a','#3f2a20'],['Pearl','#f4f1ea','#cfc7bd']];
+const EYES=['#6b4423','#3a2a22','#3d7bd9','#3f9a5b','#c98a1c','#8a5ad6','#e0b23a','#7f5af0','#d64545','#2fbfb0','#f2a0c0','#111013'];
+const COLLARS=['#c2683d','#8a9a5b','#d9a441','#6f7f86','#ff7a6b','#ff6fb1','#2f8fff','#7ccf7a','#ffbf3c','#8c6cff','#222','#7ff2c8','#ff9a6b','#4a6f8a','#b06ad9','#f7f1e3','#7a1f3d'];
+const OPTS={earStyle:[['floppy','Floppy'],['perky','Perky'],['fold','Folded']],pattern:[['none','None'],['patch','Eye patch'],['spots','Spots'],['socks','Socks'],['mask','Mask'],['muzzle','Dark muzzle'],['blaze','White blaze'],['harlequin','Two-tone'],['dipped','Dipped paws'],['freckles','Freckles']],
  coat:[['short','Short'],['fluffy','Fluffy'],['curly','Curly'],['long','Long & silky'],['teddy','Teddy cut']],
  tail:[['curly','Curly'],['fluffy','Fluffy'],['stubby','Stubby']],bg:[['auto','Auto day/night'],['meadow','Meadow'],['beach','Beach'],['room','Cozy room'],['snow','Snowy'],['night','Starry night']],wxfx:[['live','Live weather'],['off','Off'],['rain','Rain'],['storm','Storm'],['snow','Snow'],['fog','Fog'],['wind','Windy'],['clear','Sunny']],
  style:[['detail','Pixel (detailed)'],['pixel','Pixel (chunky)'],['smooth','Smooth']],size:[['n','Normal'],['l','Large'],['xl','Extra large']],font:[['pixel','Pixel'],['friendly','Friendly'],['bubbly','Bubbly'],['hand','Handwritten'],['clean','Clean']],scheme:[['auto','Auto'],['light','Light'],['dark','Dark']],sound:[['on','On'],['off','Off']]};
@@ -784,7 +818,14 @@ const SHOP=[
  ['glasses','Reading glasses',45,'face'],['hearts','Heart glasses',60,'face'],['stars','Star glasses',65,'face'],['shades','Cool shades',80,'face'],
  ['sweater','Pink sweater',70,'body'],['hoodie','Comfy hoodie',75,'body'],['raincoat','Raincoat',80,'body'],['pjs','Starry pajamas',85,'body'],['tutu','Tutu',90,'body'],['dino','Dino suit',140,'body'],['bee','Bee costume',150,'body'],
  ['tophat','Top hat',95,'head'],['sunhat','Sun hat',70,'head'],['earmuffs','Earmuffs',65,'head'],['beret','Beret',60,'head'],['heartlocket','Heart locket',55,'neck'],['overalls','Overalls',95,'body'],
- ['cape','Hero cape',100,'back'],['wings','Fairy wings',160,'back']];
+ ['cape','Hero cape',100,'back'],['wings','Fairy wings',160,'back'],
+ ['mohawk','Pink mohawk',90,'hair'],['spikes','Spiky top',60,'hair'],['buzz','Buzz cut',40,'hair'],['bob','Bob',70,'hair'],['bangs','Bangs',55,'hair'],['pigtails','Pigtails',75,'hair'],['bun','Top bun',65,'hair'],['mullet','Mullet',80,'hair'],['afro','Afro',95,'hair'],['braids','Braids',85,'hair'],['waves','Long waves',100,'hair'],['curls','Curly crop',70,'hair'],
+ ['dress','Sunday dress',85,'body'],['tux','Little tux',110,'body'],['flannel','Flannel shirt',80,'body'],['spacesuit','Space suit',140,'body'],['gown','Ball gown',160,'body'],['kimono','Kimono',120,'body'],['poncho','Cozy poncho',90,'body'],['jersey','Team jersey',95,'body'],
+ ['sneakers','Sneakers',45,'feet'],['boots','Boots',60,'feet'],['sandals','Sandals',35,'feet'],['heels','Tiny heels',70,'feet'],['slippers','Slippers',40,'feet'],['rainboots','Rain boots',55,'feet'],['skates','Roller skates',80,'feet'],['cleats','Cleats',65,'feet'],
+ ['chain','Gold chain',80,'jewel'],['hoops','Gold hoops',70,'jewel'],['studs','Gem studs',55,'jewel'],['bracelet','Bracelet',60,'jewel'],['anklet','Anklet',50,'jewel'],['brooch','Gem brooch',90,'jewel'],
+ ['bucket','Bucket hat',70,'head'],['cap','Backwards cap',65,'head'],['visor','Sun visor',60,'head'],['bonnet','Bonnet',75,'head'],['headband','Headband',45,'head'],['antlers','Reindeer antlers',95,'head'],
+ ['monocle','Monocle',60,'face'],['eyepatch','Eye patch',55,'face'],['aviators','Aviators',75,'face'],['goggles','Snow goggles',85,'face'],
+ ['backpack','Backpack',120,'back'],['jetpack','Jetpack',170,'back']];
 const SLOT=Object.fromEntries(SHOP.map(x=>[x[0],x[3]])),SORD={neck:0,face:1,head:2};
 const wlist=w=>Array.isArray(w)?w:[w];
 const wearSVG=w=>wlist(w).filter(k=>OUT[k]).sort((a,b)=>SORD[SLOT[a]]-SORD[SLOT[b]]).map(k=>OUT[k]).join('');
@@ -796,11 +837,51 @@ const BODYW={
  tutu:'<g fill="#ffb3d1"><ellipse cx="100" cy="168" rx="58" ry="12"/>'+[52,64,76,88,100,112,124,136,148].map(x=>`<circle cx="${x}" cy="174" r="8"/>`).join('')+'</g><path d="M50 166 Q100 178 150 166" stroke="#ff8ab8" stroke-width="3" fill="none"/>',
  overalls:'<path d="M58 156 Q100 166 142 156 L146 176 Q100 186 54 176Z" fill="#4f7fb8"/><rect x="82" y="132" width="36" height="28" rx="4" fill="#4f7fb8"/><path d="M84 132 L74 122 M116 132 L126 122" stroke="#4f7fb8" stroke-width="5"/><circle cx="88" cy="138" r="2.5" fill="#ffd85c"/><circle cx="112" cy="138" r="2.5" fill="#ffd85c"/>',
  dino:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#7ccf7a"/><ellipse cx="100" cy="160" rx="26" ry="18" fill="#c8f2b8"/><g fill="#4f9e6b"><circle cx="64" cy="138" r="4"/><circle cx="136" cy="150" r="5"/><circle cx="72" cy="164" r="3"/></g>',
- bee:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#ffd43b"/><path d="M52 140 Q100 128 148 140 L150 150 Q100 138 50 150Z M50 164 Q100 152 150 164 L148 172 Q100 162 52 174Z" fill="#2b2233"/>'};
+ bee:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#ffd43b"/><path d="M52 140 Q100 128 148 140 L150 150 Q100 138 50 150Z M50 164 Q100 152 150 164 L148 172 Q100 162 52 174Z" fill="#2b2233"/>',
+ dress:'<path d="M56 152 Q60 122 100 120 Q140 122 144 152 L158 190 L42 190Z" fill="#ff8fb1"/><path d="M56 152 Q100 166 144 152" stroke="#ff6f9b" stroke-width="4" fill="none"/><path d="M44 186 Q100 198 156 186" stroke="#fff" stroke-width="5" fill="none"/>',
+ tux:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#22212a"/><path d="M100 122 L84 140 L100 176 L116 140Z" fill="#fff"/><g fill="#e63946"><path d="M100 138 L88 132 L88 144Z"/><path d="M100 138 L112 132 L112 144Z"/></g>',
+ flannel:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#c94a3a"/><g stroke="#3a2a22" stroke-width="3" opacity=".55"><path d="M60 124 v54 M80 120 v58 M120 120 v58 M140 124 v54"/><path d="M50 144 h100 M50 162 h100"/></g><path d="M100 120 v58" stroke="#fff" stroke-width="2"/>',
+ spacesuit:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#f2f4f8" stroke="#cfd6e0" stroke-width="2"/><rect x="84" y="144" width="32" height="24" rx="4" fill="#9aa3b5"/><circle cx="92" cy="152" r="3" fill="#7ccf7a"/><circle cx="108" cy="156" r="3" fill="#ff7a6b"/><rect x="78" y="130" width="18" height="10" rx="3" fill="#2f8fff"/>',
+ gown:'<path d="M58 154 Q62 124 100 122 Q138 124 142 154 L160 192 L40 192Z" fill="#b48ef0"/><g fill="#fff" opacity=".8"><circle cx="70" cy="170" r="2.5"/><circle cx="96" cy="180" r="2"/><circle cx="124" cy="168" r="2.5"/><circle cx="140" cy="184" r="2"/><circle cx="58" cy="186" r="2"/></g><path d="M58 154 Q100 168 142 154" stroke="#f7f1e3" stroke-width="4" fill="none"/>',
+ kimono:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#e0524e"/><path d="M100 120 L78 140 L100 150 L122 140Z" fill="#fbf3e6"/><rect x="56" y="148" width="88" height="14" fill="#ffd85c" transform="rotate(-4 100 155)"/><g fill="#fff1f4"><circle cx="74" cy="132" r="3"/><circle cx="128" cy="168" r="3"/></g>',
+ poncho:'<path d="M46 134 Q100 152 154 134 L146 178 Q100 196 54 178Z" fill="#e0a03a"/><path d="M54 148 h92 M50 162 h100 M54 174 h92" stroke="#c2683d" stroke-width="4"/><path d="M70 134 v44 M100 140 v48 M130 134 v44" stroke="#8a9a5b" stroke-width="4"/>',
+ jersey:'<path d="M48 150 Q50 120 100 118 Q150 120 152 150 Q152 176 100 180 Q48 176 48 150Z" fill="#2f8f5b"/><path d="M96 120 v60 M104 120 v60" stroke="#fff" stroke-width="3"/><text x="100" y="162" font-size="26" font-weight="800" fill="#fff" text-anchor="middle">7</text>'};
 const BACKW={
  cape:'<path d="M66 126 Q100 136 134 126 L162 192 Q100 204 38 192Z" fill="#e63946"/><path d="M66 126 Q100 136 134 126" stroke="#ffd85c" stroke-width="4" fill="none"/>',
  wings:'<g fill="#cdeeff" stroke="#9fd8ff" stroke-width="2" opacity=".9"><ellipse cx="44" cy="124" rx="26" ry="34" transform="rotate(-30 44 124)"/><ellipse cx="156" cy="124" rx="26" ry="34" transform="rotate(30 156 124)"/><ellipse cx="52" cy="160" rx="16" ry="22" transform="rotate(-50 52 160)"/><ellipse cx="148" cy="160" rx="16" ry="22" transform="rotate(50 148 160)"/></g>',
- bee:'<g fill="#e8f6ff" stroke="#b9dcf2" stroke-width="2" opacity=".9"><ellipse cx="54" cy="118" rx="18" ry="26" transform="rotate(-35 54 118)"/><ellipse cx="146" cy="118" rx="18" ry="26" transform="rotate(35 146 118)"/></g>'};
+ bee:'<g fill="#e8f6ff" stroke="#b9dcf2" stroke-width="2" opacity=".9"><ellipse cx="54" cy="118" rx="18" ry="26" transform="rotate(-35 54 118)"/><ellipse cx="146" cy="118" rx="18" ry="26" transform="rotate(35 146 118)"/></g>',
+ backpack:'<rect x="122" y="126" width="42" height="54" rx="10" fill="#5e8aa8"/><rect x="130" y="136" width="26" height="18" rx="5" fill="#4a738f"/><path d="M128 126 q18 -12 32 0" stroke="#3f6178" stroke-width="5" fill="none"/>',
+ jetpack:'<rect x="130" y="134" width="26" height="42" rx="8" fill="#c9d3e0"/><path d="M136 176 q6 22 6 22 q0 -22 6 -22Z" fill="#ff7a6b"/><circle cx="143" cy="148" r="6" fill="#ffd85c"/>'};
+const HAIRB={
+ afro:'<circle cx="100" cy="86" r="60" fill="#2b1d16"/><g fill="#3a2a22"><circle cx="52" cy="60" r="16"/><circle cx="76" cy="38" r="16"/><circle cx="108" cy="34" r="17"/><circle cx="140" cy="52" r="16"/><circle cx="150" cy="84" r="15"/><circle cx="46" cy="92" r="15"/></g>',
+ waves:'<path d="M42 92 Q34 156 48 200 L152 200 Q166 156 158 92 Q130 62 100 62 Q70 62 42 92Z" fill="#e8c07a"/><path d="M52 120 q10 34 6 76 M148 120 q-10 34 -6 76" stroke="rgba(0,0,0,.1)" stroke-width="6" fill="none"/>',
+ mullet:'<path d="M62 70 L70 138 L92 132 Q78 96 100 94 Q122 96 108 132 L136 138 L142 70Z" fill="#c98a3a"/>'};
+const HAIRW={
+ mohawk:'<path d="M92 48 L86 22 L93 28 L96 6 L103 26 L110 12 L111 30 L118 24 L115 48Z" fill="#ff5fa8"/>',
+ spikes:'<path d="M60 62 L54 40 L70 52 L68 30 L82 46 L86 24 L96 42 L104 22 L110 42 L120 30 L122 50 L134 38 L138 64Z" fill="#7fd8ff"/>',
+ buzz:'<path d="M56 76 Q60 42 100 40 Q140 42 144 76 Q124 58 100 58 Q76 58 56 76Z" fill="rgba(35,24,18,.5)"/>',
+ bob:'<path d="M52 80 Q48 40 100 38 Q152 40 148 80 L154 116 L130 112 Q142 86 100 84 Q58 86 70 112 L46 116Z" fill="#7a4a2a"/><path d="M60 92 Q100 78 140 92" stroke="rgba(0,0,0,.15)" stroke-width="6" fill="none"/>',
+ bangs:'<path d="M56 72 Q58 36 100 36 Q142 36 144 72 Q136 56 124 62 L120 80 L112 58 Q100 68 88 58 L82 80 L78 62 Q66 56 56 72Z" fill="#3a2a22"/>',
+ pigtails:'<g fill="#e0a03a"><path d="M62 66 Q60 38 100 38 Q140 38 138 66 Q120 52 100 52 Q80 52 62 66Z"/><ellipse cx="46" cy="98" rx="15" ry="21"/><ellipse cx="154" cy="98" rx="15" ry="21"/></g><g fill="#ff5fa8"><circle cx="54" cy="76" r="5"/><circle cx="146" cy="76" r="5"/></g>',
+ bun:'<path d="M60 70 Q62 40 100 38 Q138 40 140 70 Q122 54 100 54 Q78 54 60 70Z" fill="#a0522d"/><circle cx="100" cy="28" r="15" fill="#a0522d"/><circle cx="100" cy="28" r="7" fill="#8a4222"/>',
+ braids:'<path d="M60 84 q-10 42 -4 84" stroke="#7a4a2a" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M140 84 q10 42 4 84" stroke="#7a4a2a" stroke-width="13" fill="none" stroke-linecap="round"/><g fill="#ff5fa8"><circle cx="56" cy="168" r="6"/><circle cx="144" cy="168" r="6"/></g><path d="M60 62 Q100 36 140 62 Q120 52 100 52 Q80 52 60 62Z" fill="#7a4a2a"/>',
+ curls:'<g fill="#8a4a2a"><circle cx="76" cy="48" r="12"/><circle cx="92" cy="40" r="12"/><circle cx="108" cy="40" r="12"/><circle cx="124" cy="48" r="12"/><circle cx="66" cy="62" r="10"/><circle cx="134" cy="62" r="10"/></g>'};
+const FEETW={
+ sneakers:'<g fill="#fff" stroke="#c9d3e0" stroke-width="2"><rect x="64" y="178" width="32" height="18" rx="8"/><rect x="104" y="178" width="32" height="18" rx="8"/></g><g fill="#2f8fff"><rect x="64" y="188" width="32" height="7" rx="3"/><rect x="104" y="188" width="32" height="7" rx="3"/></g><path d="M70 182 h12 M70 186 h10 M110 182 h12 M110 186 h10" stroke="#9aa3b5" stroke-width="1.5"/>',
+ boots:'<g fill="#5e3a22"><path d="M64 172 h30 v22 a6 6 0 0 1 -6 6 h-18 a6 6 0 0 1 -6 -6Z"/><path d="M106 172 h30 v22 a6 6 0 0 1 -6 6 h-18 a6 6 0 0 1 -6 -6Z"/></g><g fill="#3f2416"><rect x="64" y="192" width="30" height="8" rx="4"/><rect x="106" y="192" width="30" height="8" rx="4"/></g>',
+ sandals:'<g fill="none" stroke="#c2683d" stroke-width="5" stroke-linecap="round"><path d="M66 190 h26 M68 184 l10 6 M108 190 h26 M110 184 l10 6"/></g>',
+ heels:'<g fill="#e63946"><path d="M66 178 h26 v12 l-26 4Z"/><path d="M108 178 h26 v12 l-26 4Z"/></g><path d="M90 190 v6 M114 190 v6" stroke="#b32a36" stroke-width="4"/>',
+ slippers:'<g fill="#ffb3d1"><ellipse cx="79" cy="186" rx="18" ry="11"/><ellipse cx="121" cy="186" rx="18" ry="11"/></g><g fill="#fff" opacity=".75"><ellipse cx="79" cy="182" rx="14" ry="6"/><ellipse cx="121" cy="182" rx="14" ry="6"/></g>',
+ rainboots:'<g fill="#ffd43b"><path d="M64 170 h30 v26 a6 6 0 0 1 -6 6 h-18 a6 6 0 0 1 -6 -6Z"/><path d="M106 170 h30 v26 a6 6 0 0 1 -6 6 h-18 a6 6 0 0 1 -6 -6Z"/></g><g fill="#e6b800"><rect x="64" y="168" width="30" height="6" rx="3"/><rect x="106" y="168" width="30" height="6" rx="3"/></g><g fill="#fff"><circle cx="76" cy="184" r="3"/><circle cx="118" cy="184" r="3"/></g>',
+ skates:'<g fill="#f4f1ea" stroke="#c9c3bb" stroke-width="2"><path d="M64 176 h30 v14 h-30Z"/><path d="M106 176 h30 v14 h-30Z"/></g><g fill="#7b6cff"><circle cx="70" cy="196" r="4"/><circle cx="84" cy="196" r="4"/><circle cx="112" cy="196" r="4"/><circle cx="126" cy="196" r="4"/></g>',
+ cleats:'<g fill="#2b2a30"><path d="M64 180 h30 v14 h-30Z"/><path d="M106 180 h30 v14 h-30Z"/></g><g fill="#ff5fa8"><circle cx="70" cy="196" r="3"/><circle cx="80" cy="196" r="3"/><circle cx="90" cy="196" r="3"/><circle cx="112" cy="196" r="3"/><circle cx="122" cy="196" r="3"/><circle cx="132" cy="196" r="3"/></g>'};
+const JEWELW={
+ chain:'<path d="M72 132 Q100 150 128 132" stroke="#ffd85c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="100" cy="150" r="7" fill="#7fd8ff" stroke="#ffd85c" stroke-width="2"/>',
+ hoops:'<g fill="none" stroke="#ffd85c" stroke-width="3"><circle cx="56" cy="96" r="9"/><circle cx="144" cy="96" r="9"/></g>',
+ studs:'<g fill="#7fd8ff" stroke="#ffd85c" stroke-width="1.5"><circle cx="56" cy="84" r="4"/><circle cx="144" cy="84" r="4"/></g>',
+ bracelet:'<path d="M68 176 q11 6 22 0" stroke="#ffd85c" stroke-width="4" fill="none"/><circle cx="79" cy="180" r="3" fill="#ff5fa8"/>',
+ anklet:'<path d="M70 194 q9 4 18 0 M112 194 q9 4 18 0" stroke="#e5ecf3" stroke-width="3" fill="none"/><g fill="#7fd8ff"><circle cx="70" cy="196" r="2.5"/><circle cx="112" cy="196" r="2.5"/></g>',
+ brooch:'<circle cx="112" cy="140" r="6" fill="#ff5fa8"/><g fill="#ffd85c"><circle cx="104" cy="136" r="3"/><circle cx="120" cy="136" r="3"/><circle cx="104" cy="146" r="3"/><circle cx="120" cy="146" r="3"/></g>'};
 const layer=(w,M)=>wlist(w).filter(k=>M[k]).map(k=>M[k]).join('');
 const POT='<path d="M18 52 L42 52 L39 69 L21 69Z" fill="#d9774a"/><rect x="15" y="48" width="30" height="7" rx="2" fill="#c0643a"/>';
 const SPOT='<path d="M22 56 L38 56 L36 69 L24 69Z" fill="#7aa6c2"/><rect x="20" y="53" width="20" height="5" rx="2" fill="#6690ab"/>';
@@ -838,7 +919,7 @@ const DECOR=[
  ['ball','Toy ball','⚽',20,'floorM','Fun'],['fish','Aquarium','🐠',55,'shelf','Fun'],['guitar','Guitar','🎸',60,'floorM','Fun'],['easel','Art easel','🎨',50,'floorM','Fun'],['tree','Holiday tree','🎄',70,'floorR','Furniture'],['lantern','Paper lantern','🏮',40,'ceiling','Furniture'],['tv','Retro TV','📺',75,'floorR','Furniture'],['mug','Cocoa mug','☕',15,'table','Fun'],['chair','Comfy chair','🪑',45,'floorR','Furniture'],['bowl','Food bowl','🥣',20,'floorM','Fun'],['teddy','Teddy bear','🧸',35,'floorM','Fun'],['gift','Gift box','🎁',30,'floorM','Fun'],['radio','Radio','📻',35,'shelf','Fun'],['balloons','Balloons','🎈',30,'corner','Fun'],['star','Star mobile','🌟',40,'ceiling','Fun'],['disco','Disco ball','🪩',120,'ceiling','Fun']];
 const DMAP=Object.fromEntries(DECOR.map(x=>[x[0],x]));
 const decHTML=(k,big)=>{const x=DMAP[k],s=DSLOT[x[4]];if(!s)return'';return x[2].startsWith('<')?`<span class="dec" style="${s[0]};width:${s[1]}px;height:${s[1]}px">${x[2]}</span>`:`<span class="dec" style="${s[0]};font-size:${s[2]}px">${x[2]}</span>`};
-let shopCat='head',decCat='Plants';
+let shopCat='hair',decCat='Plants';
 const PLACES=[['auto','🌗 Auto day/night',0,0],['meadow','🌿 Meadow',0,0],['room','🛋️ Cozy room',0,1],['beach','🏖️ Beach',0,0],['snow','❄️ Snowy hill',0,0],['night','🌙 Starry night',0,0],
  ['garden','🌷 Garden',70,0],['cabin','🔥 Log cabin',80,1],['kitchen','🍳 Kitchen',60,1],['living','🛋️ Living room',60,1],['treehouse','🌳 Treehouse',120,1],['city','🏙️ City rooftop',100,0],['space','🚀 Space station',150,1]];
 const INDOOR=new Set(PLACES.filter(p=>p[3]).map(p=>p[0]));
@@ -935,7 +1016,17 @@ const OUT={
  earmuffs:'<path d="M58 82 Q58 40 100 38 Q142 40 142 82" stroke="#c2683d" stroke-width="5" fill="none"/><circle cx="56" cy="88" r="14" fill="#fff1f4"/><circle cx="144" cy="88" r="14" fill="#fff1f4"/>',
  beret:'<ellipse cx="92" cy="52" rx="38" ry="14" fill="#b3472f" transform="rotate(-10 92 52)"/><circle cx="94" cy="38" r="3" fill="#b3472f"/>',
  heartlocket:'<path d="M74 128 Q100 146 126 128" stroke="#e0a800" stroke-width="2" fill="none"/><path d="M100 152 l-8 -8 a5 5 0 0 1 8 -6 a5 5 0 0 1 8 6Z" fill="#ff5fa8" stroke="#e0a800" stroke-width="1.5"/>',
- crown:'<path d="M74 52 L78 24 L90 40 L100 18 L110 40 L122 24 L126 52Z" fill="#ffbf3c" stroke="#e09a00" stroke-width="2"/><circle cx="100" cy="42" r="4" fill="#ff5fa8"/>'};
+ crown:'<path d="M74 52 L78 24 L90 40 L100 18 L110 40 L122 24 L126 52Z" fill="#ffbf3c" stroke="#e09a00" stroke-width="2"/><circle cx="100" cy="42" r="4" fill="#ff5fa8"/>',
+ bucket:'<ellipse cx="100" cy="62" rx="56" ry="10" fill="#7aa6c2"/><path d="M66 62 Q70 26 100 26 Q130 26 134 62Z" fill="#8fbcd6"/><rect x="62" y="56" width="76" height="8" rx="4" fill="#5e8aa8"/>',
+ cap:'<path d="M62 62 Q66 26 100 24 Q134 26 138 62Z" fill="#2f5fd6"/><rect x="58" y="56" width="84" height="9" rx="4" fill="#24479f"/><path d="M138 60 q22 4 26 12 q-14 4 -26 -2Z" fill="#24479f"/>',
+ visor:'<path d="M52 62 Q100 44 148 62 L150 70 Q100 56 50 70Z" fill="#ffd43b"/><path d="M56 62 Q100 44 144 62" stroke="#e0a800" stroke-width="3" fill="none"/>',
+ bonnet:'<path d="M54 74 Q56 26 100 26 Q144 26 146 74 Q146 96 128 104 L72 104 Q54 96 54 74Z" fill="#ffc2d9"/><path d="M62 92 Q100 108 138 92" stroke="#ff8ab8" stroke-width="4" fill="none"/><circle cx="56" cy="96" r="6" fill="#ff8ab8"/><circle cx="144" cy="96" r="6" fill="#ff8ab8"/>',
+ headband:'<path d="M58 62 Q100 34 142 62 L140 74 Q100 48 60 74Z" fill="#5bb36a"/><circle cx="100" cy="52" r="6" fill="#ffd85c"/>',
+ antlers:'<g fill="none" stroke="#c9a06a" stroke-width="6" stroke-linecap="round"><path d="M82 58 C70 40 76 22 88 10 M84 34 L70 26 M86 22 L74 14"/><path d="M118 58 C130 40 124 22 112 10 M116 34 L130 26 M114 22 L126 14"/></g>',
+ monocle:'<circle cx="120" cy="88" r="15" fill="none" stroke="#e0a800" stroke-width="3"/><path d="M135 96 q6 10 2 20" stroke="#e0a800" stroke-width="2" fill="none"/>',
+ eyepatch:'<path d="M102 72 h34 v32 h-34Z" fill="#2b2a30" transform="rotate(-6 119 88)"/><path d="M102 78 q-30 -8 -44 6" stroke="#2b2a30" stroke-width="4" fill="none"/>',
+ aviators:'<g fill="#c98a3c" opacity=".85" stroke="#8a5a1a" stroke-width="2"><path d="M64 80 h30 v16 a15 12 0 0 1 -30 0Z"/><path d="M106 80 h30 v16 a15 12 0 0 1 -30 0Z"/></g><rect x="92" y="80" width="16" height="4" fill="#8a5a1a"/>',
+ goggles:'<rect x="62" y="74" width="76" height="28" rx="12" fill="#7fd8ff" opacity=".7" stroke="#2f5fd6" stroke-width="3"/><path d="M62 88 h76" stroke="#2f5fd6" stroke-width="2"/>'};
 function ears(st){
  if(st==='perky')return'<g class="earL"><path d="M54 74 L60 24 L92 54Z" fill="var(--ear)"/><path d="M62 60 L64 36 L80 52Z" fill="#ffb3c1"/></g><g class="earR"><path d="M146 74 L140 24 L108 54Z" fill="var(--ear)"/><path d="M138 60 L136 36 L120 52Z" fill="#ffb3c1"/></g>';
  if(st==='fold')return'<g class="earL"><path d="M56 70 L64 34 L94 52 Q72 58 66 76Z" fill="var(--ear)"/></g><g class="earR"><path d="M144 70 L136 34 L106 52 Q128 58 134 76Z" fill="var(--ear)"/></g>';
@@ -950,10 +1041,18 @@ function bodyCoat(c){if(c==='curly')return'<g fill="none" stroke="rgba(0,0,0,.08
 // ===== Pet renderer v2: every option works for every animal =====
 const EARS={dog:[['floppy','Floppy'],['perky','Perky'],['fold','Folded'],['rose','Rose']],cat:[['perky','Pointed'],['fold','Scottish fold'],['tufted','Lynx tufts'],['big','Big']],
  bunny:[['up','Upright'],['lop','Lop'],['mixed','One up, one down'],['short','Short']],raccoon:[['round','Round'],['pointy','Pointy']],redpanda:[['round','Round'],['pointy','Pointy']],
- bird:[['crest','Crest'],['tuft','Tuft'],['crown','Crown'],['none','Smooth']],fox:[['big','Big'],['tall','Tall'],['fold','Soft']],hamster:[['round','Round'],['tiny','Tiny'],['big','Big']],hedgehog:[['round','Round'],['tiny','Tiny']]};
+ bird:[['crest','Crest'],['tuft','Tuft'],['crown','Crown'],['none','Smooth']],fox:[['big','Big'],['tall','Tall'],['fold','Soft']],hamster:[['round','Round'],['tiny','Tiny'],['big','Big']],hedgehog:[['round','Round'],['tiny','Tiny']],panda:[['round','Round'],['fluffy','Fluffy'],['tiny','Tiny']],koala:[['big','Big fluffy'],['round','Round'],['tufted','Tufted']],
+ otter:[['round','Round'],['tiny','Tiny'],['perky','Perky']],deer:[['antler','Antlers'],['antlerbig','Big antlers'],['small','Small'],['fold','Folded']],
+ penguin:[['none','None'],['tuft','Tuft']],owl:[['tuft','Ear tufts'],['horns','Horns'],['none','Smooth']],mouse:[['big','Big round'],['round','Round'],['tiny','Tiny']],
+ sheep:[['floppy','Floppy'],['round','Round'],['perky','Perky']],pig:[['floppy','Floppy'],['perky','Perky'],['tiny','Tiny']],capybara:[['tiny','Tiny'],['round','Round']],
+ seal:[['none','None'],['tiny','Tiny']],dragon:[['horn','Horns'],['curved','Curved horns'],['fin','Ear fins']]};
 const TAILS={dog:[['curly','Curly'],['plume','Plume'],['fluffy','Fluffy'],['straight','Straight'],['stubby','Stubby']],cat:[['long','Long'],['fluffy','Fluffy'],['curled','Curled'],['bob','Bobtail']],
  bunny:[['puff','Cotton puff'],['big','Big puff']],raccoon:[['ringed','Ringed'],['fluffy','Extra fluffy']],redpanda:[['ringed','Ringed'],['fluffy','Extra fluffy']],
- bird:[['fan','Fan'],['long','Long'],['short','Short']],fox:[['bushy','Bushy'],['extra','Extra bushy'],['slim','Slim']],hamster:[['nub','Tiny nub'],['none','Hidden']],hedgehog:[['nub','Tiny nub'],['none','Hidden']]};
+ bird:[['fan','Fan'],['long','Long'],['short','Short']],fox:[['bushy','Bushy'],['extra','Extra bushy'],['slim','Slim']],hamster:[['nub','Tiny nub'],['none','Hidden']],hedgehog:[['nub','Tiny nub'],['none','Hidden']],panda:[['nub','Nub'],['round','Round puff']],koala:[['nub','Nub'],['bob','Bob']],
+ otter:[['thick','Thick'],['long','Long'],['slim','Slim']],deer:[['puff','White puff'],['short','Short']],penguin:[['wedge','Wedge'],['fan','Fan']],
+ owl:[['fan','Fan'],['short','Short'],['long','Long']],mouse:[['thin','Thin'],['long','Long'],['curly','Curly']],sheep:[['puff','Puff'],['nub','Nub']],
+ pig:[['curly','Curly'],['straight','Straight'],['nub','Nub']],capybara:[['nub','Nub']],seal:[['flipper','Flippers'],['wedge','Wedge']],
+ dragon:[['spike','Spiked'],['long','Long'],['curved','Curved']]};
 function normLook(L){const sp=L.species||'dog';if(!EARS[sp])return L;if(!EARS[sp].some(e=>e[0]===L.earStyle))L.earStyle=(sp==='bunny'&&{perky:'up',floppy:'lop'}[L.earStyle])||EARS[sp][0][0];
  if(!TAILS[sp].some(t=>t[0]===L.tail))L.tail=TAILS[sp][0][0];if(!L.belly)L.belly=(sp==='raccoon'||sp==='redpanda')?'#ece7df':'#fff1de';return L}
 const SH='rgba(40,22,12,.14)',HI='rgba(255,255,255,.24)',LN='rgba(40,25,15,.3)',INK='#2e1f17';
@@ -974,6 +1073,18 @@ function earParts(sp,st){let b='',f='';const L=(x,front)=>{const g=`<g class="ea
  else if(sp==='fox'){const tall=st==='tall',soft=st==='fold';L(soft?`<path d="M54 74 Q52 34 70 30 Q88 40 92 54Z" fill="var(--fur)"/><path d="M62 64 Q62 42 70 38 Q82 46 84 56Z" fill="#fff1de"/>`
   :`<path d="M52 76 L${tall?60:56} ${tall?10:20} L94 52Z" fill="var(--fur)"/><path d="M${tall?60:56} ${tall?10:20} L${tall?58:55} ${tall?30:38} L${tall?70:68} ${tall?24:30}Z" fill="var(--ear)"/><path d="M62 64 L62 ${tall?32:40} L82 52Z" fill="#fff1de"/>`)}
  else if(sp==='hamster'||sp==='hedgehog'){const r=st==='tiny'?7:st==='big'?14:10;L(`<circle cx="66" cy="${sp==='hedgehog'?66:54}" r="${r}" fill="${sp==='hedgehog'?'var(--fur)':'var(--fur)'}"/><circle cx="66" cy="${(sp==='hedgehog'?66:54)+1}" r="${r*.55}" fill="#f2b3b8"/>`)}
+ else if(sp==='panda'){L(st==='tiny'?`<circle cx="66" cy="52" r="11" fill="var(--ear)"/><circle cx="66" cy="53" r="6" fill="#3a3436"/>`:`<circle cx="62" cy="56" r="16" fill="var(--ear)"/><circle cx="62" cy="57" r="9" fill="#3a3436"/>`,1)}
+ else if(sp==='koala'){L(`<circle cx="54" cy="76" r="23" fill="var(--fur)"/><circle cx="54" cy="76" r="14" fill="var(--ear)"/><circle cx="52" cy="72" r="7" fill="rgba(255,255,255,.35)"/>`)}
+ else if(sp==='otter'){const r=st==='tiny'?7:10;L(`<circle cx="64" cy="54" r="${r}" fill="var(--ear)"/><circle cx="64" cy="55" r="${r*.5}" fill="#8a5a4a"/>`,1)}
+ else if(sp==='deer'){const d=st==='antlerbig'?1:0,sh=st==='small'||st==='fold';L(sh?`<ellipse cx="56" cy="66" rx="11" ry="15" fill="var(--ear)" transform="rotate(-22 56 66)"/>`:`<path d="M80 60 C${68-d*6} ${40-d*10} ${74-d*2} ${20-d*8} ${86-d*2} ${6-d*6} M${82-d*2} ${34-d*6} L${68-d*4} ${24-d*6} M${84-d*2} ${20-d*8} L${72-d*4} ${10-d*8}" stroke="#c9a06a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="70" rx="10" ry="13" fill="var(--ear)" transform="rotate(-24 58 70)"/>`)}
+ else if(sp==='penguin'){if(st==='tuft')b+='<path d="M94 50 q-6 -16 2 -20 q2 8 6 4 q4 6 0 15Z" fill="var(--ear)"/>'}
+ else if(sp==='owl'){if(st==='horns')L(`<path d="M62 62 L58 28 L78 50Z" fill="var(--ear)"/>`);else if(st==='tuft')L(`<path d="M66 60 q-4 -18 5 -22 q2 9 7 6 q3 9 -3 16Z" fill="var(--ear)"/>`)}
+ else if(sp==='mouse'){L(st==='round'?`<circle cx="62" cy="62" r="14" fill="var(--fur)"/><circle cx="62" cy="62" r="8" fill="#ffb3c1"/>`:`<circle cx="56" cy="58" r="20" fill="var(--fur)"/><circle cx="56" cy="58" r="12" fill="#ffb3c1"/>`)}
+ else if(sp==='sheep'){if(st==='perky')L(`<path d="M54 70 L58 34 L84 52Z" fill="var(--ear)"/><path d="M61 60 L62 42 L76 52Z" fill="#ffb3c1"/>`);else L(`<ellipse cx="56" cy="84" rx="14" ry="26" fill="var(--ear)" transform="rotate(20 56 84)"/>`)}
+ else if(sp==='pig'){L(st==='perky'?`<path d="M56 66 L60 34 L84 52Z" fill="var(--ear)"/><path d="M62 58 L62 42 L76 50Z" fill="#ffb3c1"/>`:`<path d="M60 56 Q44 62 40 86 Q38 100 52 100 Q62 98 64 80Z" fill="var(--ear)"/>`)}
+ else if(sp==='capybara'){L(`<circle cx="64" cy="52" r="7" fill="var(--ear)"/><circle cx="64" cy="53" r="3.5" fill="#8a5a4a"/>`)}
+ else if(sp==='seal'){if(st==='tiny')L(`<circle cx="66" cy="54" r="4" fill="var(--ear)"/>`)}
+ else if(sp==='dragon'){if(st==='fin')L(`<path d="M60 62 Q44 40 56 24 Q66 40 76 48Z" fill="var(--ear)" opacity=".85"/>`);else L(`<path d="M78 54 C${st==='curved'?62:70} 34 ${st==='curved'?56:64} 22 ${st==='curved'?64:72} 10" stroke="#f2e6c8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M78 54 C${st==='curved'?62:70} 34 ${st==='curved'?56:64} 22 ${st==='curved'?64:72} 10" stroke="#c9b98a" stroke-width="2" fill="none"/>`)}
  return [b,f]}
 function tailPart(sp,st,P){const s=(d,w,c='var(--fur)')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
  if(sp==='dog'){if(st==='plume')return`<g class="tail">${s('M146 154 q34 -6 30 -44',18)}${s('M150 150 q28 -6 26 -38',3,LN)}<path d="M168 128 l10 -4 M170 118 l10 -2 M172 140 l9 -6" stroke="var(--fur)" stroke-width="5" stroke-linecap="round"/></g>`;
@@ -986,6 +1097,18 @@ function tailPart(sp,st,P){const s=(d,w,c='var(--fur)')=>`<path d="${d}" stroke=
  if(sp==='raccoon'||sp==='redpanda'){const w=st==='fluffy'?28:20,c=sp==='redpanda'?'#7a3418':'#2b2a30';return`<g class="tail">${s('M146 160 q36 -2 32 -42',w)}<path d="M146 160 q36 -2 32 -42" stroke="${c}" stroke-width="${w}" fill="none" stroke-dasharray="7 9"/></g>`}
  if(sp==='bird'){const n=st==='long'?[[150,180,8,30,46],[146,184,7,28,62],[154,176,7,26,32]]:st==='short'?[[148,176,7,12,54]]:[[152,174,8,20,48],[146,180,7,18,70],[156,170,7,18,30]];return`<g class="tail">${n.map(([x,y,rx,ry,a])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--ear)" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>`}
  if(sp==='fox'){const w=st==='extra'?32:st==='slim'?14:24;return`<g class="tail">${s('M146 160 q40 -4 34 -46',w)}<circle cx="180" cy="${st==='slim'?116:112}" r="${w/2}" fill="#fffaf3"/></g>`}
+ if(sp==='panda')return`<circle class="tail" cx="150" cy="172" r="9" fill="var(--ear)"/>`;
+ if(sp==='koala')return`<circle class="tail" cx="150" cy="174" r="6" fill="var(--fur)"/>`;
+ if(sp==='otter'){const w=st==='slim'?12:st==='long'?16:22;return`<g class="tail">${s('M146 158 q42 -6 34 -46',w)}${s('M150 154 q34 -6 28 -36',3,LN)}</g>`}
+ if(sp==='deer')return`<g class="tail"><circle cx="152" cy="168" r="${st==='short'?8:11}" fill="#fffaf3"/><circle cx="150" cy="164" r="4" fill="rgba(255,255,255,.75)"/></g>`;
+ if(sp==='penguin')return`<g class="tail"><path d="M146 168 L174 186 L150 192Z" fill="var(--ear)"/></g>`;
+ if(sp==='owl')return`<g class="tail">${s(st==='long'?'M146 164 q34 6 30 22':st==='short'?'M150 174 q14 8 8 14':'M146 168 q30 8 26 20',8)}</g>`;
+ if(sp==='mouse')return`<g class="tail">${s(st==='curly'?'M148 172 q34 2 30 -22 q-2 -14 -12 -8':'M148 172 q36 0 36 -34 q0 -18 -14 -12',4)}</g>`;
+ if(sp==='sheep')return`<circle class="tail" cx="150" cy="170" r="13" fill="#fbf8f2"/><circle cx="146" cy="166" r="5" fill="rgba(255,255,255,.7)"/>`;
+ if(sp==='pig')return`<g class="tail">${s(st==='straight'?'M148 170 q22 0 18 -14':'M148 170 q22 0 18 -16 q-2 -12 -12 -8',6)}</g>`;
+ if(sp==='capybara')return`<circle class="tail" cx="150" cy="172" r="5" fill="var(--fur)"/>`;
+ if(sp==='seal')return`<g class="tail"><path d="M146 170 L178 178 L152 190Z" fill="var(--ear)"/></g>`;
+ if(sp==='dragon')return`<g class="tail">${s(st==='curved'?'M146 158 q40 6 34 -38':'M146 158 q40 -4 34 -42',14)}<path d="M168 128 l12 -8 l-2 12Z" fill="#f2e6c8"/></g>`;
  if(st==='nub')return`<circle class="tail" cx="150" cy="172" r="5" fill="var(--fur)"/>`;return''}
 function furTex(C,sp){const t=(d,c=LN,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
  if(C==='fluffy')return{head:`<path d="M52 98 l-9 3 l8 4 l-7 6 l9 0Z M148 98 l9 3 l-8 4 l7 6 l-9 0Z" fill="var(--fur)"/><path d="M86 50 q4 -12 10 -5 q4 -10 8 0 q6 -7 8 5Z" fill="var(--fur)"/>`,body:`<path d="M50 150 l-8 4 l7 4 l-6 6 l8 1Z M150 150 l8 4 l-7 4 l6 6 l-8 1Z" fill="var(--fur)"/><path d="M80 128 l5 9 l5 -9 l5 9 l5 -9 l5 9 l5 -9 l5 9 l5 -9" fill="var(--belly)"/>`};
@@ -995,26 +1118,42 @@ function furTex(C,sp){const t=(d,c=LN,w=2)=>`<path d="${d}" stroke="${c}" stroke
  return{head:t('M58 96 l-5 2 M60 104 l-5 3 M142 96 l5 2 M140 104 l5 3 M90 54 l2 4 M110 54 l-2 4'),body:t('M60 150 l-4 3 M140 150 l4 3 M92 136 l2 3 M108 136 l-2 3')}}
 function petPaws(sp,P){const pawC=P==='socks'||['raccoon','redpanda'].includes(sp)?'var(--ear)':sp==='fox'?'#3a2a22':'var(--fur)';
  if(sp==='bird')return`<path d="M88 182 v8 M112 182 v8" stroke="#e08a3a" stroke-width="3"/><g class="pawR"><path d="M112 190 l-6 6 M112 190 v8 M112 190 l6 6" stroke="#e08a3a" stroke-width="3" stroke-linecap="round"/></g><path d="M88 190 l-6 6 M88 190 v8 M88 190 l6 6" stroke="#e08a3a" stroke-width="3" stroke-linecap="round"/>`;
+ if(sp==='penguin'||sp==='seal')return`${MIR('<path d="M54 146 q-10 18 2 28" stroke="var(--fur)" stroke-width="11" fill="none" stroke-linecap="round"/>')}<path d="M54 146 q-10 18 2 28" stroke="var(--fur)" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="76" cy="186" rx="17" ry="8" fill="var(--ear)"/><ellipse cx="124" cy="186" rx="17" ry="8" fill="var(--ear)"/>`;
  if(sp==='hamster'||sp==='hedgehog')return`<ellipse cx="86" cy="134" rx="7" ry="5" fill="#f2b3b8"/><g class="pawR"><ellipse cx="114" cy="134" rx="7" ry="5" fill="#f2b3b8"/></g><ellipse cx="74" cy="188" rx="11" ry="6" fill="#f2b3b8"/><ellipse cx="126" cy="188" rx="11" ry="6" fill="#f2b3b8"/>`;
  const leg=`<path d="M72 144 C68 164 68 178 70 186 L88 186 C90 174 90 158 88 144Z" fill="var(--fur)"/><path d="M84 150 C86 162 86 174 85 184" stroke="${SH}" stroke-width="3" fill="none"/>`;
  const low=pawC!=='var(--fur)'?`<path d="M69 168 L70 186 L88 186 L89 168Z" fill="${pawC}"/>`:'';const foot=`<ellipse cx="79" cy="187" rx="12" ry="7" fill="${pawC}"/><path d="M74 185 v4 M79 185 v5 M84 185 v4" stroke="${LN}" stroke-width="1.8" stroke-linecap="round"/>`;
  const big=sp==='bunny'?`<ellipse cx="56" cy="190" rx="20" ry="7" fill="var(--fur)"/>`+MIR(`<ellipse cx="56" cy="190" rx="20" ry="7" fill="var(--fur)"/>`):'';
  return big+leg+low+foot+`<g class="pawR">${MIR(leg+low+foot)}</g>`}
-function headShape(sp){if(sp==='fox')return'<path d="M52 92 Q54 50 100 46 Q146 50 148 92 Q142 120 100 134 Q58 120 52 92Z" fill="var(--fur)"/>';
+function headShape(sp){if(sp==='panda')return'<circle cx="100" cy="92" r="48" fill="var(--fur)"/>';
+ if(sp==='koala')return'<ellipse cx="100" cy="94" rx="48" ry="44" fill="var(--fur)"/>';
+ if(sp==='deer'||sp==='dragon')return'<path d="M54 90 Q54 50 100 48 Q146 50 146 90 Q140 118 100 132 Q60 118 54 90Z" fill="var(--fur)"/>';
+ if(sp==='penguin'||sp==='owl'||sp==='seal')return'<ellipse cx="100" cy="92" rx="47" ry="45" fill="var(--fur)"/>';
+ if(sp==='mouse')return'<path d="M56 92 Q56 54 100 54 Q144 72 144 92 Q140 120 100 130 Q60 120 56 92Z" fill="var(--fur)"/>';
+ if(sp==='sheep'||sp==='pig')return'<ellipse cx="100" cy="94" rx="46" ry="42" fill="var(--fur)"/>';
+ if(sp==='capybara')return'<path d="M54 96 Q54 52 100 50 Q146 52 146 96 Q146 124 100 132 Q54 124 54 96Z" fill="var(--fur)"/>';
+ if(sp==='fox')return'<path d="M52 92 Q54 50 100 46 Q146 50 148 92 Q142 120 100 134 Q58 120 52 92Z" fill="var(--fur)"/>';
  if(sp==='cat'||sp==='raccoon'||sp==='redpanda')return'<ellipse cx="100" cy="94" rx="49" ry="43" fill="var(--fur)"/>'+(sp!=='cat'?'<path d="M52 100 l-8 6 l9 2 l-5 7 l10 -2Z M148 100 l8 6 l-9 2 l5 7 l-10 -2Z" fill="var(--fur)"/>':'');
  if(sp==='hamster')return'<ellipse cx="100" cy="98" rx="52" ry="44" fill="var(--fur)"/>';if(sp==='bird')return'<circle cx="100" cy="88" r="42" fill="var(--fur)"/>';
  if(sp==='hedgehog')return'<ellipse cx="100" cy="102" rx="40" ry="36" fill="var(--fur)"/>';return'<circle cx="100" cy="92" r="46" fill="var(--fur)"/>'}
 function spines(){let d='';for(let i=0;i<=22;i++){const a=Math.PI*(1.05+i*0.9/22),r1=58,r2=74,cx=100,cy=118,x1=cx+Math.cos(a)*r1,y1=cy+Math.sin(a)*r1*.95,x2=cx+Math.cos(a+.07)*r2,y2=cy+Math.sin(a+.07)*r2*.95,x3=cx+Math.cos(a+.14)*r1,y3=cy+Math.sin(a+.14)*r1*.95;d+=`M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)}Z `}
  return`<ellipse cx="100" cy="128" rx="62" ry="58" fill="var(--ear)"/><path d="${d}" fill="var(--ear)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>`}
 function muzzleFace(sp,P){const mz=P==='muzzle'?'var(--ear)':'var(--belly)';
- if(sp==='bird')return'';if(sp==='dog')return`<ellipse cx="100" cy="110" rx="23" ry="16" fill="${mz}"/><path d="M80 116 Q100 132 120 116" stroke="${SH}" stroke-width="3" fill="none"/>`;
+ if(sp==='bird'||sp==='penguin')return'';
+ if(sp==='panda')return`<ellipse cx="100" cy="112" rx="21" ry="15" fill="#fbf8f2"/><path d="M92 106 q8 4 16 0" stroke="${SH}" stroke-width="2" fill="none"/>`;
+ if(sp==='pig')return`<ellipse cx="100" cy="110" rx="17" ry="13" fill="var(--ear)" opacity=".45"/>`;
+ if(sp==='dragon')return`<ellipse cx="100" cy="112" rx="23" ry="15" fill="var(--belly)"/><path d="M86 100 q14 6 28 0" stroke="var(--ear)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ if(sp==='seal'||sp==='capybara'||sp==='deer'||sp==='mouse'||sp==='sheep'||sp==='owl'||sp==='koala')return`<ellipse cx="100" cy="112" rx="20" ry="14" fill="${mz}"/>`;if(sp==='dog')return`<ellipse cx="100" cy="110" rx="23" ry="16" fill="${mz}"/><path d="M80 116 Q100 132 120 116" stroke="${SH}" stroke-width="3" fill="none"/>`;
  if(sp==='fox')return'<path d="M58 96 Q78 130 100 118 Q122 130 142 96 Q122 110 100 106 Q78 110 58 96Z" fill="var(--belly)"/>';
  if(sp==='raccoon')return'<path d="M54 82 Q70 70 88 82 Q100 88 112 82 Q130 70 146 82 Q140 100 120 98 Q106 92 100 98 Q94 92 80 98 Q60 100 54 82Z" fill="#2b2a30"/><path d="M64 72 q16 -8 30 2 M106 74 q14 -10 30 -2" stroke="#f4f2ee" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="112" rx="18" ry="13" fill="var(--belly)"/>';
  if(sp==='redpanda')return'<path d="M64 74 q16 -8 28 2 M108 76 q12 -10 28 -2" stroke="#fffaf3" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="112" rx="20" ry="14" fill="#fffaf3"/><path d="M80 96 q-2 14 -12 22 M120 96 q2 14 12 22" stroke="#7a3418" stroke-width="5" fill="none" stroke-linecap="round"/>';
  if(sp==='hamster')return`<circle cx="68" cy="112" r="16" fill="var(--belly)"/><circle cx="132" cy="112" r="16" fill="var(--belly)"/><ellipse cx="94" cy="111" rx="8" ry="6" fill="var(--belly)"/><ellipse cx="106" cy="111" rx="8" ry="6" fill="var(--belly)"/>`;
  if(sp==='hedgehog')return'<ellipse cx="100" cy="112" rx="16" ry="12" fill="var(--belly)"/>';
  return`<ellipse cx="93" cy="111" rx="9" ry="7" fill="${mz}"/><ellipse cx="107" cy="111" rx="9" ry="7" fill="${mz}"/><g fill="${LN}"><circle cx="90" cy="110" r=".9"/><circle cx="93" cy="113" r=".9"/><circle cx="110" cy="110" r=".9"/><circle cx="107" cy="113" r=".9"/></g>`}
-function noseMouth(sp,m){if(sp==='bird')return'<path class="nose" d="M86 98 Q100 92 114 98 L100 112Z" fill="#f0a04b"/><path d="M90 102 L110 102 L100 116Z" fill="#d9852f"/><circle cx="95" cy="98" r="1.2" fill="#8a4a1a"/>';
+function noseMouth(sp,m){if(sp==='penguin')return'<path class="nose" d="M94 100 L120 107 L94 113Z" fill="#f0a04b" stroke="#d9852f" stroke-width="1.5"/>';
+ if(sp==='owl')return'<path class="nose" d="M92 97 L108 97 L100 113Z" fill="#f0a04b" stroke="#d9852f" stroke-width="1.5"/>';
+ if(sp==='pig')return'<ellipse class="nose" cx="100" cy="110" rx="17" ry="13" fill="#ff9aa8" stroke="#e0707f" stroke-width="2"/><g fill="#c95f6f"><ellipse cx="94" cy="110" rx="3" ry="4.5"/><ellipse cx="106" cy="110" rx="3" ry="4.5"/></g>';
+ if(sp==='dragon')return'<g fill="#2b1d16"><ellipse cx="94" cy="104" rx="2" ry="2.6"/><ellipse cx="106" cy="104" rx="2" ry="2.6"/></g><path d="M88 116 q12 8 24 0" stroke="#2b1d16" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M92 116 l-2 6 M108 116 l2 6" stroke="#fffaf3" stroke-width="3" stroke-linecap="round"/>';
+ if(sp==='bird')return'<path class="nose" d="M86 98 Q100 92 114 98 L100 112Z" fill="#f0a04b"/><path d="M90 102 L110 102 L100 116Z" fill="#d9852f"/><circle cx="95" cy="98" r="1.2" fill="#8a4a1a"/>';
  const pink=['cat','bunny','hamster'].includes(sp),hog=sp==='hedgehog';
  const nose=hog?'<circle class="nose" cx="100" cy="106" r="5" fill="#2b1d16"/>':pink?'<path class="nose" d="M94 103 Q100 100 106 103 L100 109Z" fill="#f29aa8"/>':'<path class="nose" d="M91 101 Q100 96 109 101 Q109 108 100 110 Q91 108 91 101Z" fill="#2b1d16"/>';
  const hl=pink?'<ellipse cx="98" cy="102.5" rx="2" ry="1" fill="rgba(255,255,255,.6)"/>':'<ellipse cx="96.5" cy="101" rx="3" ry="1.4" fill="rgba(255,255,255,.45)"/>';
@@ -1027,10 +1166,16 @@ function petEyes(sp){const cat=sp==='cat'||sp==='fox';const eye=x=>`<circle cx="
  return`<g class="eo">${eye(80)}${eye(120)}<g class="iris">${pup(80)}${pup(120)}<circle cx="82.6" cy="85" r="2.6" fill="#fff"/><circle cx="122.6" cy="85" r="2.6" fill="#fff"/><circle cx="78" cy="90.5" r="1.1" fill="#fff"/><circle cx="118" cy="90.5" r="1.1" fill="#fff"/></g><path d="M71.5 82 q8.5 -6 17 0 M111.5 82 q8.5 -6 17 0" stroke="rgba(0,0,0,.3)" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`}
 function markings(P,where,sp){const E='var(--ear)';if(where==='head'){if(P==='patch')return`<ellipse cx="121" cy="85" rx="16" ry="14" fill="${E}"/>`;if(P==='mask')return`<path d="M56 86 Q60 48 100 46 Q140 48 144 86 Q122 74 100 96 Q78 74 56 86Z" fill="${E}"/>`;
   if(P==='blaze')return'<path d="M95 48 Q100 44 105 48 L107 96 Q100 102 93 96Z" fill="#fff6ea"/>';if(P==='stripes')return`<path d="M86 52 l5 10 M100 48 v13 M114 52 l-5 10 M60 84 l10 2 M60 92 l9 0 M140 84 l-10 2 M140 92 l-9 0" stroke="${E}" stroke-width="4" stroke-linecap="round"/>`;
-  if(P==='spots')return`<ellipse cx="72" cy="66" rx="7" ry="5" fill="${E}"/>`;return''}
+  if(P==='spots')return`<ellipse cx="72" cy="66" rx="7" ry="5" fill="${E}"/>`;
+  if(P==='harlequin')return`<path d="M52 90 Q58 46 100 46 L100 96 Q74 96 52 90Z" fill="${E}"/>`;
+  if(P==='freckles')return`<g fill="${E}"><circle cx="78" cy="104" r="1.8"/><circle cx="84" cy="108" r="1.6"/><circle cx="74" cy="110" r="1.5"/><circle cx="122" cy="104" r="1.8"/><circle cx="116" cy="108" r="1.6"/><circle cx="126" cy="110" r="1.5"/></g>`;
+  return''}
  if(P==='spots')return`<ellipse cx="66" cy="144" rx="11" ry="8" fill="${E}"/><ellipse cx="134" cy="158" rx="9" ry="7" fill="${E}"/><ellipse cx="126" cy="134" rx="6" ry="5" fill="${E}"/><ellipse cx="62" cy="168" rx="6" ry="5" fill="${E}"/>`;
  if(P==='stripes')return`<path d="M54 144 q8 2 12 -4 M52 158 q8 2 12 -4 M146 144 q-8 2 -12 -4 M148 158 q-8 2 -12 -4" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- if(P==='blaze')return'<path d="M88 130 Q100 124 112 130 L108 170 Q100 176 92 170Z" fill="#fff6ea"/>';return''}
+ if(P==='blaze')return'<path d="M88 130 Q100 124 112 130 L108 170 Q100 176 92 170Z" fill="#fff6ea"/>';
+ if(P==='harlequin')return`<path d="M50 154 Q54 122 100 120 L100 190 L50 190Z" fill="${E}"/>`;
+ if(P==='dipped')return'<path d="M54 176 Q100 190 146 176 L146 190 L54 190Z" fill="#fff6ea"/>';
+ if(P==='freckles')return'';return''}
 function pupSVG(wear=S.pup.wear,lv=level()){const L=normLook(S.look),sc=.82+lv*.04,C=L.coat||'short',SP=L.species||'dog',P=L.pattern,ST=S.theme.style||'detail';
  const [eb,ef]=earParts(SP,L.earStyle),tex=furTex(C,SP),m=mood();
  const pxs=ST==='pixel'?{o:3.2,b:4.2,f:1.5}:{o:2.4,b:3,f:1.1};
@@ -1043,10 +1188,10 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=normLook(S.look),sc=.82+lv*.
  <g ${ST!=='smooth'?`filter="url(#px${ST})"`:''}><g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
  ${layer(wear,BACKW)}${tailPart(SP,L.tail,P)}${SP==='hedgehog'?spines():''}
  ${body}<ellipse cx="100" cy="180" rx="44" ry="9" fill="${SH}"/>${bird?'':tex.body||''}${markings(P,'body',SP)}${wings}
- ${layer(wear,BODYW)}${petPaws(SP,P)}
+ ${layer(wear,BODYW)}${petPaws(SP,P)}${layer(wear,FEETW)}
  <path d="M66 126 Q100 142 134 126" stroke="var(--collar)" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="140" r="6" fill="#ffd85c" stroke="#e0a800" stroke-width="2"/>
- <g class="headg">${tex.back||''}${eb}${headShape(SP)}<ellipse cx="86" cy="64" rx="18" ry="8" fill="${HI}"/><path d="M60 106 Q100 140 140 106 Q100 126 60 106Z" fill="${SH}"/>
- ${markings(P,'head',SP)}${bird?'':tex.head||''}${ef}${muzzleFace(SP,P)}
+ <g class="headg">${tex.back||''}${eb}${layer(wear,HAIRB)}${headShape(SP)}<ellipse cx="86" cy="64" rx="18" ry="8" fill="${HI}"/><path d="M60 106 Q100 140 140 106 Q100 126 60 106Z" fill="${SH}"/>
+ ${markings(P,'head',SP)}${bird?'':tex.head||''}${ef}${layer(wear,HAIRW)}${muzzleFace(SP,P)}
  ${petEyes(SP)}
  <path class="eh" d="M72 90 q8 -10 16 0 M112 90 q8 -10 16 0" stroke="${SP==='raccoon'?'#f4f2ee':INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
  <path class="ec" d="M72 88 q8 6 16 0 M112 88 q8 6 16 0" stroke="${SP==='raccoon'?'#f4f2ee':INK}" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -1055,7 +1200,7 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=normLook(S.look),sc=.82+lv*.
  <g class="tongue"><path d="M91 113 q4.5 5 9 0 q4.5 5 9 0" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M94 117 q6 22 12 0Z" fill="#ff8fa3" stroke="#e86a82" stroke-width="1.5"/></g>
  <ellipse class="yawn" cx="100" cy="120" rx="7" ry="9" fill="#6b2f36"/>
  <circle class="cheek" cx="68" cy="104" r="7" fill="#ffb3b3"/><circle class="cheek" cx="132" cy="104" r="7" fill="#ffb3b3"/>
- ${wearSVG(wear)}</g>
+ ${layer(wear,JEWELW)}${wearSVG(wear)}</g>
  <text class="zz" x="146" y="48" font-size="20" font-weight="800" fill="#7b6cff">z z</text></g></g></g></g></svg>`}
 function pupVars(el){const L=S.look;el.style.setProperty('--fur',L.fur);el.style.setProperty('--ear',L.ear);el.style.setProperty('--eye',L.eye);el.style.setProperty('--collar',L.collar);el.style.setProperty('--belly',L.belly||'#fff1de')}
 
@@ -1126,7 +1271,7 @@ function renderStudio(){const L=S.look,T=S.theme,p=S.pup;const pv=$('preview');p
  $('furSw').innerHTML=FUR.map(([n,f])=>`<button data-fur="${f}" class="${L.fur===f?'on':''}" style="background:${f}" aria-label="${n}"></button>`).join('')+`<input type="color" id="furC" value="${L.fur}" aria-label="Custom fur">`;
  $('earC').value=L.ear;
  normLook(L);OPTS.earStyle=EARS[L.species||'dog'];OPTS.tail=TAILS[L.species||'dog'];for(const g of ['earStyle','pattern','tail','coat'])$('g-'+g).innerHTML=segHTML(g,L[g]||'short');
- $('bellySw').innerHTML=['#fff1de','#ffffff','#f6d9b0','#e9e4dc','#f2a064','#3a2a22','#2b2a30'].map(c=>`<button data-belly="${c}" class="${L.belly===c?'on':''}" style="background:${c}" aria-label="belly color"></button>`).join('')+`<input type="color" id="bellyC" value="${L.belly||'#fff1de'}" aria-label="Custom belly color">`;
+ $('bellySw').innerHTML=['#fff1de','#ffffff','#f6d9b0','#e9e4dc','#f2a064','#3a2a22','#2b2a30','#ffd6e0','#c8f2dc','#7aa6c2','#f2c48d','#d9c2ff'].map(c=>`<button data-belly="${c}" class="${L.belly===c?'on':''}" style="background:${c}" aria-label="belly color"></button>`).join('')+`<input type="color" id="bellyC" value="${L.belly||'#fff1de'}" aria-label="Custom belly color">`;
 const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button class="chip ${SPc===k?'on':''}" data-species="${k}">${n}</button>`).join('');
  $('breeds').innerHTML=(SPc==='dog'?BREEDS:CRITTERS[SPc].concat([['mutt','Custom colors',null]])).map(([k,n])=>`<button class="chip ${(L.breed||'mutt')===k?'on':''}" data-breed="${k}">${n}</button>`).join('');if(document.activeElement!==$('sPupTop'))$('sPupTop').value=p.name;
  $('eyeSw').innerHTML=EYES.map(c=>`<button data-eye="${c}" class="${L.eye===c?'on':''}" style="background:${c}" aria-label="eye color"></button>`).join('');
@@ -1139,7 +1284,7 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
  const PL=S.room.place||{};$('decorCats').innerHTML=['Plants','Art','Furniture','Fun',...(DECOR.some(x=>x[5]==='Gifts'&&S.room.owned.includes(x[0]))?['Gifts']:[])].map(c=>`<button class="chip ${decCat===c?'on':''}" data-dcat="${c}">${c}</button>`).join('');
  $('decorShop').innerHTML=DECOR.filter(x=>x[5]===decCat&&(x[5]!=='Gifts'||S.room.owned.includes(x[0]))).map(([k,n,e,c,sl])=>{const own=S.room.owned.includes(k),on=PL[sl]===k;
   return `<div class="item"><div style="height:90px;display:grid;place-items:center;font-size:52px">${e.startsWith('<')?`<div style="width:${sl.startsWith('wall')?84:72}px;height:${sl.startsWith('wall')?64:80}px">${e}</div>`:e}</div><b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-decor="${k}">${on?'In room ✓':own?'Place it':c+'🦴'}</button></div>`}).join('');
- const SC={head:'Hats',face:'Glasses',neck:'Neck',body:'Outfits',back:'Capes & wings'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
+ const SC={hair:'Hair',head:'Hats',face:'Glasses',neck:'Neck',jewel:'Jewelry',body:'Outfits',feet:'Shoes',back:'Back'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  $('shop').innerHTML=SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
  S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');$('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'detail');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('g-sound').innerHTML=segHTML('sound',T.sound);
