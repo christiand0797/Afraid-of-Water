@@ -6,7 +6,7 @@
 - **Bundle / application ID:** `com.christiand0797.pawsitive`
 - **Primary category:** Lifestyle
 - **Secondary category:** Productivity
-- **Support URL:** https://pawsitive.christiand0797.workers.dev
+- **Support URL:** https://github.com/christiand0797/Afraid-of-Water/issues
 - **Privacy policy URL:** https://github.com/christiand0797/Afraid-of-Water/blob/pupper-daily/mobile/store/privacy.md
 - **Copyright:** © 2026 Christian D.
 - **Screenshots:** `screenshots/appstore-6.9/01-home.png`,
@@ -32,7 +32,7 @@
 >
 > - A pet that reacts to your real day
 > - Tasks, habits and a calendar in one place
-> - Medication reminders and cycle tracking
+> - Medication and cycle tracking
 > - Streaks for the friends you keep meaning to text
 > - 20 themes, animated colours, outfits and a room to decorate
 > - Account sync so your pet follows you to another phone
@@ -44,14 +44,16 @@
 
 - **Age rating:** 4+ (no objectionable content, no ads, no purchases)
 - **App privacy answers:** Data linked to the user, not used for tracking:
-  Contact Info → username; User Content → planner, tasks, habits, pet and
-  style; Health & Fitness → medication and cycle entries; Location → coarse,
-  only when "Use my location" is tapped. Data is encrypted in transit and can
-  be deleted in Me → Delete my account and data.
+  Identifiers → User ID (the username); User Content → planner, tasks,
+  habits, pet and style; Health & Fitness → medication and cycle entries;
+  Location → coarse, only when "Use my location" is tapped and sent to
+  Open-Meteo to return the forecast. Not used for tracking. Data is encrypted
+  in transit and can be deleted in Me → Delete my account and data.
 - **Review notes:** An account is required to enter the app (create one on the
   first screen with any unused username and an 8+ character password). The
-  native build does not request notification permission; the reminders card is
-  hidden there. Weather asks for location only when tapped.
+  native build has no phone notifications; its reminder controls are hidden
+  and the copy says reminders appear inside the app. Weather asks for location
+  only when tapped.
 
 ## Google Play
 
@@ -63,8 +65,8 @@
 - **Content rating:** Everyone
 - **Data safety:** Account username and app content (planner, health and cycle
   entries) are collected, encrypted in transit, and deletable in app. Optional
-  approximate location for weather. No data shared with third parties, no ads,
-  no tracking.
+  approximate location is sent to Open-Meteo only when weather is used, to
+  return a forecast. No data is sold, used for ads, or used for tracking.
 - **Health apps declaration:** Pawsitive tracks medication and menstrual-cycle
   entries for the user's own planning. It is not a medical device, does not
   diagnose, and does not provide medical advice.
@@ -80,6 +82,6 @@
 - Sign in is required: the app opens on a create-account screen and stores a
   session on the device. There is no guest mode.
 - Everything is also cached on the phone; sync happens when signed in.
-- Weather asks for location only when "Use my location" is tapped. Reminders in
-  the web build use Web Push; the native build does not request notification
-  permission.
+- Weather asks for location only when "Use my location" is tapped. The web
+  build uses Web Push; the native build has no phone notifications, hides the
+  push controls and shows reminders inside the app instead.

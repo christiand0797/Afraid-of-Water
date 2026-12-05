@@ -12,12 +12,51 @@ const www = path.join(mobile, 'www');
 const API = process.env.PAWS_API_ORIGIN || 'https://pawsitive.christiand0797.workers.dev';
 
 const src = path.join(pupper, 'app.html');
-const html = fs.readFileSync(src, 'utf8');
+let html = fs.readFileSync(src, 'utf8');
 
 if (html.length < 150000) throw new Error(`app.html looks wrong (${html.length} bytes). Run build.py.`);
 if (!html.includes('<title>Pawsitive</title>')) throw new Error('app.html is not the Pawsitive page.');
 if (html.includes('__paws=')) throw new Error('app.html still contains the local test hook; rebuild without it.');
 if (!/https:\/\/[a-z0-9.-]+/i.test(API)) throw new Error(`PAWS_API_ORIGIN is not an https origin: ${API}`);
+
+// The web build can use Web Push; the native shells cannot. Rewrite the copy
+// that would otherwise promise phone notifications and remove controls that
+// need a service worker. Keep this list explicit so a source edit cannot
+// silently reintroduce a dead control.
+const nativeCopy = [
+  [
+    'Repeating bills come back on their own. With reminders on, your phone tells you the day before.',
+    'Repeating bills come back on their own, and upcoming ones appear here before they are due.',
+  ],
+  [
+    'With notifications on (in Me), reminders and alarms pop up on your phone even when Pawsitive is closed. Tap 📲 to also copy one into your iPhone Calendar.',
+    'Reminders and alarms appear inside Pawsitive. Tap 📲 to also copy one into your iPhone Calendar.',
+  ],
+  [
+    'With notifications on, your phone reminds you at each dose time, even when Pawsitive is closed.',
+    'Dose times and refill counts stay here; tap 📲 to add a daily alarm to your iPhone Calendar.',
+  ],
+  [
+    'A last-call reminder goes out at 23:15 if anyone is still waiting.',
+    'Anyone still waiting is highlighted here after 23:15.',
+  ],
+  [
+    'Import contacts, or add a birthday by hand, and it shows up here with a reminder on the day.',
+    'Import contacts, or add a birthday by hand, and it shows up here with a countdown.',
+  ],
+];
+for (const [from, to] of nativeCopy) {
+  if (!html.includes(from)) throw new Error(`Native copy source missing: ${from.slice(0, 60)}`);
+  html = html.split(from).join(to);
+}
+const nativeRemove = [
+  /<label class="mute" style="display:flex;gap:6px;align-items:center;margin-left:auto"><input type="checkbox" id="affPush"> morning push<\/label>/,
+  /<label class="row" style="margin-top:12px"><span class="grow mute">Streak reminder at<\/span><select id="stkAt"[\s\S]*?<\/select><\/label>/,
+];
+for (const re of nativeRemove) {
+  if (!re.test(html)) throw new Error('Native reminder control missing');
+  html = html.replace(re, '');
+}
 
 const boot = `<script>
 (function () {
@@ -27,7 +66,10 @@ const boot = `<script>
   window.__pawsExternal = function (url) {
     try {
       var P = (window.Capacitor && window.Capacitor.Plugins) || {};
-      if (P.Browser && /^https?:/i.test(url)) { P.Browser.open({ url: url }); return; }
+      var m = /^([a-z][a-z0-9+.-]*):/i.exec(url || '');
+      var scheme = m ? m[1].toLowerCase() : '';
+      if (P.Browser && (scheme === 'http' || scheme === 'https')) { P.Browser.open({ url: url }); return; }
+      if (P.AppLauncher && P.AppLauncher.openUrl) { P.AppLauncher.openUrl({ url: url }); return; }
     } catch (e) {}
     window.location.href = url;
   };
@@ -35,9 +77,9 @@ const boot = `<script>
     var a = e.target && e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (!/^https?:/i.test(href)) return;
+    if (!/^(https?|sms|tel|mailto):/i.test(href)) return;
     try {
-      if (new URL(href).origin !== location.origin) {
+      if (!/^https?:/i.test(href) || new URL(href).origin !== location.origin) {
         e.preventDefault();
         window.__pawsExternal(a.href);
       }

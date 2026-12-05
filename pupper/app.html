@@ -1777,7 +1777,7 @@ const affOf=n=>AFF[((n%AFF.length)+AFF.length)%AFF.length].replace('{pet}',S.pup
 const affDayIdx=()=>{const d=new Date(),k=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return(k*7)%AFF.length};
 let affI=null;
 function affUI(){S.aff=S.aff||{fav:[],said:{}};if(affI==null)affI=affDayIdx();const t=affOf(affI),el=$('affT');if(el.textContent!==t){el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
- const saved=S.aff.fav.includes(affI);$('affSave').textContent=saved?'💖':'🤍';$('affN').textContent=S.aff.fav.length;$('affPush').checked=S.notif?.affirm!==false;
+ const saved=S.aff.fav.includes(affI);$('affSave').textContent=saved?'💖':'🤍';$('affN').textContent=S.aff.fav.length;const ap=$('affPush');if(ap)ap.checked=S.notif?.affirm!==false;
  const said=S.aff.said[day()];$('affSaid').disabled=!!said;$('affSaid').textContent=said?'Said it! 💕':'I said it out loud ✨';
  $('affFav').innerHTML=S.aff.fav.length?S.aff.fav.map(i=>`<p><span>${esc(affOf(i))}</span><button data-affdel="${i}" aria-label="Remove">✕</button></p>`).join(''):'<p class="mute">Tap 🤍 to keep ones you love.</p>'}
 $('affNext').onclick=()=>{let n;do n=Math.floor(Math.random()*AFF.length);while(n===affI);affI=n;affUI()};
@@ -1785,7 +1785,7 @@ $('affSave').onclick=()=>{const f=S.aff.fav,k=f.indexOf(affI);k<0?f.push(affI):f
 $('affSaid').onclick=()=>{S.aff.said={[day()]:1};S.pup.joy=Math.min(100,S.pup.joy+5);S.bones+=2;sfx('sparkle');save();affUI();toast(`${S.pup.name} is so proud of you 💕 +2🦴`);try{act('dance',1)}catch{}};
 $('affFavB').onclick=()=>{$('affFav').hidden=!$('affFav').hidden};
 $('affFav').onclick=e=>{const b=e.target.closest('[data-affdel]');if(!b)return;S.aff.fav=S.aff.fav.filter(i=>i!=b.dataset.affdel);save();affUI()};
-$('affPush').onchange=e=>{S.notif=S.notif||{};S.notif.affirm=e.target.checked;save()};
+const affPushEl=$('affPush');if(affPushEl)affPushEl.onchange=e=>{S.notif=S.notif||{};S.notif.affirm=e.target.checked;save()};
 window.affToday=()=>affOf(affDayIdx());window.affOfDay=d=>{const k=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return affOf((k*7)%AFF.length)};
 affUI();
 // ===== surprise flowers & chocolates =====
@@ -1848,12 +1848,13 @@ if(new Date().getMonth()===11&&!S.pup.owned.includes('santa')&&S.xmas!==new Date
 function renderHomePet(){const p=S.pup,m=mood();$('hpName').textContent=p.name+(m==='sleep'?' 💤':m==='sad'?' 🥺':m==='happy'?' 😊':'');$('hpStat').textContent=`Tummy ${Math.round(p.food)}% · Happy ${Math.round(p.joy)}% · ${LVL[level()]}`}
 // ===== getting started checklist =====
 function startItems(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- return [['name','Pick & name your pet',S.pup.name!=='Biscuit'||S.look.breed!=='golden',()=>go('studio')],
+ const items=[['name','Pick & name your pet',S.pup.name!=='Biscuit'||S.look.breed!=='golden',()=>go('studio')],
   ['home','Add Pawsitive to your Home Screen',st,()=>{go('me');toast('In Safari: Share → Add to Home Screen')}],
   ['notif','Turn on reminders',S.notif.on&&'Notification' in window&&Notification.permission==='granted',()=>go('me')],
   ['quest','Add your own quest',S.tasks.some(t=>!/^(Drink a glass of water|Put 5 things back where they go|Answer that one text)$/.test(t.t)),()=>go('quests')],
   ['mood','Check in how you feel',Object.keys(S.moods).length>0,()=>go('me')],
-  ['plan','Add a reminder or medication',S.events.length+S.meds.length>0,()=>go('cal')]]}
+  ['plan','Add a reminder or medication',S.events.length+S.meds.length>0,()=>go('cal')]];
+ return window.__PAWS_NATIVE__?items.filter(x=>x[0]!=='home'&&x[0]!=='notif'):items}
 function renderStart(){const it=startItems(),done=it.filter(x=>x[2]).length;S.startDone=S.startDone||{};
  for(const x of it)if(x[2]&&!S.startDone[x[0]]){S.startDone[x[0]]=1;S.bones+=5;setTimeout(()=>toast(`Nice! "${x[1]}" done +5🦴`),300);save()}
  $('startCard').hidden=S.startHide||done===it.length;$('startSub').textContent=`${done} of ${it.length} done · each one gives 5 bones`;
@@ -2197,7 +2198,7 @@ function backBar(n){let b=$('backBar');
  b.innerHTML=`<span class="grow">Mark ${n} sent?</span><button class="pri" data-markall="1" style="min-height:36px">Yes ✓</button><button class="mini" data-backx="1" style="min-height:36px" aria-label="Dismiss">✕</button>`;
  b.hidden=false;clearTimeout(backTimer);backTimer=setTimeout(()=>{b.hidden=true},20000)}
 $('stkAll').onclick=()=>markAll();
-$('stkAt').onchange=e=>{S.notif.streakAt=e.target.value;save();toast('Reminder set for '+e.target.value)};
+const stkAtEl=$('stkAt');if(stkAtEl)stkAtEl.onchange=e=>{S.notif.streakAt=e.target.value;save();toast('Reminder set for '+e.target.value)};
 $('friendsDone').onclick=()=>go('home');
 $('goFriends').onclick=()=>go('friends');
 $('impBtn').onclick=()=>$('impFile').click();

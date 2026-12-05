@@ -30,9 +30,9 @@ Outputs:
 - Android: `android/app/build/outputs/bundle/release/app-release.aab`
   (signed when the four signing variables are set) and
   `android/app/build/outputs/apk/debug/app-debug.apk`.
-- iOS: `ios/App/build/Pawsitive.xcarchive` (unsigned unless Xcode signing is
-  configured). Export a signed `.ipa` from Xcode Organizer or with an
-  `ExportOptions.plist`.
+- iOS: `ios/App/build/Pawsitive.xcarchive` from `build:ios` is an unsigned
+  verification archive. The App Store IPA comes from `npm run ios:export` on a
+  Mac signed into Xcode with a team.
 
 Current local handoff copies (gitignored, on this machine):
 
@@ -41,8 +41,10 @@ Current local handoff copies (gitignored, on this machine):
 - `dist/pawsitive-1.0.0-universal.apk` — installable single APK generated from
   that bundle with bundletool, for direct device testing.
 - `dist/pawsitive-1.0.0-debug.apk` — debug build with devtools enabled.
-- `dist/Pawsitive-1.0.0-unsigned.xcarchive.zip` — archive from CI; open and
-  sign it in Xcode before uploading.
+- `dist/Pawsitive-1.0.0-unsigned.xcarchive.zip` — CI verification archive;
+  it has no signing identity and is not uploadable by itself. On a Mac run
+  `npm run ios:export` to archive with your team and produce the IPA.
+- `dist/SHA256SUMS` — SHA-256 for all four handoff files.
 
 Handy commands:
 
@@ -132,10 +134,12 @@ workflow_dispatch) and uploads:
   login and weather use the network when available. The packaged page sets
   `window.__PAWS_API__` to the live Worker and routes `/api` through the
   native HTTP bridge, so the WebView origin does not need CORS headers.
-- Web Push (the reminders card) is a browser feature and does not work in the
-  native shells, so the packaged page hides that card and does not register
-  `/sw.js` or request notification permission. Background reminders are
-  unavailable on iOS/Android for now.
+- Web Push is a browser feature and does not work in the native shells, so
+  the packaged page removes the push controls (`morning push`, the Me
+  reminders card, the streak reminder time), rewrites the Calendar, Health and
+  Money copy to in-app reminders, and does not register `/sw.js`. Background
+  notifications are unavailable on iOS/Android for now.
 - External links (Instagram, Snapchat, WhatsApp, calendar files) open in the
-  system browser so the app is never trapped inside a WebView.
+  system browser; `sms:`, `tel:` and `mailto:` links go through the official
+  App Launcher plugin, so the app is never trapped inside a WebView.
 - The Android back button returns to Home before minimising the app.
