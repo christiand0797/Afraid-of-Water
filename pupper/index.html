@@ -52,8 +52,9 @@ body.pixel .cloud,body.pixel .cloud::before{border-radius:0}
 body.pixel .flake,body.pixel .drop{border-radius:0}
 body.pixel .ring,body.pixel .ring>div,body.pixel .cring,body.pixel .cring>div,body.pixel .breath{border-radius:12px}
 body.pixel .dec svg,body.pixel .item svg{shape-rendering:crispEdges}
-body.pixel .eh,body.pixel .ec,body.pixel .brow,body.pixel .mouth path,body.pixel .tongue path:first-child{stroke-width:6}
-body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:center;transform:scale(1.15)}
+body.pixel .eh,body.pixel .ec,body.pixel .brow,body.pixel .mouth path,body.pixel .tongue path:first-child{stroke-width:7}
+body.pixel .pupbox svg,body.pixel .preview svg,body.pixel .item svg{image-rendering:pixelated}
+body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:center;transform:scale(1.3)}
 </style>
 </head>
 <body>
@@ -617,7 +618,7 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=S.look,sc=.82+lv*.04,C=L.coa
   :'<path class="tail" d="M148 152 q26 -6 24 -32 q-2 -10 -10 -8" stroke="var(--ear)" stroke-width="11" fill="none" stroke-linecap="round"/>';
  const P=L.pattern,socks=P==='socks'?'var(--ear)':'#fff1de';
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="194" rx="62" ry="8" fill="rgba(0,0,0,.15)"/>
- ${S.theme.style!=='smooth'?'<defs><filter id="px" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-10" y="-30" width="220" height="240"><feFlood x="-9" y="-29" width="1.2" height="1.2"/><feComposite x="-10" y="-30" width="3.2" height="3.2"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1.6"/></filter></defs>':''}<g ${S.theme.style!=='smooth'?'filter="url(#px)"':''}><g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
+ ${S.theme.style!=='smooth'?'<defs><filter id="px" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-10" y="-30" width="220" height="240" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="d"/><feFlood flood-color="#3b2a20" result="c"/><feComposite in="c" in2="d" operator="in" result="ol"/><feMerge result="o"><feMergeNode in="ol"/><feMergeNode in="SourceGraphic"/></feMerge><feFlood x="-8.5" y="-28.5" width="1.5" height="1.5"/><feComposite x="-10" y="-30" width="4.2" height="4.2"/><feTile result="a"/><feComposite in="o" in2="a" operator="in"/><feMorphology operator="dilate" radius="2.1"/></filter></defs>':''}<g ${S.theme.style!=='smooth'?'filter="url(#px)"':''}><g transform="translate(100 196) scale(${sc}) translate(-100 -196)"><g class="whole"><g class="bob">
  ${layer(wear,BACKW)}${tail}
  <ellipse cx="100" cy="152" rx="52" ry="38" fill="var(--fur)"/><ellipse cx="100" cy="160" rx="30" ry="24" fill="#fff1de" opacity=".85"/>${bodyCoat(C)}
  ${P==='spots'?'<ellipse cx="66" cy="144" rx="11" ry="8" fill="var(--ear)"/><ellipse cx="134" cy="160" rx="9" ry="7" fill="var(--ear)"/><ellipse cx="128" cy="136" rx="6" ry="5" fill="var(--ear)"/>':''}
