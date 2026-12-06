@@ -495,7 +495,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
     <p class="mute" style="margin:-2px 0 8px;font-size:13px">Rainbow, sparkles and bubbles move on their own. Off is the calm choice.</p>
     <div class="lab">Pixel or smooth</div><div class="seg" id="g-style"></div>
     <div class="lab">Font</div><div class="seg" id="g-font"></div>
-    <div class="lab">Roundness</div><input type="range" id="round" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
+    <div class="lab">Roundness</div><input type="range" id="round" aria-label="Roundness" min="4" max="28" style="padding:0;border:0;accent-color:var(--coral)">
     <div class="lab">Text size</div><div class="seg" id="g-size"></div>
     <div class="lab">Light or dark</div><div class="seg" id="g-scheme"></div><p class="mute" id="schemeNote" style="margin:-2px 0 10px;font-size:13px"></p>
   </div>
@@ -695,19 +695,19 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <label class="mute" style="display:block;margin-top:8px">Favorite snack<input id="sSnack" maxlength="30"></label>
     <p id="about" style="margin:10px 0 0"></p>
   </div>
-  <div class="card studio">
+  <div class="card studio" id="outfitsCard">
     <h3 style="font-size:20px;margin-top:0">Outfits</h3>
     <p class="mute" style="margin:2px 0">Spend bones. Tap something you own to wear or take off.</p>
     <div class="chips" id="shopCats"></div><div class="shop" id="shop"></div>
   </div>
-  <div class="card studio">
+  <div class="card studio" id="roomCard">
     <h3 style="font-size:20px;margin-top:0">Puppy's room</h3>
     <p class="mute" style="margin:2px 0">Each spot in the room holds one thing, so placing a new plant or painting swaps it in. Decor shows in the Cozy room backdrop.</p>
     <div class="lab">Wallpaper</div><div class="sw" id="wallSw"></div>
     <div class="lab">Floor</div><div class="sw" id="floorSw"></div>
     <div class="chips" id="decorCats"></div><div class="shop" id="decorShop"></div>
   </div>
-  <div class="card studio">
+  <div class="card studio" id="placesCard">
     <h3 style="font-size:20px;margin-top:0">Places</h3>
     <p class="mute" style="margin:2px 0">Unlock new places with bones. Decor shows in indoor places.</p>
     <div class="chips" id="g-bg"></div>
@@ -727,6 +727,12 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 .tabs button i{font-style:normal;font-size:22px;line-height:1.2}.tabs button.on{color:var(--on-coral);background:var(--coral-bg);border-radius:14px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;transition:.3s;z-index:9;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.offline{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:8px 14px;border-radius:99px;max-width:92vw;text-align:center}
+.offline[hidden]{display:none}
+:where(button,input,select,textarea,a,summary):focus-visible{outline:3px solid var(--coral-line);outline-offset:2px}
+.petnav{padding:8px}
+.petnav .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.petnav .chip{padding:8px 4px;text-align:center;font-size:13px;min-height:40px}
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:10;max-width:92vw}.undo[hidden]{display:none}.undo button{min-height:38px;background:var(--gold);color:#3b2a00}
 .toys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .toy{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border:2px solid var(--line);background:var(--card);border-radius:var(--r);font-size:12px;font-weight:800;line-height:1.15}
@@ -762,6 +768,7 @@ body.fx-pulse :is(.pri,.chip.on,.seg button.on,.chk.done,.cd.sel,.tabs button.on
   <button data-v="me"><i>⚙️</i>Me</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="offline" id="offlineBar" role="status" hidden>Offline — changes stay on this device and sync when you're back.</div>
 <div class="fxsp" id="fxLayer" aria-hidden="true"></div>
 <style>
 .game{position:fixed;inset:0;z-index:25;background:linear-gradient(var(--sky) 72%,var(--grass) 72%);overflow:hidden;touch-action:manipulation}
@@ -1388,7 +1395,7 @@ function taskHTML(t){const steps=t.steps.length?`<ul class="steps">${t.steps.map
 function habitHTML(h,full){const on=!!h.days[day()];if(!full)return `<button class="chip hab ${on?'on':''}" data-hab="${h.id}">${on?'✓ ':''}${esc(h.t)}</button>`;
  const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return h.days[day(d)]?'🟢':'⚪'}).join(' '),cnt=Object.keys(h.days).length;
  return `<div class="task"><button class="chk ${on?'done':''}" data-hab="${h.id}" aria-label="Done today">${on?'✓':''}</button><div class="grow"><div class="t" data-rename="habit:${h.id}" title="Tap to rename">${esc(h.t)}</div><span class="mute">${wk} · showed up ${cnt} day${cnt==1?'':'s'}</span></div><button class="mini" data-hdel="${h.id}">Remove</button></div>`}
-const segHTML=(g,cur)=>OPTS[g].map(([v,l])=>`<button data-set="${g}:${v}" class="${cur===v?'on':''}">${l}</button>`).join('');
+const segHTML=(g,cur)=>OPTS[g].map(([v,l])=>`<button data-set="${g}:${v}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${l}</button>`).join('');
 function renderPup(){const box=$('pupbox'),m=mood();box.classList.remove('m-happy','m-ok','m-sad','m-sleep');box.classList.add('m-'+m);pupVars(box);
  box.style.setProperty('--wag',S.pup.joy>70?'.32s':S.pup.joy>40?'.6s':'1.2s');box.querySelector('svg')?.remove();box.insertAdjacentHTML('afterbegin',pupSVG())}
 function renderStudio(){const L=S.look,T=S.theme,p=S.pup;const pv=$('preview');pupVars(pv);pv.innerHTML=pupSVG();
@@ -1416,8 +1423,8 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
 }
 // Me tab → Look & feel: the app's own theme, separate from the pet studio.
 function renderLook(){const T=S.theme;if(!$('themes'))return;
- $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
- $('accSw').innerHTML=ACCENTS.map(c=>`<button data-acc="${c}" class="${T.accent===c?'on':''}" style="background:${c}" aria-label="Accent ${c}"></button>`).join('');
+ $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" aria-pressed="${T.id===t.id}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i>${t.n}</button>`).join('');
+ $('accSw').innerHTML=ACCENTS.map(c=>`<button data-acc="${c}" class="${T.accent===c?'on':''}" aria-pressed="${T.accent===c}" style="background:${c}" aria-label="Accent ${c}"></button>`).join('');
  $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round;
  $('g-font').innerHTML=segHTML('font',T.font);$('g-style').innerHTML=segHTML('style',T.style||'detail');$('g-size').innerHTML=segHTML('size',T.size||'n');$('g-fx').innerHTML=segHTML('fx',T.fx||'off');$('g-scheme').innerHTML=segHTML('scheme',T.scheme);$('schemeNote').textContent=(THEMES.find(x=>x.id===T.id)||THEMES[0]).dark?'Night palettes stay dark even if you pick Light.':'';$('g-sound').innerHTML=segHTML('sound',T.sound)}
 function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){console.warn(e)}const p=S.pup,lv=level();
@@ -1444,9 +1451,11 @@ function render(){decay();try{affUI();surpUI();renderGiftShelf()}catch(e){consol
 
 // ---- navigation ----
 function go(v){let toStudio=false;if(v==='studio'){v='pup';toStudio=true}document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='pup')renderStudio();if(v==='me')renderLook();if(v==='friends'&&typeof mailLoad==='function'&&!MAIL)mailLoad();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
+ document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(v==='pup')renderStudio();if(v==='me')renderLook();if(v==='friends'&&typeof mailLoad==='function'&&!MAIL)mailLoad();if(v==='money'&&!window.BANK&&typeof bankLoad==='function')bankLoad();if(toStudio)setTimeout(()=>document.getElementById('studioCard')?.scrollIntoView({behavior:'smooth'}),120);
  if(!toStudio)scrollTo({top:(v==='home'||v==='pup')?0:document.querySelector('main').offsetTop-10,behavior:'smooth'})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+function netUI(){const b=$('offlineBar');if(b)b.hidden=navigator.onLine!==false}
+addEventListener('online',netUI);addEventListener('offline',netUI);netUI();
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
 
 // ---- petting: tap, double tap, rub, eye tracking ----
@@ -1813,6 +1822,10 @@ if(new Date().getMonth()===11&&!S.pup.owned.includes('santa')&&S.xmas!==new Date
 // ===== organize into tabs =====
 (function(){const pup=document.createElement('section');pup.className='view';pup.id='v-pup';const st=$('v-studio');st.before(pup);
  const petCard=$('pname').closest('.card');pup.append(petCard);
+ const pnav=document.createElement('nav');pnav.className='card petnav';pnav.setAttribute('aria-label','Pet sections');
+ pnav.innerHTML='<div class="chips"><button class="chip" data-pjump="studioCard">Pet</button><button class="chip" data-pjump="outfitsCard">Outfits</button><button class="chip" data-pjump="roomCard">Room</button><button class="chip" data-pjump="placesCard">Places</button></div>';
+ pnav.addEventListener('click',e=>{const b=e.target.closest('[data-pjump]');if(!b)return;const t=document.getElementById(b.dataset.pjump);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-8})});
+ pup.append(pnav);
  [...st.children].forEach((c,i)=>{if(!i)c.id='studioCard';if(c.classList.contains('card'))pup.append(c)});st.remove();$('studioBack').hidden=true;
  pup.append($('stickers').closest('.card'));
  const H=$('v-health');H.prepend($('moods').closest('.card'));H.append($('jarForm').closest('.card'));H.append(document.querySelector('.breath').closest('.card'));
