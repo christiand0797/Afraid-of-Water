@@ -64,7 +64,7 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 <body>
 
 <style>
-.scene{position:relative;background:linear-gradient(var(--sky) 62%,var(--grass) 62%);padding:calc(14px + env(safe-area-inset-top)) 16px 0;overflow:hidden;transition:background .4s}
+.scene{position:relative;--sat:env(safe-area-inset-top);background:linear-gradient(var(--sky) 62%,var(--grass) 62%);padding:calc(14px + env(safe-area-inset-top)) 16px 0;overflow:hidden;transition:background .4s}
 .bg-beach{background:linear-gradient(#9ee3ff 56%,#4fb8e6 56% 63%,#f7d79a 63%)}
 .bg-room{background:linear-gradient(var(--wall,#ffd9c7) 62%,var(--floor,#c48b5e) 62%)}
 .scene.room-anim{animation:roomShift 9s ease-in-out infinite alternate}
@@ -75,6 +75,39 @@ body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:
 .scene.dk .top{color:#fff}.scene.scrim .top{background:rgba(22,18,14,.34);border-radius:14px;padding:8px 12px;margin:0 auto}
 .now{font-weight:800;font-size:14px;opacity:.85}
 .dec{position:absolute;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+.roomboard{position:relative;aspect-ratio:358/304;max-width:430px;margin:8px auto 0;border-radius:calc(var(--r) + 2px);border:2px solid var(--line);overflow:hidden;background:linear-gradient(var(--wall,#ffd9c7) 62%,var(--floor,#c48b5e) 62%);--sat:0px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rstage{position:absolute;left:0;top:0;width:358px;height:304px;transform-origin:0 0;transform:scale(var(--rs,1))}
+.roomboard.anim{animation:roomShift 9s ease-in-out infinite alternate}
+.roomboard .rwin{position:absolute;left:8%;top:18%;width:66px;height:58px;border:6px solid #fff;border-radius:8px;background:linear-gradient(#9ee3ff,#c9f0ff);box-shadow:inset 0 0 0 2px #fff,0 3px 0 rgba(0,0,0,.08);z-index:0}
+.roomboard .rwin::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 46%,#fff 46% 54%,transparent 54%),linear-gradient(180deg,transparent 46%,#fff 46% 54%,transparent 54%)}
+.roomboard .rbase{position:absolute;left:0;right:0;top:62%;height:5px;background:color-mix(in srgb,var(--floor) 55%,#000 18%);z-index:0}
+.roomboard .rug{width:62%;height:20%;bottom:5%}
+.roomboard .lights{top:2px}
+.roomboard .rvoid{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:max-content;max-width:82%;background:color-mix(in srgb,var(--card) 90%,transparent);border:2px solid var(--line);border-radius:14px;padding:9px 13px;font-size:13px;font-weight:800;line-height:1.3;text-align:center;pointer-events:none;z-index:1}
+.rdec{position:absolute;background:none;border:0;box-shadow:none;padding:0;margin:0;min-height:0;height:auto;line-height:1;color:inherit;touch-action:none;cursor:grab;border-radius:12px;z-index:2}
+.rdec::after{content:'';position:absolute;inset:-14px;border-radius:18px}
+.rdec.sel::after{inset:0}
+.rdec:active{cursor:grabbing}
+.rdec.sel{outline:3px solid var(--coral-line);outline-offset:3px;box-shadow:0 0 0 7px color-mix(in srgb,var(--coral) 16%,transparent)}
+.rdec.dragging{pointer-events:none;opacity:.92;z-index:20;filter:drop-shadow(0 10px 10px rgba(0,0,0,.25))}
+.rspot{position:absolute;min-width:46px;min-height:46px;padding:0;border:2px dashed var(--coral-line);border-radius:14px;background:transparent;box-shadow:none;z-index:9}
+.rspot::before{content:'';position:absolute;inset:-9px;border-radius:18px}
+.rspot::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:22px;line-height:1;color:var(--coral-line);opacity:.8}
+.rspot.here{border-style:solid;background:transparent;pointer-events:none}
+.rspot.full::after{content:''}
+.rspot[hidden]{display:none}
+#roomTools[hidden]{display:none}
+.roomboard.dragging .rspot{background:transparent;border-style:solid}
+.item.inroom{box-shadow:inset 0 0 0 2px var(--coral-line);border-radius:calc(var(--r) - 2px)}
+body.pixel .roomboard{border-radius:6px;border:3px solid var(--ink);box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
+body.pixel .rdec{border:0;border-radius:0;box-shadow:none;background:none}
+body.pixel .rdec:active{transform:none}
+body.pixel .rspot{border:2px dashed var(--coral-line);border-radius:0;box-shadow:none;background:transparent}
+body.pixel .rspot.here{border-style:solid;background:transparent}
+.sticky .row{gap:6px}
+.sticky .row h2{font-size:24px}
+.sticky .row>button{flex:none;min-width:44px;padding-left:8px;padding-right:8px}
+
 .lights{position:absolute;left:0;right:0;top:calc(2px + env(safe-area-inset-top));height:16px;background:radial-gradient(circle,#ffe36b 3px,transparent 4px) 0 0/36px 16px,radial-gradient(circle,#ff7ab8 3px,transparent 4px) 18px 0/36px 16px;animation:twinkle 1.6s steps(2) infinite}@keyframes twinkle{50%{filter:brightness(1.4) hue-rotate(70deg)}}
 .bones{background:rgba(255,255,255,.85);color:#3b2a00;border-radius:99px;padding:4px 12px;font-weight:800}
 .deco{position:absolute;inset:0;pointer-events:none}
@@ -222,7 +255,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
 <main class="wrap">
 <section class="view on" id="v-home">
   <div class="bubble" id="say">…</div>
-  <div class="card" id="homePet" style="padding:12px 16px"><div class="row"><div class="grow"><b id="hpName" style="font-size:18px"></b><div class="mute" id="hpStat"></div></div><button class="gold mini" id="hpFeed" style="min-height:40px">Feed</button><button class="mini" id="hpVisit" style="min-height:40px">Visit 🐾</button></div></div>
+  <div class="card" id="homePet" style="padding:12px 16px"><div class="row"><div class="grow"><b id="hpName" style="font-size:18px"></b><div class="mute" id="hpStat"></div></div><button class="gold mini" id="hpFeed" style="min-height:40px">Feed</button><button class="mini" id="hpVisit" style="min-height:40px">Visit 🐾</button></div><button id="hpRoom" style="width:100%;margin-top:8px">Decorate room 🛋️</button></div>
   <div class="card" id="waterCard" style="padding:12px 16px"><div class="row"><div style="font-size:28px">💧</div><div class="grow"><b>Water</b><div class="mute" id="waterTxt"></div><div id="waterCups" style="margin-top:6px;line-height:0"></div></div><button class="mini" id="waterMinus" aria-label="Remove a cup">−</button><button class="pri" id="waterPlus" style="min-height:44px">+ Cup</button></div></div>
   <div class="card affc" id="affCard"><div class="row"><div style="font-size:26px">💖</div><b class="grow">Today's reminder</b><button class="mini" id="affSave" aria-label="Save affirmation">🤍</button><button class="mini" id="affNext" aria-label="Another affirmation">↻</button></div>
    <p class="afft" id="affT"></p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" id="affSaid">I said it out loud ✨</button><button class="mini" id="affFavB">Saved (<span id="affN">0</span>)</button><label class="mute" style="display:flex;gap:6px;align-items:center;margin-left:auto"><input type="checkbox" id="affPush"> morning push</label></div><div id="affFav" hidden></div></div>
@@ -244,7 +277,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
       <div class="meter"><b>Happy <span id="mj"></span></b><div class="bar"><i id="bj" class="accentbar"></i></div></div>
       <div class="meter" style="grid-column:1/-1"><b>Growing up <span id="mx"></span></b><div class="bar"><i id="bx" style="background:#8a9a5b"></i></div></div>
     </div>
-    <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; wardrobe ✨</button></div>
+    <div class="acts"><button class="gold" id="feed">Feed · 5🦴</button><button id="play">Play</button><button id="focusBtn">Focus nap ⏳</button><button id="studioBtn">Style &amp; wardrobe ✨</button><button id="decorBtn" style="grid-column:1/-1">Decorate room 🛋️</button></div>
     <p class="mute" style="margin:12px 0 0">Tricks (more unlock as your pet grows):</p>
     <div class="chips" id="tricks"></div>
     <button class="pri" id="catchBtn" style="width:100%;margin-top:12px">Play catch 🦴</button>
@@ -761,7 +794,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 </section>
 <section class="view" id="v-studio">
   <div class="card studio">
-    <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Pet Studio</h2><button data-scat="hair" data-jump="shopCats" aria-label="Jump to wardrobe" title="Wardrobe">👕</button><button id="studioBack">Done</button></div>
+    <div class="sticky"><div class="row"><h2 class="grow">Pet Studio</h2><button data-scat="hair" data-jump="shopCats" aria-label="Jump to wardrobe" title="Wardrobe">👕</button><button id="studioRoom" aria-label="Decorate the room" title="Room">🛋️</button><button id="studioBack">Done</button></div>
       <div class="preview m-happy" id="preview"></div></div>
     <label class="lab" style="display:block">Your pet's name<input id="sPupTop" maxlength="20" placeholder="Name your pet"></label>
     <h3 style="margin-top:14px">Animal</h3>
@@ -795,7 +828,10 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   </div>
   <div class="card studio" id="roomCard">
     <h3 style="font-size:20px;margin-top:0">Puppy's room</h3>
-    <p class="mute" style="margin:2px 0">Each spot in the room holds one thing, so placing a new plant or painting swaps it in. Decor shows in the Cozy room backdrop.</p>
+    <p class="mute" style="margin:2px 0">Drag a plant, painting or piece of furniture to another spot, or tap it and pick a dashed spot. One piece per spot — dropping onto a busy spot swaps them, while a new shop pick sends the piece it replaces back to your collection. Decor shows in indoor places.</p>
+    <div class="roomboard" id="roomBoard" role="group" aria-label="Room preview with movable decorations" aria-describedby="roomHint"><div class="rstage" id="roomStage"></div></div>
+    <p class="mute" id="roomHint" aria-live="polite" style="margin:8px 0 0;font-size:13px"></p>
+    <div class="row" id="roomTools" hidden style="margin-top:8px"><button class="grow" id="roomStore">Put it away</button><button class="grow" id="roomDone">Done moving</button></div>
     <div class="lab">Wallpaper</div><div class="sw" id="wallSw"></div>
     <div class="lab">Floor</div><div class="sw" id="floorSw"></div>
     <div class="chips" id="decorCats"></div><div class="shop" id="decorShop"></div>
@@ -1203,9 +1239,9 @@ const ART={
  rainbow:FRAME('<rect width="52" height="38" fill="#e8f7ff"/>'+['#ff6b81','#ffbf3c','#ffe66b','#7ccf7a','#6fb7ff','#a78bfa'].map((c,i)=>`<path d="M${6+i*3} 34 A${20-i*3} ${20-i*3} 0 0 1 ${46-i*3} 34" stroke="${c}" stroke-width="3" fill="none"/>`).join('')),
  flowers:FRAME('<rect width="52" height="38" fill="#fdf3e1"/><path d="M26 36 V20 M20 36 Q18 26 16 20 M32 36 Q34 26 36 20" stroke="#4f9e6b" stroke-width="2" fill="none"/><g fill="#ff8fb1"><circle cx="26" cy="16" r="5"/><circle cx="16" cy="18" r="4"/></g><circle cx="36" cy="18" r="4" fill="#a78bfa"/><rect x="18" y="30" width="16" height="8" fill="#7aa6c2"/>'),
  heart:FRAME('<rect width="52" height="38" fill="#fff"/><path d="M26 32 L12 18 A7 7 0 0 1 26 10 A7 7 0 0 1 40 18Z" fill="#ff5fa8"/>','#ff7a6b')};
-const DSLOT={plantL:['left:2%;bottom:6px',60,52],plantR:['right:22%;bottom:4px',52,44],sill:['left:calc(8% + 30px);top:calc(82px + env(safe-area-inset-top))',30,26],table:['right:5%;top:calc(116px + env(safe-area-inset-top))',34,28],shelf:['left:3%;top:calc(130px + env(safe-area-inset-top))',34,30],
- wallL:['left:27%;top:calc(66px + env(safe-area-inset-top))',54,40],wallR:['right:24%;top:calc(62px + env(safe-area-inset-top))',54,40],wallC:['left:calc(50% - 22px);top:calc(52px + env(safe-area-inset-top))',44,34],
- floorR:['right:2%;bottom:8px',62,58],floorM:['left:23%;bottom:4px',40,34],ceiling:['left:64%;top:calc(50px + env(safe-area-inset-top))',32,30],corner:['right:4%;top:calc(80px + env(safe-area-inset-top))',40,40]};
+const DSLOT={plantL:['left:2%;bottom:6px',60,52],plantR:['right:22%;bottom:4px',52,44],sill:['left:calc(8% + 30px);top:calc(82px + var(--sat,0px))',30,26],table:['right:5%;top:calc(116px + var(--sat,0px))',34,28],shelf:['left:3%;top:calc(130px + var(--sat,0px))',34,30],
+ wallL:['left:27%;top:calc(66px + var(--sat,0px))',54,40],wallR:['right:24%;top:calc(62px + var(--sat,0px))',54,40],wallC:['left:calc(50% - 22px);top:calc(52px + var(--sat,0px))',44,34],
+ floorR:['right:2%;bottom:8px',62,58],floorM:['left:23%;bottom:4px',40,34],ceiling:['left:64%;top:calc(50px + var(--sat,0px))',32,30],corner:['right:4%;top:calc(80px + var(--sat,0px))',40,40]};
 const DECOR=[
  ['succulent','Succulent',ART.succulent,20,'sill','Plants'],['cactus','Little cactus',ART.cactus,25,'table','Plants'],['tulips','Tulips',ART.tulips,30,'sill','Plants'],['lavender','Lavender',ART.lavender,30,'table','Plants'],
  ['fern','Fern',ART.fern,35,'plantL','Plants'],['snake','Snake plant',ART.snake,40,'plantL','Plants'],['sunflower','Sunflower',ART.sunflower,40,'plantR','Plants'],['monstera','Monstera',ART.monstera,45,'plantL','Plants'],['lemon','Lemon tree',ART.lemon,55,'plantR','Plants'],['bonsai','Bonsai',ART.bonsai,60,'table','Plants'],
@@ -1214,8 +1250,14 @@ const DECOR=[
  ['bouquet','Bouquet (gift)','💐',0,'table','Gifts'],['roses','Red roses (gift)','🌹',0,'sill','Gifts'],['chocobox','Chocolates (gift)','🍫',0,'shelf','Gifts'],['teddy','Teddy bear (gift)','🧸',0,'floorM','Gifts'],['sunflw','Sunflowers (gift)','🌻',0,'plantR','Gifts'],['cupcake','Cupcake (gift)','🧁',0,'table','Gifts'],
  ['ball','Toy ball','⚽',20,'floorM','Fun'],['fish','Aquarium','🐠',55,'shelf','Fun'],['guitar','Guitar','🎸',60,'floorM','Fun'],['easel','Art easel','🎨',50,'floorM','Fun'],['tree','Holiday tree','🎄',70,'floorR','Furniture'],['lantern','Paper lantern','🏮',40,'ceiling','Furniture'],['tv','Retro TV','📺',75,'floorR','Furniture'],['mug','Cocoa mug','☕',15,'table','Fun'],['chair','Comfy chair','🪑',45,'floorR','Furniture'],['bowl','Food bowl','🥣',20,'floorM','Fun'],['teddy','Teddy bear','🧸',35,'floorM','Fun'],['gift','Gift box','🎁',30,'floorM','Fun'],['radio','Radio','📻',35,'shelf','Fun'],['balloons','Balloons','🎈',30,'corner','Fun'],['star','Star mobile','🌟',40,'ceiling','Fun'],['disco','Disco ball','🪩',120,'ceiling','Fun']];
 const DMAP=Object.fromEntries(DECOR.map(x=>[x[0],x]));
-const decHTML=(k,big)=>{const x=DMAP[k],s=DSLOT[x[4]];if(!s)return'';return x[2].startsWith('<')?`<span class="dec" style="${s[0]};width:${s[1]}px;height:${s[1]}px">${x[2]}</span>`:`<span class="dec" style="${s[0]};font-size:${s[2]}px">${x[2]}</span>`};
-let shopCat='hair',decCat='Plants';
+const SPECIAL=new Set(['rug','lights']);
+const SPOTNAME={plantL:'left plant corner',plantR:'right plant corner',sill:'window sill',table:'side table',shelf:'wall shelf',wallL:'left wall',wallR:'right wall',wallC:'center wall',floorR:'right floor',floorM:'middle floor',ceiling:'ceiling',corner:'corner shelf'};
+const slotOf=k=>{const P=S.room.place||{};return Object.keys(P).find(sl=>P[sl]===k)||''};
+const spotZ=sl=>sl.startsWith('wall')||sl==='ceiling'?1:sl.startsWith('floor')?3:2;
+function decParts(k,slot){const x=DMAP[k],sl=slot||(x&&x[4]),s=sl&&DSLOT[sl];if(!x||!s)return null;const svg=String(x[2]).startsWith('<');
+ return{inner:svg?`<div style="width:100%;height:100%">${x[2]}</div>`:x[2],style:`${s[0]};${svg?`width:${s[1]}px;height:${s[1]}px;`:`font-size:${s[2]}px;`}`}}
+const decHTML=(k,slot)=>{const p=decParts(k,slot);return p?`<span class="dec" style="${p.style}">${p.inner}</span>`:''};
+let shopCat='hair',decCat='Plants',roomSel='',roomDrag=null;
 const PLACES=[['auto','🌗 Auto day/night',0,0],['meadow','🌿 Meadow',0,0],['room','🛋️ Cozy room',0,1],['beach','🏖️ Beach',0,0],['snow','❄️ Snowy hill',0,0],['night','🌙 Starry night',0,0],
  ['garden','🌷 Garden',70,0],['cabin','🔥 Log cabin',80,1],['kitchen','🍳 Kitchen',60,1],['living','🛋️ Living room',60,1],['treehouse','🌳 Treehouse',120,1],['city','🏙️ City rooftop',100,0],['space','🚀 Space station',150,1]];
 const INDOOR=new Set(PLACES.filter(p=>p[3]).map(p=>p[0]));
@@ -1239,7 +1281,11 @@ function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(
  for(const k of Object.keys(s.cycle.logs)){if(!isD(k)){delete s.cycle.logs[k];continue}const L=s.cycle.logs[k];if(!L||typeof L!=='object'){delete s.cycle.logs[k];continue}L.flow=['light','medium','heavy'].includes(L.flow)?L.flow:'';L.sym=Array.isArray(L.sym)?L.sym.filter(x=>typeof x==='string'):[];if(!L.flow&&!L.sym.length)delete s.cycle.logs[k]}
  s.cycle.len=Math.min(45,Math.max(18,+s.cycle.len||28));s.cycle.plen=Math.min(10,Math.max(1,+s.cycle.plen||5));
  const CLR=/^#[0-9a-f]{6}$/i,OKC=x=>CLR.test(x||'')||isAnim(x),D=fresh();for(const k of ['fur','ear','eye','collar'])if(!OKC(s.look[k]))s.look[k]=D.look[k];for(const k of ['belly','hair'])if(s.look[k]&&!OKC(s.look[k]))delete s.look[k];
- if(!OKC(s.room.wall||''))s.room.wall=D.room.wall;if(!OKC(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!OKC(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!OPTS.size.some(o=>o[0]===s.theme.size))s.theme.size='n';if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!OPTS.fx.some(o=>o[0]===s.theme.fx))s.theme.fx='off';if(!OPTS.lookfx.some(o=>o[0]===s.look.fx))s.look.fx='off';if(!OPTS.voice.some(o=>o[0]===s.theme.voice))s.theme.voice='chatty';if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
+ if(!OKC(s.room.wall||''))s.room.wall=D.room.wall;if(!OKC(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!OKC(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!OPTS.size.some(o=>o[0]===s.theme.size))s.theme.size='n';if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!OPTS.fx.some(o=>o[0]===s.theme.fx))s.theme.fx='off';if(!OPTS.lookfx.some(o=>o[0]===s.look.fx))s.look.fx='off';if(!OPTS.voice.some(o=>o[0]===s.theme.voice))s.theme.voice='chatty';if(!Array.isArray(s.room.owned))s.room.owned=[];
+ const hadPl=s.room.place&&typeof s.room.place==='object'&&!Array.isArray(s.room.place);
+ if(!hadPl){s.room.place={};for(const k of s.room.owned){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}
+ const seenPl={};for(const sl of Object.keys(s.room.place)){const k=s.room.place[sl],x=DMAP[k];if(!x||seenPl[k]||(SPECIAL.has(k)?sl!==k:!DSLOT[sl])){delete s.room.place[sl];continue}seenPl[k]=1}
+ if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
 
 let timer=0,sTimer=0,TOK='',ME='',REM=null;
@@ -1790,7 +1836,7 @@ function applyTheme(){const T=S.theme,th=THEMES.find(x=>x.id===T.id)||THEMES[0],
   city:()=>amb(14,i=>`<i class="cwin" style="left:${3+i*7}%;bottom:calc(38% + ${12+R()*50}px);animation-delay:-${R()*3}s"></i>`)+'<i class="plane">✈️</i><i class="car">🚕</i><i class="car" style="animation-duration:9s;animation-delay:-4s">🚗</i>',
   space:()=>amb(12,i=>`<i class="twinkle" style="left:${R()*100}%;top:${5+R()*55}%;animation-delay:-${R()*2.4}s"></i>`)+'<i class="sat" style="top:30%">🛰️</i><i class="shoot"></i>'};
  const props={cabin:'<div class="win"></div><div class="fire"><span>🔥</span></div>',kitchen:'<div class="counter"></div><div class="cab"><i></i><i></i></div><div class="win"></div>',living:'<div class="win" style="width:96px"></div>',treehouse:'<div class="win" style="border-radius:50%;background:radial-gradient(circle,#9ee3ff 40%,#5f8f3e 41%)"></div>',space:'<div class="porthole"></div><div class="planet"></div>',garden:'<div class="sun"></div><div class="fence"></div><div class="flowers"></div>',city:'<div class="sun" style="background:radial-gradient(#fff3d6,#f2a064)"></div><div class="sky"></div><div class="lights" style="top:auto;bottom:calc(38% + 70px)"></div>'};
- let d='';if(bg==='night')d='<div class="moon"></div>';else if(INDOOR.has(bg)&&bg!=='room')d=props[bg]+(has('lights')?'<div class="lights"></div>':'')+(has('rug')?'<div class="rug"></div>':'')+Object.entries(PL).filter(([sl,k])=>DMAP[k]&&DSLOT[sl]&&!(bg==='cabin'&&sl==='plantL')).map(([sl,k])=>decHTML(k)).join('');else if(props[bg])d=props[bg];else if(bg==='room')d='<div class="win"></div>'+(has('lights')?'<div class="lights"></div>':'')+(has('rug')?'<div class="rug"></div>':'')+Object.entries(PL).filter(([sl,k])=>DMAP[k]&&DSLOT[sl]).map(([sl,k])=>decHTML(k)).join('');else d='<div class="sun"></div>';
+ let d='';if(bg==='night')d='<div class="moon"></div>';else if(INDOOR.has(bg)&&bg!=='room')d=props[bg]+(has('lights')?'<div class="lights"></div>':'')+(has('rug')?'<div class="rug"></div>':'')+Object.entries(PL).filter(([sl,k])=>DMAP[k]&&DSLOT[sl]&&!(bg==='cabin'&&sl==='plantL')).map(([sl,k])=>decHTML(k,sl)).join('');else if(props[bg])d=props[bg];else if(bg==='room')d='<div class="win"></div>'+(has('lights')?'<div class="lights"></div>':'')+(has('rug')?'<div class="rug"></div>':'')+Object.entries(PL).filter(([sl,k])=>DMAP[k]&&DSLOT[sl]).map(([sl,k])=>decHTML(k,sl)).join('');else d='<div class="sun"></div>';
  if(bg==='meadow'||bg==='beach'||bg==='garden')d+=[0,1,2].map(i=>`<div class="cloud" style="top:${40+i*38}px;animation-duration:${38+i*14}s;animation-delay:-${i*13}s;transform:scale(${1-i*.2})"></div>`).join('');
  if(bg==='snow')d+=[...Array(14)].map(()=>`<div class="flake" style="left:${Math.random()*100}%;animation-duration:${5+Math.random()*5}s;animation-delay:-${Math.random()*8}s"></div>`).join('');
  if(AMB[bg])d+='<div class="amb">'+AMB[bg]()+'</div>';if(typeof wxFX==='function')d+=wxFX(bg);$('deco').innerHTML=d;if(typeof wxPetReact==='function')setTimeout(wxPetReact);$('tc').content=bg==='night'?'#2b2d38':bg==='beach'?'#9ee3ff':bg==='room'?wBase:bg==='snow'?'#cfe3f5':th.sky}
@@ -1824,13 +1870,87 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
  const P=PERS[p.persona];$('about').textContent=`${p.name} is a ${P.n.toLowerCase()} ${LVL[level()].toLowerCase()} who loves ${P.likes}. Favorite snack: ${p.snack||'anything'}. Part of the family since ${new Date(p.born+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}.`;
  $('wallSw').innerHTML=animSw(S.room.wall,'wall','wallpaper')+WALLS.map(c=>`<button data-wall="${c}" class="${S.room.wall===c?'on':''}" aria-pressed="${S.room.wall===c}" style="background:${c}" aria-label="wallpaper"></button>`).join('')+`<input type="color" id="wallC" value="${inputColor(S.room.wall)}" class="${isAnim(S.room.wall)||WALLS.includes(S.room.wall)?'':'on'}" aria-label="Custom wallpaper color">`;
  $('floorSw').innerHTML=animSw(S.room.floor,'floor','floor color')+FLOORS.map(c=>`<button data-floor="${c}" class="${S.room.floor===c?'on':''}" aria-pressed="${S.room.floor===c}" style="background:${c}" aria-label="floor"></button>`).join('')+`<input type="color" id="floorC" value="${inputColor(S.room.floor)}" class="${isAnim(S.room.floor)||FLOORS.includes(S.room.floor)?'':'on'}" aria-label="Custom floor color">`;
- const PL=S.room.place||{};$('decorCats').innerHTML=['Plants','Art','Furniture','Fun',...(DECOR.some(x=>x[5]==='Gifts'&&S.room.owned.includes(x[0]))?['Gifts']:[])].map(c=>`<button class="chip ${decCat===c?'on':''}" data-dcat="${c}">${c}</button>`).join('');
- $('decorShop').innerHTML=DECOR.filter(x=>x[5]===decCat&&(x[5]!=='Gifts'||S.room.owned.includes(x[0]))).map(([k,n,e,c,sl])=>{const own=S.room.owned.includes(k),on=PL[sl]===k;
-  return `<div class="item"><div style="height:90px;display:grid;place-items:center;font-size:52px">${e.startsWith('<')?`<div style="width:${sl.startsWith('wall')?84:72}px;height:${sl.startsWith('wall')?64:80}px">${e}</div>`:e}</div><b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-decor="${k}">${on?'In room ✓':own?'Place it':c+'🦴'}</button></div>`}).join('');
+ $('decorCats').innerHTML=['Plants','Art','Furniture','Fun',...(DECOR.some(x=>x[5]==='Gifts'&&S.room.owned.includes(x[0]))?['Gifts']:[])].map(c=>`<button class="chip ${decCat===c?'on':''}" data-dcat="${c}">${c}</button>`).join('');
+ $('decorShop').innerHTML=DECOR.filter(x=>x[5]===decCat&&(x[5]!=='Gifts'||S.room.owned.includes(x[0]))).map(([k,n,e,c,sl])=>{const own=S.room.owned.includes(k),on=!!slotOf(k);
+  return `<div class="item${on?' inroom':''}"><div style="height:90px;display:grid;place-items:center;font-size:52px">${e.startsWith('<')?`<div style="width:${sl.startsWith('wall')?84:72}px;height:${sl.startsWith('wall')?64:80}px">${e}</div>`:e}</div><b>${n}</b><button class="${on?'':own?'pri':'gold'}" style="width:100%;margin-top:6px" data-decor="${k}" aria-label="${on?'Put away '+esc(n):own?'Place '+esc(n)+' in the room':esc(n)+' for '+c+' bones'}">${on?'Put away':own?'Place it':c+'🦴'}</button></div>`}).join('');
  const SC={hair:'Hair',head:'Hats',face:'Glasses',neck:'Neck',jewel:'Jewelry',body:'Outfits',feet:'Shoes',back:'Back'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  const hc=(L.hair||'#7a4a2a');$('shop').innerHTML=(shopCat==='hair'?`<div style="grid-column:1/-1;margin-bottom:2px"><div class="lab">Hair color</div><div class="sw">${animSw(hc,'hair','hair')}${HAIRC.map(([n,c])=>`<button data-hair="${c}" class="${hc===c?'on':''}" aria-pressed="${hc===c}" style="background:${c}" aria-label="${n} hair"></button>`).join('')}<input type="color" id="hairC2" value="${inputColor(hc)}" aria-label="Custom hair color"></div></div>`:'')+SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');$('shop').querySelectorAll('.item').forEach(pupVars);
- S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join(''); $('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');calmUI();
+ S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join(''); $('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');calmUI();renderBoard();
+}
+function renderBoard(){
+ const b=$('roomBoard');if(!b||roomDrag)return;
+ const P=S.room.place||{};if(roomSel&&(!P||!Object.values(P).includes(roomSel)||SPECIAL.has(roomSel)))roomSel='';
+ const wAnim=isAnim(S.room.wall),fAnim=isAnim(S.room.floor),w=wAnim?animBase(S.room.wall):S.room.wall,f=fAnim?animBase(S.room.floor):S.room.floor;
+ b.style.setProperty('--wall',w);b.style.setProperty('--floor',f);b.classList.toggle('anim',!!(wAnim||fAnim));
+ if(wAnim||fAnim){b.style.backgroundImage=`${wAnim?animGrad(S.room.wall):`linear-gradient(${w},${w})`},${fAnim?animGrad(S.room.floor):`linear-gradient(${f},${f})`}`;b.style.backgroundSize=`${wAnim?'300%':'100%'} 62%,${fAnim?'300%':'100%'} 38%`;b.style.backgroundRepeat='no-repeat,no-repeat';b.style.backgroundPosition='0 0,0 100%'}
+ else ['background-image','background-size','background-repeat','background-position'].forEach(p=>b.style.removeProperty(p));
+ const af=document.activeElement&&b.contains(document.activeElement)?(document.activeElement.dataset.move||document.activeElement.dataset.spot||''):'';
+ const movable=Object.keys(P).filter(sl=>DSLOT[sl]&&P[sl]&&DMAP[P[sl]]&&!SPECIAL.has(P[sl]));
+ const items=movable.map(sl=>{const k=P[sl],p=decParts(k,sl),sel=roomSel===k;return p?`<button type="button" class="dec rdec ${sel?'sel':''}" data-move="${k}" style="${p.style}z-index:${sel?12:spotZ(sl)}" aria-label="Move ${esc(DMAP[k][1])}" aria-pressed="${sel}">${p.inner}</button>`:''}).join('');
+ const spots=Object.entries(DSLOT).map(([sl])=>{const here=roomSel&&slotOf(roomSel)===sl,full=!!P[sl];return `<button type="button" class="rspot ${here?'here':''} ${full?'full':''}" data-spot="${sl}" style="${DSLOT[sl][0]}" ${roomSel?'':'hidden'} aria-label="Move to ${SPOTNAME[sl]}"${here?' aria-current="true" tabindex="-1" aria-disabled="true"':''}></button>`}).join('');
+ const props=(P.rug?'<div class="rug" aria-hidden="true"></div>':'')+(P.lights?'<div class="lights" aria-hidden="true"></div>':'');
+ $('roomStage').innerHTML=`<div class="rwin" aria-hidden="true"></div><div class="rbase" aria-hidden="true"></div>${props}${items}${spots}`;
+ b.querySelectorAll('.rvoid').forEach(n=>n.remove());
+ if(!Object.keys(P).length)b.insertAdjacentHTML('beforeend','<div class="rvoid">Your room is empty.<br>Pick something below to move it in.</div>');
+ scaleBoard();
+ const hint=$('roomHint'),tools=$('roomTools'),ht=roomSel?`Moving ${DMAP[roomSel][1]}. Tap a dashed spot, drag it, or tap Done to stop.`:movable.length?'Drag a piece to another spot, or tap it to pick a spot. Dropping on a busy spot swaps them.':'Tap a plant, painting or piece of furniture below to move it in.';
+ if(hint.textContent!==ht)hint.textContent=ht;tools.hidden=!roomSel;
+ const rs=$('roomStore');if(rs)rs.setAttribute('aria-label',roomSel?`Put ${DMAP[roomSel][1]} away`:'Put the selected piece away');
+ if(af){const n=b.querySelector(`[data-move="${af}"]`)||b.querySelector(`[data-spot="${af}"]:not([hidden])`);if(n)n.focus({preventScroll:true})}
+}
+function selectRoom(k,kbd){
+ if(!k||SPECIAL.has(k)||!slotOf(k))return;
+ roomSel=roomSel===k?'':k;renderBoard();
+ if(!roomSel)return;
+ const b=$('roomBoard'),n=kbd?b?.querySelector('[data-spot]:not([hidden]):not(.here)'):b?.querySelector(`[data-move="${roomSel}"]`);
+ if(n)n.focus({preventScroll:true});
+}
+function resolveSpot(x,y){
+ const b=$('roomBoard');if(!b)return null;let best=null,bd=1e9;
+ for(const s of b.querySelectorAll('[data-spot]:not([hidden])')){if(s.classList.contains('here'))continue;const r=s.getBoundingClientRect();if(x<r.left-12||x>r.right+12||y<r.top-12||y>r.bottom+12)continue;const dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=dx*dx+dy*dy;if(d<bd){bd=d;best=s}}
+ return best;
+}
+function moveDecor(k,to){
+ const P=S.room.place||{},from=slotOf(k);if(!from||!DSLOT[to]||SPECIAL.has(k))return;
+ if(from===to){roomSel=k;renderBoard();return}
+ const other=P[to],x=DMAP[k],ox=other&&DMAP[other],focusIt=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.spot;
+ if(other&&other!==k){P[from]=other;P[to]=k;toast(`Swapped ${x[1]} and ${ox?ox[1]:'that'}`)}else{delete P[from];P[to]=k;toast(`${x[1]} moved`)}
+ roomSel='';sfx('pop');save();applyTheme();render();
+ const n=document.querySelector(`#roomBoard [data-move="${k}"]`);if(n&&focusIt)n.focus({preventScroll:true});
+}
+function storeRoom(k){
+ const P=S.room.place||{},at=k&&slotOf(k);if(!at)return;const x=DMAP[k];
+ delete P[at];roomSel='';sfx('pop');save();applyTheme();render();toast(`${x[1]} put away`);
+ setTimeout(()=>{const h=$('roomCard').querySelector('h3');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},0);
+}
+function scaleBoard(){const b=$('roomBoard');if(!b)return;const w=b.clientWidth;if(w>0)b.style.setProperty('--rs',(w/358).toFixed(4))}
+function roomInit(){
+ const b=$('roomBoard');if(!b||b.dataset.wired)return;b.dataset.wired='1';
+ if(window.ResizeObserver)new ResizeObserver(()=>scaleBoard()).observe(b);
+ addEventListener('resize',scaleBoard);
+ b.addEventListener('pointerdown',e=>{if(e.button!==0)return;const el=e.target.closest('[data-move]');if(!el||!b.contains(el))return;const k=el.dataset.move;if(SPECIAL.has(k))return;
+  roomDrag={k,el,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false};try{el.setPointerCapture(e.pointerId)}catch{}});
+ b.addEventListener('pointermove',e=>{const d=roomDrag;if(!d||e.pointerId!==d.id)return;d.dx=e.clientX-d.x;d.dy=e.clientY-d.y;
+  if(!d.moved&&Math.hypot(d.dx,d.dy)>6){d.moved=true;roomSel=d.k;b.classList.add('dragging');d.el.classList.add('dragging','sel');d.el.style.zIndex='20';d.el.setAttribute('aria-pressed','true');b.querySelectorAll('.rspot[hidden]').forEach(s=>s.hidden=false);const cur=b.querySelector(`[data-spot="${slotOf(d.k)}"]`);if(cur){cur.classList.add('here');cur.setAttribute('aria-current','true');cur.setAttribute('tabindex','-1');cur.setAttribute('aria-disabled','true')}$('roomTools').hidden=false;$('roomStore')?.setAttribute('aria-label',`Put ${DMAP[d.k][1]} away`);$('roomHint').textContent=`Moving ${DMAP[d.k][1]}. Drop it on a dashed spot.`}
+  if(d.moved){if(e.cancelable)e.preventDefault();d.el.style.transform=`translate(${d.dx}px,${d.dy}px)`}});
+ const end=(e,cancel)=>{const d=roomDrag;if(!d)return;roomDrag=null;b.classList.remove('dragging');d.el.classList.remove('dragging');d.el.style.transform='';
+  if(cancel){renderBoard();return}
+  if(!d.moved){selectRoom(d.k);return}
+  const hit=document.elementFromPoint(e.clientX,e.clientY),sp=hit&&hit.closest&&hit.closest('[data-spot]'),spot=sp?resolveSpot(e.clientX,e.clientY):null;
+  if(spot)moveDecor(d.k,spot.dataset.spot);else{renderBoard();toast('Stayed put')}};
+ b.addEventListener('pointerup',e=>end(e,false));b.addEventListener('pointercancel',e=>end(e,true));
+ addEventListener('pointerup',e=>{if(roomDrag&&e.pointerId===roomDrag.id)end(e,false)});
+ addEventListener('pointercancel',e=>{if(roomDrag&&e.pointerId===roomDrag.id)end(e,true)});
+ b.addEventListener('click',e=>{
+  const el=e.target.closest('[data-move]'),sp=e.target.closest('[data-spot]');
+  if(e.detail===0){if(el){selectRoom(el.dataset.move,true);return}if(sp&&roomSel){moveDecor(roomSel,sp.dataset.spot);return}return}
+  if(sp&&roomSel){const t=resolveSpot(e.clientX,e.clientY);if(t)moveDecor(roomSel,t.dataset.spot);return}
+  if(!el&&!sp&&roomSel){roomSel='';renderBoard()}
+ });
+ b.addEventListener('keydown',e=>{if(e.key==='Escape'&&roomSel){const k=roomSel;roomSel='';renderBoard();const n=b.querySelector(`[data-move="${k}"]`);if(n)n.focus({preventScroll:true})}});
+ $('roomStore').onclick=()=>{if(roomSel)storeRoom(roomSel)};
+ $('roomDone').onclick=()=>{const k=roomSel;roomSel='';renderBoard();if(k){const n=document.querySelector(`#roomBoard [data-move="${k}"]`);if(n)n.focus({preventScroll:true})}};
 }
 // Me tab → Theme & appearance: the app's own theme, separate from the pet studio.
 function renderLook(){const T=S.theme;if(!$('themes'))return;
@@ -1871,6 +1991,9 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 function netUI(){const b=$('offlineBar');if(b)b.hidden=navigator.onLine!==false}
 addEventListener('online',netUI);addEventListener('offline',netUI);netUI();
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
+const openRoomEditor=()=>{go('studio');setTimeout(()=>{const c=$('roomCard');revealCard(c);c.scrollIntoView({block:'start'})},300)};
+$('decorBtn').onclick=openRoomEditor;$('hpRoom').onclick=openRoomEditor;
+$('studioRoom').onclick=()=>{const c=$('roomCard');revealCard(c);c.scrollIntoView({block:'start'})};
 // Theme & appearance is one tap away from Me, Home and the Pet Studio.
 function revealCard(c){if(!c)return;if(c.classList.contains('folded')){const h=c.querySelector('.chead h2,.chead h3');uiFold(c,c.dataset.foldKey||('v-me:'+(h?h.textContent.trim().slice(0,32):'')),false)}
  const h=c.querySelector('.chead h2,.chead h3');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch{}}}
@@ -1948,8 +2071,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hair],[dat
  else if(d.buy){const k=d.buy,p=S.pup,c=SHOP.find(x=>x[0]===k)[2];
   const putOn=()=>{p.wear=p.wear.filter(w=>SLOT[w]!==SLOT[k]);p.wear.push(k)};
   if(p.owned.includes(k)){if(p.wear.includes(k))p.wear=p.wear.filter(w=>w!==k);else putOn();sfx('pop')}else{if(S.bones<c){sfx('error');return toast(`Need ${c-S.bones} more bones`)}S.bones-=c;p.owned.push(k);putOn();toast('So stylish! ✨');sfx('coin')}save();render()}
- else if(d.decor){const k=d.decor,R=S.room,x=DMAP[k],c=x[3],sl=x[4];R.place=R.place||{};
-  if(R.owned.includes(k)){if(R.place[sl]===k)delete R.place[sl];else R.place[sl]=k;sfx('pop')}else{if(S.bones<c){sfx('error');return toast(`Need ${c-S.bones} more bones`)}S.bones-=c;R.owned.push(k);R.place[sl]=k;toast('Added to the room! 🏠');sfx('coin')}S.theme.bg='room';applyTheme();save();render()}
+ else if(d.decor){const k=d.decor,R=S.room,x=DMAP[k],c=x[3],sl=x[4];R.place=R.place||{};const at=slotOf(k),old=R.place[sl];
+  if(at){delete R.place[at];if(roomSel===k)roomSel='';sfx('pop');toast(`${x[1]} put away`)}
+  else if(R.owned.includes(k)){R.place[sl]=k;roomSel=SPECIAL.has(k)?'':k;sfx('pop');toast(old&&old!==k&&DMAP[old]?`${x[1]} is in the room — ${DMAP[old][1]} went back to your collection`:`${x[1]} is in the room`)}
+  else{if(S.bones<c){sfx('error');return toast(`Need ${c-S.bones} more bones`)}S.bones-=c;R.owned.push(k);R.place[sl]=k;roomSel=SPECIAL.has(k)?'':k;toast(old&&old!==k&&DMAP[old]?`${x[1]} is in! ${DMAP[old][1]} went back to your collection`:`${x[1]} is in!`);sfx('coin')}
+  S.theme.bg='room';applyTheme();save();render();
+  setTimeout(()=>{if(e.detail===0&&!at){const m=$('roomBoard')?.querySelector('[data-spot]:not([hidden]):not(.here)');if(m){m.focus();return}}const n=$('decorShop').querySelector(`[data-decor="${k}"]`);if(n)n.focus({preventScroll:true})},0)}
  else if(d.dcat){decCat=d.dcat;renderStudio()}
  else if(d.scat){shopCat=d.scat;renderStudio();if(d.jump)setTimeout(()=>$(d.jump)?.scrollIntoView({block:'start'}),60)}
  else if(d.wall){S.room.wall=d.wall;S.theme.bg='room';applyTheme();save();renderStudio()}
@@ -1977,7 +2104,7 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.id==='bellyC'){S.look.belly=t.value;S.look.breed='mutt';$('bellySw').querySelectorAll('[data-belly]').forEach(b=>{const on=b.dataset.belly===t.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});pupVars($('preview'));pupVars(box);save()}
  else if(t.id==='accC'){S.theme.accent=t.value;applyTheme();save();$('accSw').querySelectorAll('[data-acc]').forEach(b=>{const on=b.dataset.acc===t.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
  else if(t.id==='wallC'||t.id==='floorC'){const row=t.id==='wallC'?'wallSw':'floorSw',wall=t.id==='wallC';
-  if(wall)S.room.wall=t.value;else S.room.floor=t.value;S.theme.bg='room';applyTheme();save();
+  if(wall)S.room.wall=t.value;else S.room.floor=t.value;S.theme.bg='room';applyTheme();save();renderBoard();
   $(row).querySelectorAll('button').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});t.classList.add('on')}
  else if(t.id==='round'){S.theme.round=+t.value;applyTheme();save()}});
 document.addEventListener('change',e=>{const t=e.target;if(['furC','hairC','hairC2','earC','accC','bellyC'].includes(t.id)){render();return}
@@ -2862,7 +2989,7 @@ function calmInit(){
   const p=t<4000?'breathe in':t<5000?'hold':'breathe out';if(el.textContent!==p)el.textContent=p},300);
  calmUI();
 }
-calmInit();
+calmInit();roomInit();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__installEvt=e;try{renderStart()}catch{}});window.addEventListener('appinstalled',()=>{window.__installEvt=null;try{toast('Installed! Open Pawsitive from your home screen 🐾');renderStart()}catch{}});
 // ===== installable app: notifications, schedule, badge, weather =====
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
