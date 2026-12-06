@@ -17,7 +17,7 @@ rep('''  <div class="card">
     <div class="row"><h3 class="grow" style="font-size:20px">Coming up</h3>''')
 # Me: notifications + weather cards
 rep('''  <div class="card">
-    <h3 style="font-size:20px">Hard day corner</h3>''','''  <div class="card">
+    <h3 style="font-size:20px">Relaxation corner</h3>''','''  <div class="card">
     <h3 style="font-size:20px">Reminders on your phone</h3>
     <p class="mute" id="nStatus" style="margin:4px 0 8px"></p>
     <ol id="nSteps" class="mute" hidden style="margin:0 0 10px;padding-left:20px"><li>Tap the Share button at the bottom of Safari</li><li>Choose <b>Add to Home Screen</b>, then Add</li><li>Open Pawsitive from your Home Screen and come back here</li></ol>
@@ -33,7 +33,7 @@ rep('''  <div class="card">
     <div class="seg" id="wUnit"><button data-unit="f">°F</button><button data-unit="c">°C</button></div>
   </div>
   <div class="card">
-    <h3 style="font-size:20px">Hard day corner</h3>''')
+    <h3 style="font-size:20px">Relaxation corner</h3>''')
 rep('''      <button id="restoreBtn" style="margin-top:8px;width:100%">Restore</button>''','''      <button id="restoreBtn" style="margin-top:8px;width:100%">Restore</button>
 ''')
 rep('<!-- account -->','<div class="row" style="margin-top:10px"><span class="mute grow" id="acctName"></span><button id="logoutBtn" style="flex:none">Log out</button></div>\n    <details style="margin-top:10px"><summary class="mute" style="font-weight:800;cursor:pointer">🔒 Privacy &amp; security</summary>\n    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button id="pwChange" class="mini">Change password</button><button id="logoutAll" class="mini">Log out on all devices</button><button id="pinSet" class="mini">App lock PIN</button><button id="tfaBtn" class="mini">Two-step sign-in</button></div>\n    <p class="mute" style="font-size:13px;margin:8px 0 0">Your password is scrambled on your phone before it is sent, and only a salted hash is stored. Sessions are random keys you can revoke here. Bank links (if on) are encrypted and never reach the app.</p></details>\n    <button id="delAcct" class="mini" style="margin-top:10px;background:none;color:var(--mute);text-decoration:underline">Delete my account and data</button>')

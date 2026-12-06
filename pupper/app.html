@@ -52,9 +52,10 @@ body.pixel .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;he
 body.pixel .sun,body.pixel .moon{border-radius:0;clip-path:polygon(30% 0,70% 0,70% 10%,90% 10%,90% 30%,100% 30%,100% 70%,90% 70%,90% 90%,70% 90%,70% 100%,30% 100%,30% 90%,10% 90%,10% 70%,0 70%,0 30%,10% 30%,10% 10%,30% 10%)}
 body.pixel .cloud,body.pixel .cloud::before{border-radius:0}
 body.pixel .flake,body.pixel .drop{border-radius:0}
-body.pixel .ring,body.pixel .ring>div,body.pixel .cring,body.pixel .cring>div,body.pixel .breath{border-radius:12px}
+body.pixel .ring,body.pixel .ring>div,body.pixel .cring,body.pixel .cring>div,body.pixel .calmorb{border-radius:12px}
+body.pixel .calmstage{border-radius:6px;border:3px solid var(--ink);box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
 body.pixel .dec svg,body.pixel .item svg{shape-rendering:crispEdges}
-.sp-bird .mouth,.sp-bird .tongue,.sp-bird .yawn{display:none}.sp-raccoon .eh,.sp-raccoon .ec{stroke:#f4f2ee}
+.sp-bird .mouth,.sp-bird .tongue,.sp-bird .yawn,.sp-duck .mouth,.sp-duck .tongue,.sp-duck .yawn,.sp-frog .tongue{display:none}.sp-raccoon .eh,.sp-raccoon .ec{stroke:#f4f2ee}
 body.pixel .eh,body.pixel .ec,body.pixel .brow,body.pixel .mouth path,body.pixel .tongue path:first-child{stroke-width:7}
 body.pixel .pupbox svg,body.pixel .preview svg,body.pixel .item svg{image-rendering:pixelated}
 body.pixel .eo circle:not(.iris circle){transform-box:fill-box;transform-origin:center;transform:scale(1.3)}
@@ -327,6 +328,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
     <div class="ring" id="ring" style="--p:0"><div><span><b id="clock">5:00</b><br><span class="mute" id="fstate">pick a time</span></span></div></div>
     <div class="seg" id="durSeg"><button data-m="5" class="on">5 min</button><button data-m="15">15 min</button><button data-m="25">25 min</button></div>
     <div class="row"><button class="pri grow" id="fgo">Start</button><button id="fstop">Stop</button></div>
+    <label class="row" style="margin-top:12px;justify-content:center;gap:8px"><input type="checkbox" id="focusCalm" style="width:22px;height:22px;flex:none;accent-color:var(--coral)"><span>Soft ambience while I focus</span></label>
     <p class="mute" id="fdone" style="margin-top:10px"></p>
   </div>
 </section>
@@ -335,8 +337,27 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
 .moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
 .moods button{font-size:28px;padding:0;min-height:56px}.moods button.on{background:var(--gold)}
 .week{display:flex;gap:6px;justify-content:space-between;margin-top:10px}.week span{flex:1;text-align:center;font-size:12px;color:var(--mute)}.week span i{display:block;font-size:22px;font-style:normal}
-.breath{width:140px;height:140px;margin:16px auto;border-radius:50%;background:radial-gradient(#fff,var(--coral));display:grid;place-items:center;color:#3b2f26;font-weight:800;animation:breathe2 10s ease-in-out infinite}
-@keyframes breathe2{0%,100%{transform:scale(.7)}40%,50%{transform:scale(1)}}
+/* Relaxation corner: a breathing glow, drifting motes and a sleeping pet. */
+.calmstage{position:relative;height:212px;margin:12px 0 10px;border-radius:22px;overflow:hidden;isolation:isolate;--cs1:#a8c8e8;--cs2:#dfeee2;background:linear-gradient(180deg,color-mix(in srgb,var(--cs1) 60%,var(--card)),color-mix(in srgb,var(--cs2) 55%,var(--card)) 62%,color-mix(in srgb,var(--grass) 30%,var(--card)))}
+.calmstage[data-scene=ocean]{--cs1:#8fcede;--cs2:#d6f0ea}
+.calmstage[data-scene=forest]{--cs1:#b4d4ae;--cs2:#e4efd6}
+.calmstage[data-scene=music]{--cs1:#d3c0ea;--cs2:#f4e6f0}
+.calmrain{position:absolute;inset:-20% 0;z-index:1;opacity:0;pointer-events:none;background:repeating-linear-gradient(100deg,transparent 0 16px,rgba(255,255,255,.5) 16px 17px,transparent 17px 34px);background-size:240% 240%;transition:opacity .8s}
+.calmstage[data-scene=rain] .calmrain{opacity:.3;animation:calmRain 4.5s linear infinite}
+@keyframes calmRain{to{background-position:-40px 90px}}
+.calmground{position:absolute;left:-10%;right:-10%;bottom:-18%;height:52%;border-radius:50% 50% 0 0;background:color-mix(in srgb,var(--grass) 42%,transparent);filter:blur(2px);z-index:1;pointer-events:none}
+.calmpet{position:absolute;right:-6px;bottom:-10px;width:104px;height:104px;z-index:2;opacity:.92;pointer-events:none}
+.calmpet svg{width:100%;height:100%;overflow:visible}
+.calmorb{position:absolute;left:50%;top:44%;width:98px;height:98px;margin:-49px 0 0 -49px;z-index:3;border-radius:50%;display:grid;place-items:center;text-align:center;padding:0 12px;pointer-events:none;font-size:11px;line-height:1.2;font-weight:800;color:#3b2f26;background:radial-gradient(circle at 38% 32%,#fff 0 30%,rgba(255,255,255,.65) 45%,color-mix(in srgb,var(--coral) 60%,#fff));box-shadow:0 0 0 10px color-mix(in srgb,var(--card) 30%,transparent),0 0 40px 8px color-mix(in srgb,var(--coral) 35%,transparent);animation:calmBreath 10s ease-in-out infinite}
+.calmstage.calm-on .calmorb{box-shadow:0 0 0 12px color-mix(in srgb,var(--card) 26%,transparent),0 0 56px 14px color-mix(in srgb,var(--coral) 45%,transparent)}
+@keyframes calmBreath{0%,100%{transform:scale(.66)}40%,50%{transform:scale(1)}}
+.calmmote{position:absolute;z-index:4;color:#fff;opacity:.55;text-shadow:0 0 6px #fff;animation:calmFloat ease-in-out infinite alternate;pointer-events:none}
+@keyframes calmFloat{from{transform:translate3d(0,0,0);opacity:.25}to{transform:translate3d(14px,-38px,0);opacity:.8}}
+.calmbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:19;display:flex;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13px;font-weight:800;max-width:92vw}
+.calmbar[hidden]{display:none}
+.calmbar button{min-height:34px;padding:0 12px;border-radius:99px;font-size:13px}
+body.calm-playing .toast,body.calm-playing .offline{bottom:calc(150px + env(safe-area-inset-bottom))}
+body.calm-playing .undo{bottom:calc(204px + env(safe-area-inset-bottom))}
 </style>
 <style>
 .mrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.mrow:first-child{border-top:0}
@@ -537,10 +558,19 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
     <div class="seg" id="wUnit"><button data-unit="f">°F</button><button data-unit="c">°C</button></div>
   </div>
   <div class="card">
-    <h3 style="font-size:20px">Hard day corner</h3>
-    <p class="mute" style="margin:4px 0 0">Breathe with the circle: in as it grows, out as it shrinks.</p>
-    <div class="breath">breathe</div>
-    <p style="margin:0 0 8px">You don't have to earn rest. Feeling this way isn't a character flaw. It's a heavy day, and heavy days pass.</p>
+    <h3 style="font-size:20px">Relaxation corner</h3>
+    <p class="mute" style="margin:4px 0 0">Breathe with the glow: in as it grows, out as it fades. Pick a soft sound if you would like company.</p>
+    <div class="calmstage" id="calmStage" data-scene="rain">
+      <div class="calmrain" aria-hidden="true"></div>
+      <div class="calmground" aria-hidden="true"></div>
+      <div class="calmpet m-sleep" id="calmPet" aria-hidden="true"></div>
+      <div class="calmorb" aria-hidden="true"><span id="calmPhase">breathe in</span></div>
+    </div>
+    <div class="seg" id="calmScene"><button data-calm="rain" class="on">🌧 Rain</button><button data-calm="ocean">🌊 Ocean</button><button data-calm="forest">🌲 Forest</button><button data-calm="music">🎹 Music box</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri grow" id="calmPlay">Start</button><button id="calmStop">Stop</button></div>
+    <label class="row" style="margin-top:10px"><span class="grow">Volume</span><input type="range" id="calmVol" min="0" max="100" step="5" value="55" style="width:46%;flex:none;accent-color:var(--coral)"></label>
+    <p class="mute" id="calmNote" style="font-size:12px;margin:6px 0 0"></p>
+    <p style="margin:10px 0 8px">You don't have to earn rest. Feeling this way isn't a character flaw. It's a heavy day, and heavy days pass.</p>
     <p class="mute" style="margin:0">If you're thinking about hurting yourself, call or text <b>988</b> (Suicide &amp; Crisis Lifeline, US) any time: <a href="sms:988">text</a> · <a href="tel:988">call</a>. You can also reach out to someone you love. They'd want to know.</p>
   </div>
   <div class="card" id="settingsCard">
@@ -900,6 +930,7 @@ body.acc-anim.fx-shimmer :is(.pri,.chip.on,.seg button.on,.cd.sel,.tabs button.o
 <div class="game" id="game" hidden><div class="ghud"><span>🦴 <span id="gScore">0</span></span><span>⏱ <span id="gTime">30</span></span></div><div class="ghud2"><span id="gHearts"></span><span id="gCombo"></span></div><p class="ghelp">Drag, tap a side, or hold ◀ ▶ to move. Catch treats, dodge 🍫🧅🍇 — ⭐ adds time!</p><div id="gArea" style="position:absolute;inset:0;pointer-events:none"></div><div class="gpet m-happy" id="gPet"></div><button class="gbtn" id="gL" aria-label="Move left">◀</button><button class="gbtn r" id="gR" aria-label="Move right">▶</button>
 <div class="gdone" id="gDone" hidden><h2 style="font-size:24px">Time's up!</h2><p id="gDoneT"></p><button class="pri" id="gClose" style="width:100%">Yay!</button></div></div>
 <div class="game memgame" id="mem" hidden><div class="ghud"><span>🃏 <span id="mMoves">0</span> moves</span><span>💛 <span id="mPairs">0</span>/8</span></div><p class="ghelp">Flip two cards and match all eight treats.</p><div class="memgrid" id="memGrid"></div><div class="gdone" id="mDone" hidden><h2 style="font-size:24px">All matched!</h2><p id="mDoneT"></p><button class="pri" id="mClose" style="width:100%">Yay!</button></div><button class="gbtn" id="mQuit" style="left:auto;right:16px" aria-label="Close game">✕</button></div>
+<div class="calmbar" id="calmBar" hidden><span id="calmBarT">🌧 Rain on the window</span><button class="mini" id="calmBarX">Stop</button></div>
 <div class="undo" id="undo" hidden><span id="undoT"></span><button id="undoB">Undo</button></div>
 
 <script>
@@ -930,7 +961,8 @@ const BREEDS=[['golden','Golden Retriever',{fur:'#e3b06b',ear:'#c98b45',earStyle
  ['bernese','Bernese',{fur:'#2b2a2e',ear:'#2b2a2e',earStyle:'floppy',pattern:'blaze',tail:'fluffy',eye:'#6b4423',coat:'fluffy',belly:'#fbf8f2'}],
  ['mutt','Mixed / custom',null]];
 const SPECIES=[['dog','🐶 Dog'],['cat','🐱 Cat'],['bunny','🐰 Bunny'],['raccoon','🦝 Raccoon'],['redpanda','🔴 Red panda'],['fox','🦊 Fox'],['bird','🐦 Bird'],['hamster','🐹 Hamster'],['hedgehog','🦔 Hedgehog'],
- ['panda','🐼 Panda'],['koala','🐨 Koala'],['otter','🦦 Otter'],['deer','🦌 Deer'],['penguin','🐧 Penguin'],['owl','🦉 Owl'],['mouse','🐭 Mouse'],['sheep','🐑 Sheep'],['pig','🐷 Pig'],['capybara','🌿 Capybara'],['seal','🦭 Seal'],['dragon','🐲 Dragon']];
+ ['panda','🐼 Panda'],['koala','🐨 Koala'],['otter','🦦 Otter'],['deer','🦌 Deer'],['penguin','🐧 Penguin'],['owl','🦉 Owl'],['mouse','🐭 Mouse'],['sheep','🐑 Sheep'],['pig','🐷 Pig'],['capybara','🌿 Capybara'],['seal','🦭 Seal'],['dragon','🐲 Dragon'],
+ ['squirrel','🐿️ Squirrel'],['duck','🦆 Duck'],['frog','🐸 Frog'],['wolf','🐺 Wolf'],['sloth','🦥 Sloth'],['elephant','🐘 Elephant']];
 const CRITTERS={
  cat:[['tabby','Orange tabby',{fur:'#e8a15a',ear:'#c2702f',earStyle:'perky',tail:'long',pattern:'stripes',eye:'#6fa83c',coat:'short',belly:'#fbe3c4'}],['tux','Tuxedo',{fur:'#2e2c33',ear:'#2e2c33',earStyle:'perky',tail:'long',pattern:'blaze',eye:'#d4a72c',coat:'short',belly:'#fbf8f2'}],
   ['siamese','Siamese',{fur:'#f3e7d3',ear:'#6b4a3a',earStyle:'big',tail:'long',pattern:'mask',eye:'#4b8fd6',coat:'short',belly:'#fbf3e6'}],['calico','Calico',{fur:'#fbf3e6',ear:'#e08a3c',earStyle:'perky',tail:'long',pattern:'spots',eye:'#c98a1c',coat:'short',belly:'#ffffff'}],
@@ -940,8 +972,10 @@ const CRITTERS={
  bunny:[['whitebun','White bunny',{fur:'#fbf8f2',ear:'#fbf8f2',earStyle:'up',tail:'puff',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}],['brownbun','Brown bunny',{fur:'#a9784f',ear:'#a9784f',earStyle:'up',tail:'puff',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#e8d5bd'}],
   ['lop','Lop-eared',{fur:'#e9d6bb',ear:'#cfae86',earStyle:'lop',tail:'big',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#f6eadb'}],['dutch','Dutch',{fur:'#fbf8f2',ear:'#3a3436',earStyle:'up',tail:'puff',pattern:'mask',eye:'#3a2a22',coat:'short',belly:'#ffffff'}],
   ['lionhead','Lionhead',{fur:'#d9a874',ear:'#c08d58',earStyle:'short',tail:'big',pattern:'none',eye:'#3a2a22',coat:'teddy',belly:'#f3e2c9'}],['rex','Black Rex',{fur:'#3b3640',ear:'#3b3640',earStyle:'up',tail:'puff',pattern:'none',eye:'#6b4423',coat:'short',belly:'#4a4550'}]],
- raccoon:[['raccoon','Raccoon',{fur:'#9b9aa0',ear:'#4a4950',earStyle:'round',tail:'ringed',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#ece7df'}],['palecoon','Pale raccoon',{fur:'#c3bfb8',ear:'#6f6b66',earStyle:'pointy',tail:'ringed',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#f2eee8'}]],
- redpanda:[['redpanda','Red panda',{fur:'#c4521f',ear:'#7a3418',earStyle:'pointy',tail:'ringed',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#3a2620'}],['palepanda','Golden red panda',{fur:'#d98a3a',ear:'#8a4a1e',earStyle:'round',tail:'fluffy',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#4a3226'}]],
+ raccoon:[['raccoon','Raccoon',{fur:'#9b9aa0',ear:'#4a4950',earStyle:'round',tail:'ringed',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#ece7df'}],['palecoon','Pale raccoon',{fur:'#c3bfb8',ear:'#6f6b66',earStyle:'pointy',tail:'ringed',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#f2eee8'}],
+  ['browncoon','Brown raccoon',{fur:'#8a6a4a',ear:'#5e4630',earStyle:'round',tail:'fluffy',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#e8dcc8'}]],
+ redpanda:[['redpanda','Red panda',{fur:'#c4521f',ear:'#7a3418',earStyle:'pointy',tail:'ringed',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#3a2620'}],['palepanda','Golden red panda',{fur:'#d98a3a',ear:'#8a4a1e',earStyle:'round',tail:'fluffy',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#4a3226'}],
+  ['firepanda','Fire red panda',{fur:'#d4581e',ear:'#8a3a16',earStyle:'pointy',tail:'ringed',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#3a2620'}]],
  fox:[['redfox','Red fox',{fur:'#e07a32',ear:'#3a2a22',earStyle:'big',tail:'bushy',pattern:'none',eye:'#c98a1c',coat:'fluffy',belly:'#fffaf3'}],['arctic','Arctic fox',{fur:'#f4f4f2',ear:'#c8c8cc',earStyle:'fold',tail:'extra',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#ffffff'}],
   ['fennec','Fennec fox',{fur:'#ecd3a4',ear:'#d1a86c',earStyle:'tall',tail:'slim',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbf3e3'}],['silverfox','Silver fox',{fur:'#4a4850',ear:'#26242a',earStyle:'big',tail:'bushy',pattern:'none',eye:'#d4a72c',coat:'fluffy',belly:'#e9e7ea'}]],
  bird:[['bluebird','Bluebird',{fur:'#5b8fd8',ear:'#3d6fc2',earStyle:'none',tail:'fan',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#f2a064'}],['canary','Canary',{fur:'#f7d54a',ear:'#e2b62b',earStyle:'tuft',tail:'fan',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbe68a'}],
@@ -950,7 +984,8 @@ const CRITTERS={
   ['lovebird','Lovebird',{fur:'#7cc35a',ear:'#3f8f4f',earStyle:'none',tail:'short',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#ff9a6b'}]],
  hamster:[['goldenham','Golden hamster',{fur:'#e8b36f',ear:'#e8b36f',earStyle:'round',tail:'nub',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbefdc'}],['whiteham','White hamster',{fur:'#fbf6ee',ear:'#fbf6ee',earStyle:'round',tail:'nub',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}],
   ['dwarf','Dwarf gray',{fur:'#a8a39b',ear:'#a8a39b',earStyle:'tiny',tail:'none',pattern:'stripes',eye:'#3a2a22',coat:'short',belly:'#f3efe8'}],['teddyham','Teddy bear hamster',{fur:'#d9a46a',ear:'#d9a46a',earStyle:'big',tail:'none',pattern:'none',eye:'#3a2a22',coat:'long',belly:'#f6e6cf'}]],
- hedgehog:[['hedgehog','Hedgehog',{fur:'#f3e3c8',ear:'#6b5442',earStyle:'round',tail:'none',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbf3e5'}],['albinohog','Snowflake hedgehog',{fur:'#fbf6ee',ear:'#e9e0d4',earStyle:'tiny',tail:'none',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}]],
+ hedgehog:[['hedgehog','Hedgehog',{fur:'#f3e3c8',ear:'#6b5442',earStyle:'round',tail:'none',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#fbf3e5'}],['albinohog','Snowflake hedgehog',{fur:'#fbf6ee',ear:'#e9e0d4',earStyle:'tiny',tail:'none',pattern:'none',eye:'#c94a5a',coat:'short',belly:'#ffffff'}],
+  ['longeared','Long-eared hedgehog',{fur:'#e8d5b8',ear:'#8a7458',earStyle:'big',tail:'none',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#fbf3e5'}]],
  panda:[['giant','Giant panda',{fur:'#f7f4ef',ear:'#2b2a30',earStyle:'round',tail:'nub',pattern:'patch',eye:'#2b2320',coat:'fluffy',belly:'#fbf8f2'}],['qinling','Qinling panda',{fur:'#c9a98a',ear:'#5e4630',earStyle:'round',tail:'nub',pattern:'patch',eye:'#3a2a22',coat:'fluffy',belly:'#f3e6d4'}],
    ['snowpanda','Snow panda',{fur:'#ffffff',ear:'#b8bcc6',earStyle:'fluffy',tail:'nub',pattern:'none',eye:'#3d7bd9',coat:'fluffy',belly:'#ffffff'}],['toypanda','Toy panda',{fur:'#e6d8c6',ear:'#3a3436',earStyle:'round',tail:'nub',pattern:'patch',eye:'#3a2a22',coat:'teddy',belly:'#fbf8f2'}]],
   koala:[['koala','Koala',{fur:'#a8adb5',ear:'#f2f0ec',earStyle:'big',tail:'nub',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#f0eee9'}],['northern','Northern koala',{fur:'#c9cdd3',ear:'#fbf8f2',earStyle:'big',tail:'nub',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#fbf8f2'}],
@@ -974,9 +1009,21 @@ const CRITTERS={
   seal:[['harbor','Harbor seal',{fur:'#9aa4ad',ear:'#7d8790',earStyle:'none',tail:'flipper',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#e4e6ea'}],['grey','Grey seal',{fur:'#7d8790',ear:'#5e6870',earStyle:'tiny',tail:'flipper',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#c9d0d6'}],
    ['harp','Harp seal pup',{fur:'#fbf8f2',ear:'#e3dccf',earStyle:'none',tail:'wedge',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#ffffff'}],['leopardseal','Leopard seal',{fur:'#4a5560',ear:'#343d46',earStyle:'tiny',tail:'flipper',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#c9d0d6'}]],
   dragon:[['emerald','Emerald dragon',{fur:'#5bb36a',ear:'#2f7a44',earStyle:'horn',tail:'spike',pattern:'spots',eye:'#ffd43b',coat:'short',belly:'#e8f7c9'}],['ice','Ice dragon',{fur:'#9fd8ff',ear:'#6fb2e0',earStyle:'curved',tail:'long',pattern:'none',eye:'#2f5fd6',coat:'short',belly:'#eaf7ff'}],
-   ['red','Red dragon',{fur:'#d6403a',ear:'#9a2a26',earStyle:'horn',tail:'spike',pattern:'spots',eye:'#ffd43b',coat:'short',belly:'#ffd6a5'}],['night','Night dragon',{fur:'#4a3a6a',ear:'#2e2444',earStyle:'curved',tail:'curved',pattern:'spots',eye:'#ff8fb1',coat:'short',belly:'#c9b8ff'}]]
+   ['red','Red dragon',{fur:'#d6403a',ear:'#9a2a26',earStyle:'horn',tail:'spike',pattern:'spots',eye:'#ffd43b',coat:'short',belly:'#ffd6a5'}],['night','Night dragon',{fur:'#4a3a6a',ear:'#2e2444',earStyle:'curved',tail:'curved',pattern:'spots',eye:'#ff8fb1',coat:'short',belly:'#c9b8ff'}]],
+ squirrel:[['redsq','Red squirrel',{fur:'#c96a35',ear:'#a04a22',earStyle:'tufted',tail:'big',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#fbf0dd'}],['graysq','Grey squirrel',{fur:'#a8a8b0',ear:'#8a8a94',earStyle:'tufted',tail:'big',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#f2eee6'}],
+  ['foxsq','Fox squirrel',{fur:'#e0a05a',ear:'#c0803a',earStyle:'pointy',tail:'curled',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#fff3e0'}],['blacksq','Black squirrel',{fur:'#3a343a',ear:'#2a2428',earStyle:'tufted',tail:'big',pattern:'none',eye:'#c98a1c',coat:'fluffy',belly:'#4a444a'}]],
+ duck:[['mallard','Mallard',{fur:'#8a9a5b',ear:'#2f6b4a',earStyle:'none',tail:'fan',pattern:'blaze',eye:'#2b1d16',coat:'short',belly:'#efe6d2'}],['pekin','Pekin duck',{fur:'#f7f2e6',ear:'#e8dcc6',earStyle:'none',tail:'fan',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#ffffff'}],
+  ['woodduck','Wood duck',{fur:'#5e7f8a',ear:'#c2452f',earStyle:'tuft',tail:'pointy',pattern:'spots',eye:'#c94a5a',coat:'short',belly:'#f2e0c0'}],['callduck','Call duck',{fur:'#e8d3a9',ear:'#d9b98a',earStyle:'none',tail:'short',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#fff6e0'}]],
+ frog:[['treefrog','Green tree frog',{fur:'#7fbf5a',ear:'#5a9a3a',earStyle:'none',tail:'none',pattern:'none',eye:'#e0b23a',coat:'short',belly:'#eef2c4'}],['bullfrog','Bullfrog',{fur:'#6b8f4a',ear:'#4a6b32',earStyle:'none',tail:'none',pattern:'spots',eye:'#c98a1c',coat:'short',belly:'#e8e0b8'}],
+  ['redeye','Red-eyed tree frog',{fur:'#6fb84a',ear:'#3f8f3a',earStyle:'none',tail:'none',pattern:'spots',eye:'#d6403a',coat:'short',belly:'#f7d96b'}],['bluefrog','Blue poison frog',{fur:'#4f8fd6',ear:'#2f6fa8',earStyle:'none',tail:'none',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#bfe0ff'}]],
+ wolf:[['graywolf','Grey wolf',{fur:'#8a8f9a',ear:'#5e636e',earStyle:'pointy',tail:'bushy',pattern:'none',eye:'#c98a1c',coat:'fluffy',belly:'#e8e6e2'}],['arcticwolf','Arctic wolf',{fur:'#f2f2ee',ear:'#d9d9d4',earStyle:'pointy',tail:'plume',pattern:'none',eye:'#3d7bd9',coat:'fluffy',belly:'#ffffff'}],
+  ['redwolf','Red wolf',{fur:'#b5714a',ear:'#8a4f2e',earStyle:'pointy',tail:'bushy',pattern:'none',eye:'#c98a1c',coat:'short',belly:'#f2e0cc'}],['blackwolf','Black wolf',{fur:'#34323a',ear:'#24222a',earStyle:'big',tail:'bushy',pattern:'none',eye:'#e0b23a',coat:'fluffy',belly:'#45424a'}]],
+ sloth:[['brownsloth','Brown-throated sloth',{fur:'#a89274',ear:'#8a7458',earStyle:'round',tail:'nub',pattern:'none',eye:'#2b1d16',coat:'teddy',belly:'#d9c8a8'}],['palesloth','Pale-throated sloth',{fur:'#c9b89a',ear:'#a89678',earStyle:'round',tail:'nub',pattern:'none',eye:'#3a2a22',coat:'fluffy',belly:'#efe2cc'}],
+  ['manedsloth','Maned sloth',{fur:'#8a7458',ear:'#6b5840',earStyle:'tiny',tail:'none',pattern:'none',eye:'#2b1d16',coat:'long',belly:'#c9b89a'}]],
+ elephant:[['african','African elephant',{fur:'#9a9aa4',ear:'#7d7d88',earStyle:'big',tail:'thin',pattern:'none',eye:'#2b1d16',coat:'short',belly:'#c9c9d0'}],['asian','Asian elephant',{fur:'#a8a49a',ear:'#8a867c',earStyle:'round',tail:'thin',pattern:'spots',eye:'#2b1d16',coat:'short',belly:'#d9d5ca'}],
+  ['babyele','Baby elephant',{fur:'#b8b4c0',ear:'#9a96a4',earStyle:'big',tail:'short',pattern:'none',eye:'#2b1d16',coat:'fluffy',belly:'#e0dce6'}],['whiteele','Pale elephant',{fur:'#e0dcd4',ear:'#c9c4ba',earStyle:'big',tail:'thin',pattern:'none',eye:'#3a2a22',coat:'short',belly:'#f7f4ec'}]]
 };
-const PETWORD={dog:'puppy',cat:'kitty',bunny:'bunny',raccoon:'raccoon',redpanda:'red panda',bird:'birdie',fox:'fox',hamster:'hamster',hedgehog:'hedgie',panda:'panda',koala:'koala',otter:'otter',deer:'deer',penguin:'penguin',owl:'owl',mouse:'mouse',sheep:'sheep',pig:'pig',capybara:'capybara',seal:'seal',dragon:'dragon'};
+const PETWORD={dog:'puppy',cat:'kitty',bunny:'bunny',raccoon:'raccoon',redpanda:'red panda',bird:'birdie',fox:'fox',hamster:'hamster',hedgehog:'hedgie',panda:'panda',koala:'koala',otter:'otter',deer:'deer',penguin:'penguin',owl:'owl',mouse:'mouse',sheep:'sheep',pig:'pig',capybara:'capybara',seal:'seal',dragon:'dragon',squirrel:'squirrel',duck:'duckling',frog:'froggy',wolf:'wolf pup',sloth:'sloth',elephant:'elephant'};
 function earsFor(sp,st){
  if(sp==='cat')return'<g class="earL"><path d="M58 70 L64 34 L90 54Z" fill="var(--ear)"/><path d="M64 62 L66 44 L80 54Z" fill="#ffb3c1"/></g><g class="earR"><path d="M142 70 L136 34 L110 54Z" fill="var(--ear)"/><path d="M136 62 L134 44 L120 54Z" fill="#ffb3c1"/></g>';
  if(sp==='bunny')return st==='floppy'?'<g class="earL"><ellipse cx="54" cy="104" rx="13" ry="34" fill="var(--ear)" transform="rotate(12 54 72)"/></g><g class="earR"><ellipse cx="146" cy="104" rx="13" ry="34" fill="var(--ear)" transform="rotate(-12 146 72)"/></g>'
@@ -1178,8 +1225,8 @@ const fresh=()=>({ts:0,name:'',bones:10,
   theme:{id:'earth',style:'detail',accent:'',font:'pixel',round:16,scheme:'auto',bg:'auto',sound:'on',fx:'off',voice:'chatty'},
   tasks:[{id:uid(),t:'Drink a glass of water',s:1,done:false,steps:[]},{id:uid(),t:'Put 5 things back where they go',s:1,done:false,steps:[]},{id:uid(),t:'Answer that one text',s:2,done:false,steps:[]}],
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},toys:{day:'',n:0},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
-  habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],me:{acc:{}},money:{bills:[],owed:[],spent:[],budget:0}});
-function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=(Array.isArray(s.streaks)?s.streaks:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({days:{}},p));s.me=Object.assign({acc:{}},s.me);s.toys=Object.assign({day:'',n:0},s.toys);s.toys.n=Math.max(0,Math.min(TOY_CAP,Math.floor(+s.toys.n||0)));if(typeof s.toys.day!=='string')s.toys.day='';s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);
+  habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],me:{acc:{}},calm:{scene:'rain',vol:55,focus:false},money:{bills:[],owed:[],spent:[],budget:0}});
+function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.calm=Object.assign({scene:'rain',vol:55,focus:false},s.calm);if(!['rain','ocean','forest','music'].includes(s.calm.scene))s.calm.scene='rain';s.calm.vol=Math.min(100,Math.max(0,Math.round(+s.calm.vol||0)));s.calm.focus=!!s.calm.focus;s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=(Array.isArray(s.streaks)?s.streaks:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({days:{}},p));s.me=Object.assign({acc:{}},s.me);s.toys=Object.assign({day:'',n:0},s.toys);s.toys.n=Math.max(0,Math.min(TOY_CAP,Math.floor(+s.toys.n||0)));if(typeof s.toys.day!=='string')s.toys.day='';s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);
  const isD=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&day(new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10)))===x,isT=x=>typeof x==='string'&&/^\d{2}:\d{2}$/.test(x),back=x=>{const d=new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));d.setDate(d.getDate()-1);return day(d)};
  s.events=(Array.isArray(s.events)?s.events:[]).filter(e=>e&&typeof e==='object'&&isD(e.date)).map(e=>Object.assign({},e,{id:String(e.id||uid()),t:String(e.t||'Reminder').slice(0,140),time:isT(e.time)?e.time:'',kind:['appt','remind','alarm'].includes(e.kind)?e.kind:'remind',before:Number.isFinite(+e.before)&&+e.before>=0?Math.min(10080,Math.floor(+e.before)):-1,rep:['none','daily','weekly','monthly'].includes(e.rep)?e.rep:'none'}));
  s.meds=(Array.isArray(s.meds)?s.meds:[]).filter(m=>m&&typeof m==='object'&&m.name).map(m=>Object.assign({},m,{id:String(m.id||uid()),name:String(m.name).slice(0,40),dose:String(m.dose||'').slice(0,30),times:(Array.isArray(m.times)?m.times:[]).filter(isT).slice(0,6),log:(Array.isArray(m.log)?m.log:[]).filter(n=>typeof n==='number'),left:m.left==null||m.left===''?null:Math.max(0,Math.floor(+m.left||0))}));
@@ -1339,7 +1386,11 @@ const CALL={
  roar:(v=1,d=0)=>{osc(160,70,.6,'sawtooth',.05*v,d,{vib:12,depth:.05});nz(.4,.03*v,d,400,.5)},
  coo:(v=1,d=0)=>osc(520,380,.35,'sine',.04*v,d,{vib:9,depth:.02}),
  chatter:(v=1,d=0)=>{for(let i=0;i<5;i++)nz(.04,.025*v,d+i*.06,2200,1.1)},
- munch:(v=1,d=0)=>{nz(.05,.05*v,d,2200,1);nz(.05,.04*v,d+.09,1700,1);nz(.04,.03*v,d+.17,2000,1)}
+ munch:(v=1,d=0)=>{nz(.05,.05*v,d,2200,1);nz(.05,.04*v,d+.09,1700,1);nz(.04,.03*v,d+.17,2000,1)},
+ quack:(v=1,d=0)=>{osc(430,300,.12,'sawtooth',.05*v,d,{vib:18,depth:.03});osc(400,280,.14,'sawtooth',.045*v,d+.16)},
+ croak:(v=1,d=0)=>{osc(150,105,.16,'square',.04*v,d,{vib:24,depth:.03});osc(140,100,.18,'square',.035*v,d+.2);nz(.1,.02*v,d+.02,600,.7)},
+ howl:(v=1,d=0)=>{osc(330,560,.55,'sine',.05*v,d,{vib:5,depth:.02});osc(560,420,.8,'sine',.045*v,d+.55)},
+ trumpet:(v=1,d=0)=>{osc(280,620,.35,'sawtooth',.045*v,d,{vib:16,depth:.05});osc(620,380,.3,'sawtooth',.04*v,d+.36);nz(.18,.02*v,d,900,.8)}
 };
 const VOICE={
  dog:{hi:'bark',happy:'bark',play:'yip',soft:'whine',sleep:'whine'},
@@ -1362,7 +1413,13 @@ const VOICE={
  pig:{hi:'oink',happy:'grunt',play:'oink',soft:'purr',sleep:'huff'},
  capybara:{hi:'purr',happy:'purr',play:'squeak',soft:'purr',sleep:'purr'},
  seal:{hi:'bark',happy:'honk',play:'bark',soft:'huff',sleep:'huff'},
- dragon:{hi:'growl',happy:'roar',play:'roar',soft:'purr',sleep:'huff'}
+ dragon:{hi:'growl',happy:'roar',play:'roar',soft:'purr',sleep:'huff'},
+ squirrel:{hi:'chatter',happy:'chirp',play:'chatter',soft:'squeak',sleep:'squeak'},
+ duck:{hi:'quack',happy:'quack',play:'quack',soft:'coo',sleep:'coo'},
+ frog:{hi:'croak',happy:'croak',play:'croak',soft:'croak',sleep:'huff'},
+ wolf:{hi:'howl',happy:'howl',play:'yip',soft:'whine',sleep:'huff'},
+ sloth:{hi:'coo',happy:'coo',play:'whistle',soft:'coo',sleep:'huff'},
+ elephant:{hi:'trumpet',happy:'trumpet',play:'trumpet',soft:'purr',sleep:'huff'}
 };
 let voiceAt=0;
 // kind: hi, happy, play, soft, eat, sleep. force skips the throttle (used by the test button).
@@ -1461,18 +1518,22 @@ function bodyCoat(c){if(c==='curly')return'<g fill="none" stroke="rgba(0,0,0,.08
 // ===== Pet renderer v2: every option works for every animal =====
 const EARS={dog:[['floppy','Floppy'],['perky','Perky'],['fold','Folded'],['rose','Rose']],cat:[['perky','Pointed'],['fold','Scottish fold'],['tufted','Lynx tufts'],['big','Big']],
  bunny:[['up','Upright'],['lop','Lop'],['mixed','One up, one down'],['short','Short']],raccoon:[['round','Round'],['pointy','Pointy']],redpanda:[['round','Round'],['pointy','Pointy']],
- bird:[['crest','Crest'],['tuft','Tuft'],['crown','Crown'],['none','Smooth']],fox:[['big','Big'],['tall','Tall'],['fold','Soft']],hamster:[['round','Round'],['tiny','Tiny'],['big','Big']],hedgehog:[['round','Round'],['tiny','Tiny']],panda:[['round','Round'],['fluffy','Fluffy'],['tiny','Tiny']],koala:[['big','Big fluffy'],['round','Round'],['tufted','Tufted']],
+ bird:[['crest','Crest'],['tuft','Tuft'],['crown','Crown'],['none','Smooth']],fox:[['big','Big'],['tall','Tall'],['fold','Soft']],hamster:[['round','Round'],['tiny','Tiny'],['big','Big']],hedgehog:[['round','Round'],['tiny','Tiny'],['big','Big']],panda:[['round','Round'],['fluffy','Fluffy'],['tiny','Tiny']],koala:[['big','Big fluffy'],['round','Round'],['tufted','Tufted']],
  otter:[['round','Round'],['tiny','Tiny'],['perky','Perky']],deer:[['antler','Antlers'],['antlerbig','Big antlers'],['small','Small'],['fold','Folded']],
  penguin:[['none','None'],['tuft','Tuft']],owl:[['tuft','Ear tufts'],['horns','Horns'],['none','Smooth']],mouse:[['big','Big round'],['round','Round'],['tiny','Tiny']],
  sheep:[['floppy','Floppy'],['round','Round'],['perky','Perky']],pig:[['floppy','Floppy'],['perky','Perky'],['tiny','Tiny']],capybara:[['tiny','Tiny'],['round','Round']],
- seal:[['none','None'],['tiny','Tiny']],dragon:[['horn','Horns'],['curved','Curved horns'],['fin','Ear fins']]};
+ seal:[['none','None'],['tiny','Tiny']],dragon:[['horn','Horns'],['curved','Curved horns'],['fin','Ear fins']],
+ squirrel:[['tufted','Tufted'],['pointy','Pointy'],['round','Round']],duck:[['none','Smooth'],['tuft','Tuft']],frog:[['none','Smooth'],['tiny','Tiny']],
+ wolf:[['pointy','Pointy'],['big','Big'],['fold','Folded']],sloth:[['round','Round'],['tiny','Tiny']],elephant:[['big','Big fans'],['round','Round'],['small','Small']]};
 const TAILS={dog:[['curly','Curly'],['plume','Plume'],['fluffy','Fluffy'],['straight','Straight'],['stubby','Stubby']],cat:[['long','Long'],['fluffy','Fluffy'],['curled','Curled'],['bob','Bobtail']],
  bunny:[['puff','Cotton puff'],['big','Big puff']],raccoon:[['ringed','Ringed'],['fluffy','Extra fluffy']],redpanda:[['ringed','Ringed'],['fluffy','Extra fluffy']],
  bird:[['fan','Fan'],['long','Long'],['short','Short']],fox:[['bushy','Bushy'],['extra','Extra bushy'],['slim','Slim']],hamster:[['nub','Tiny nub'],['none','Hidden']],hedgehog:[['nub','Tiny nub'],['none','Hidden']],panda:[['nub','Nub'],['round','Round puff']],koala:[['nub','Nub'],['bob','Bob']],
  otter:[['thick','Thick'],['long','Long'],['slim','Slim']],deer:[['puff','White puff'],['short','Short']],penguin:[['wedge','Wedge'],['fan','Fan']],
  owl:[['fan','Fan'],['short','Short'],['long','Long']],mouse:[['thin','Thin'],['long','Long'],['curly','Curly']],sheep:[['puff','Puff'],['nub','Nub']],
  pig:[['curly','Curly'],['straight','Straight'],['nub','Nub']],capybara:[['nub','Nub']],seal:[['flipper','Flippers'],['wedge','Wedge']],
- dragon:[['spike','Spiked'],['long','Long'],['curved','Curved']]};
+ dragon:[['spike','Spiked'],['long','Long'],['curved','Curved']],
+ squirrel:[['big','Big & bushy'],['curled','Curled'],['slim','Slim']],duck:[['fan','Fan'],['short','Short'],['pointy','Pointed']],frog:[['none','Hidden']],
+ wolf:[['bushy','Bushy'],['plume','Plume'],['droop','Droopy']],sloth:[['nub','Nub'],['none','Hidden']],elephant:[['thin','Thin tuft'],['short','Short'],['none','Hidden']]};
 function normLook(L){let sp=L.species||'dog';if(!EARS[sp]){L.species=sp='dog'}if(!TAILS[sp])sp='dog';if(!EARS[sp].some(e=>e[0]===L.earStyle))L.earStyle=(sp==='bunny'&&{perky:'up',floppy:'lop'}[L.earStyle])||EARS[sp][0][0];
  if(!TAILS[sp].some(t=>t[0]===L.tail))L.tail=TAILS[sp][0][0];if(!L.belly)L.belly=(sp==='raccoon'||sp==='redpanda')?'#ece7df':'#fff1de';return L}
 const SH='rgba(40,22,12,.14)',HI='rgba(255,255,255,.24)',LN='rgba(40,25,15,.3)',INK='#2e1f17';
@@ -1505,6 +1566,12 @@ function earParts(sp,st,wear){let b='',f='';const L=(x,front)=>{const g=`<g clas
  else if(sp==='capybara'){L(`<circle cx="64" cy="52" r="7" fill="var(--ear)"/><circle cx="64" cy="53" r="3.5" fill="#8a5a4a"/>`)}
  else if(sp==='seal'){if(st==='tiny')L(`<circle cx="66" cy="54" r="4" fill="var(--ear)"/>`)}
  else if(sp==='dragon'){if(st==='fin')L(`<path d="M60 62 Q44 40 56 24 Q66 40 76 48Z" fill="var(--ear)" opacity=".85"/>`);else L(`<path d="M78 54 C${st==='curved'?62:70} 34 ${st==='curved'?56:64} 22 ${st==='curved'?64:72} 10" stroke="#f2e6c8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M78 54 C${st==='curved'?62:70} 34 ${st==='curved'?56:64} 22 ${st==='curved'?64:72} 10" stroke="#c9b98a" stroke-width="2" fill="none"/>`)}
+ else if(sp==='squirrel'){const t=st==='tufted',r=st==='round';L(r?`<circle cx="60" cy="58" r="15" fill="var(--fur)"/><circle cx="60" cy="59" r="9" fill="#f2b3b8"/>`:t?`<path d="M54 76 L56 26 L92 54Z" fill="var(--fur)"/><path d="M56 26 L54 12 M56 26 L66 15" stroke="var(--ear)" stroke-width="4" stroke-linecap="round"/><path d="M61 64 L63 42 L82 54Z" fill="#f2b3b8"/>`:`<path d="M54 74 L60 34 L92 54Z" fill="var(--fur)"/><path d="M61 62 L63 46 L80 54Z" fill="#f2b3b8"/>`)}
+ else if(sp==='duck'){if(st==='tuft')b+='<path d="M94 52 q-6 -16 2 -20 q2 8 6 4 q4 6 0 15Z" fill="var(--ear)"/>'}
+ else if(sp==='frog'){if(st==='tiny')L(`<circle cx="62" cy="68" r="6" fill="var(--ear)"/>`)}
+ else if(sp==='wolf'){const big=st==='big';L(st==='fold'?`<path d="M56 72 Q56 42 72 36 Q86 46 90 58Z" fill="var(--fur)"/><path d="M62 64 Q64 48 72 44 Q82 52 84 60Z" fill="#f2b3b8"/>`:`<path d="M52 78 L${big?54:56} ${big?12:22} L94 54Z" fill="var(--fur)"/><path d="M${big?55:57} ${big?20:30} L${big?56:58} ${big?34:40} L${big?72:70} ${big?26:34}Z" fill="var(--ear)"/><path d="M62 66 L64 ${big?40:46} L82 54Z" fill="#f2b3b8"/>`)}
+ else if(sp==='sloth'){const tiny=st==='tiny';L(`<circle cx="${tiny?58:54}" cy="74" r="${tiny?7:12}" fill="var(--fur)"/><circle cx="${tiny?58:54}" cy="75" r="${tiny?3:6}" fill="var(--ear)"/>`)}
+ else if(sp==='elephant'){const s=st==='small'?0:st==='round'?1:2;L(s===0?`<path d="M64 80 Q40 66 44 100 Q48 120 66 112Z" fill="var(--ear)"/>`:s===1?`<path d="M64 78 Q34 64 38 100 Q42 126 66 114Z" fill="var(--ear)"/>`:`<path d="M66 78 Q18 54 24 106 Q30 140 68 118Z" fill="var(--ear)"/><path d="M60 88 Q40 80 44 104" stroke="var(--fur)" stroke-width="3" fill="none" opacity=".5"/>`)}
  return [b,f]}
 function tailPart(sp,st,P){const s=(d,w,c='var(--fur)')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
  if(sp==='dog'){if(st==='plume')return`<g class="tail">${s('M146 154 q34 -6 30 -44',18)}${s('M150 150 q28 -6 26 -38',3,LN)}<path d="M168 128 l10 -4 M170 118 l10 -2 M172 140 l9 -6" stroke="var(--fur)" stroke-width="5" stroke-linecap="round"/></g>`;
@@ -1529,6 +1596,12 @@ function tailPart(sp,st,P){const s=(d,w,c='var(--fur)')=>`<path d="${d}" stroke=
  if(sp==='capybara')return`<circle class="tail" cx="150" cy="172" r="5" fill="var(--fur)"/>`;
  if(sp==='seal')return`<g class="tail"><path d="M146 170 L178 178 L152 190Z" fill="var(--ear)"/></g>`;
  if(sp==='dragon')return`<g class="tail">${s(st==='curved'?'M146 158 q40 6 34 -38':'M146 158 q40 -4 34 -42',14)}<path d="M168 128 l12 -8 l-2 12Z" fill="#f2e6c8"/></g>`;
+ if(sp==='squirrel'){const w=st==='slim'?14:st==='curled'?22:26;return`<g class="tail">${s(st==='curled'?'M146 164 q40 4 26 -34 q-8 -20 -22 -10':'M146 158 q46 -2 34 -44 q-8 -26 -28 -16',w)}${s(st==='curled'?'M150 160 q32 4 22 -28':'M150 154 q38 -2 28 -38',3,LN)}<ellipse cx="176" cy="${st==='curled'?110:104}" rx="${w*.5}" ry="${w*.62}" fill="var(--fur)"/></g>`}
+ if(sp==='duck'){const n=st==='short'?[[150,176,7,12,54]]:st==='pointy'?[[154,176,7,20,28],[146,180,6,16,60]]:[[152,174,8,20,48],[146,180,7,18,70],[156,170,7,18,30]];return`<g class="tail">${n.map(([x,y,rx,ry,a])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--fur)" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>`}
+ if(sp==='wolf'){const w=st==='plume'?26:st==='droop'?18:23;return`<g class="tail">${s(st==='droop'?'M146 158 q30 8 30 30 q0 8 -10 6':'M146 158 q40 -6 32 -44',w)}<circle cx="${st==='droop'?166:178}" cy="${st==='droop'?192:112}" r="${w/2}" fill="var(--belly)"/></g>`}
+ if(sp==='sloth'){if(st==='none')return'';return`<circle class="tail" cx="150" cy="172" r="7" fill="var(--fur)"/>`}
+ if(sp==='elephant'){if(st==='none')return'';return`<g class="tail">${s(st==='short'?'M148 166 q12 2 8 12':'M148 166 q16 4 12 20',5)}<circle cx="${st==='short'?156:160}" cy="${st==='short'?178:188}" r="4" fill="var(--ear)"/></g>`}
+ if(sp==='frog')return'';
  if(st==='nub')return`<circle class="tail" cx="150" cy="172" r="5" fill="var(--fur)"/>`;return''}
 function furTex(C,sp){const t=(d,c=LN,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
  if(C==='fluffy')return{head:`<path d="M52 98 l-9 3 l8 4 l-7 6 l9 0Z M148 98 l9 3 l-8 4 l7 6 l-9 0Z" fill="var(--fur)"/><path d="M86 50 q4 -12 10 -5 q4 -10 8 0 q6 -7 8 5Z" fill="var(--fur)"/>`,body:`<path d="M50 150 l-8 4 l7 4 l-6 6 l8 1Z M150 150 l8 4 l-7 4 l6 6 l-8 1Z" fill="var(--fur)"/><path d="M80 128 l5 9 l5 -9 l5 9 l5 -9 l5 9 l5 -9 l5 9 l5 -9" fill="var(--belly)"/>`};
@@ -1537,9 +1610,11 @@ function furTex(C,sp){const t=(d,c=LN,w=2)=>`<path d="${d}" stroke="${c}" stroke
  if(C==='teddy')return{back:`<circle cx="100" cy="94" r="55" fill="var(--fur)"/>`,head:t('M64 76 l-3 2 M60 90 l-4 1 M136 76 l3 2 M140 90 l4 1'),body:t('M62 146 l-3 3 M138 146 l3 3')};
  return{head:t('M58 96 l-5 2 M60 104 l-5 3 M142 96 l5 2 M140 104 l5 3 M90 54 l2 4 M110 54 l-2 4'),body:t('M60 150 l-4 3 M140 150 l4 3 M92 136 l2 3 M108 136 l-2 3')}}
 function petPaws(sp,P){const pawC=P==='socks'||['raccoon','redpanda'].includes(sp)?'var(--ear)':sp==='fox'?'#3a2a22':'var(--fur)';
- if(sp==='bird')return`<path d="M88 182 v8 M112 182 v8" stroke="#e08a3a" stroke-width="3"/><g class="pawR"><path d="M112 190 l-6 6 M112 190 v8 M112 190 l6 6" stroke="#e08a3a" stroke-width="3" stroke-linecap="round"/></g><path d="M88 190 l-6 6 M88 190 v8 M88 190 l6 6" stroke="#e08a3a" stroke-width="3" stroke-linecap="round"/>`;
+ if(sp==='bird'||sp==='duck')return`<path d="M88 182 v8 M112 182 v8" stroke="#e08a3a" stroke-width="3"/><g class="pawR"><path d="M112 190 l-6 6 M112 190 v8 M112 190 l6 6" stroke="#e08a3a" stroke-width="3" stroke-linecap="round"/></g><path d="M88 190 l-6 6 M88 190 v8 M88 190 l6 6" stroke="#e08a3a" stroke-width="3" stroke-linecap="round"/>`;
  if(sp==='penguin'||sp==='seal')return`${MIR('<path d="M54 146 q-10 18 2 28" stroke="var(--fur)" stroke-width="11" fill="none" stroke-linecap="round"/>')}<path d="M54 146 q-10 18 2 28" stroke="var(--fur)" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="76" cy="186" rx="17" ry="8" fill="var(--ear)"/><ellipse cx="124" cy="186" rx="17" ry="8" fill="var(--ear)"/>`;
  if(sp==='hamster'||sp==='hedgehog')return`<ellipse cx="86" cy="134" rx="7" ry="5" fill="#f2b3b8"/><g class="pawR"><ellipse cx="114" cy="134" rx="7" ry="5" fill="#f2b3b8"/></g><ellipse cx="74" cy="188" rx="11" ry="6" fill="#f2b3b8"/><ellipse cx="126" cy="188" rx="11" ry="6" fill="#f2b3b8"/>`;
+ if(sp==='frog')return`<ellipse cx="74" cy="188" rx="18" ry="7" fill="var(--belly)"/><ellipse cx="126" cy="188" rx="18" ry="7" fill="var(--belly)"/><path d="M66 188 h16 M72 184 l2 8 M80 184 l2 8 M118 188 h16 M116 184 l2 8 M124 184 l2 8" stroke="rgba(40,25,15,.3)" stroke-width="1.6" stroke-linecap="round"/>`;
+ if(sp==='sloth'){const arm=`<path d="M72 144 C68 164 68 178 70 186 L88 186 C90 174 90 158 88 144Z" fill="var(--fur)"/><path d="M84 150 C86 162 86 174 85 184" stroke="${SH}" stroke-width="3" fill="none"/><path d="M68 186 l-4 9 M74 186 l-2 10 M80 186 l0 10 M86 186 l3 8" stroke="#f2e6cf" stroke-width="3" stroke-linecap="round"/>`;return arm+MIR(arm)}
  const leg=`<path d="M72 144 C68 164 68 178 70 186 L88 186 C90 174 90 158 88 144Z" fill="var(--fur)"/><path d="M84 150 C86 162 86 174 85 184" stroke="${SH}" stroke-width="3" fill="none"/>`;
  const low=pawC!=='var(--fur)'?`<path d="M69 168 L70 186 L88 186 L89 168Z" fill="${pawC}"/>`:'';const foot=`<ellipse cx="79" cy="187" rx="12" ry="7" fill="${pawC}"/><path d="M74 185 v4 M79 185 v5 M84 185 v4" stroke="${LN}" stroke-width="1.8" stroke-linecap="round"/>`;
  const big=sp==='bunny'?`<ellipse cx="56" cy="190" rx="20" ry="7" fill="var(--fur)"/>`+MIR(`<ellipse cx="56" cy="190" rx="20" ry="7" fill="var(--fur)"/>`):'';
@@ -1554,11 +1629,16 @@ function headShape(sp){if(sp==='panda')return'<circle cx="100" cy="92" r="48" fi
  if(sp==='fox')return'<path d="M52 92 Q54 50 100 46 Q146 50 148 92 Q142 120 100 134 Q58 120 52 92Z" fill="var(--fur)"/>';
  if(sp==='cat'||sp==='raccoon'||sp==='redpanda')return'<ellipse cx="100" cy="94" rx="49" ry="43" fill="var(--fur)"/>'+(sp!=='cat'?'<path d="M52 100 l-8 6 l9 2 l-5 7 l10 -2Z M148 100 l8 6 l-9 2 l5 7 l-10 -2Z" fill="var(--fur)"/>':'');
  if(sp==='hamster')return'<ellipse cx="100" cy="98" rx="52" ry="44" fill="var(--fur)"/>';if(sp==='bird')return'<circle cx="100" cy="88" r="42" fill="var(--fur)"/>';
- if(sp==='hedgehog')return'<ellipse cx="100" cy="102" rx="40" ry="36" fill="var(--fur)"/>';return'<circle cx="100" cy="92" r="46" fill="var(--fur)"/>'}
+ if(sp==='hedgehog')return'<ellipse cx="100" cy="102" rx="40" ry="36" fill="var(--fur)"/>';
+ if(sp==='frog')return'<ellipse cx="100" cy="98" rx="54" ry="41" fill="var(--fur)"/>';
+ if(sp==='elephant')return'<circle cx="100" cy="94" r="50" fill="var(--fur)"/>';
+ if(sp==='sloth')return'<circle cx="100" cy="96" r="48" fill="var(--fur)"/>';
+ if(sp==='squirrel'||sp==='wolf')return(sp==='wolf'?'<circle cx="100" cy="92" r="46" fill="var(--fur)"/><path d="M54 96 l-10 8 l10 5 l-7 7 l12 2 M146 96 l10 8 l-10 5 l7 7 l-12 2Z" fill="var(--fur)"/>':'<circle cx="100" cy="92" r="44" fill="var(--fur)"/>');
+ return'<circle cx="100" cy="92" r="46" fill="var(--fur)"/>'}
 function spines(){let d='';for(let i=0;i<=22;i++){const a=Math.PI*(1.05+i*0.9/22),r1=58,r2=74,cx=100,cy=118,x1=cx+Math.cos(a)*r1,y1=cy+Math.sin(a)*r1*.95,x2=cx+Math.cos(a+.07)*r2,y2=cy+Math.sin(a+.07)*r2*.95,x3=cx+Math.cos(a+.14)*r1,y3=cy+Math.sin(a+.14)*r1*.95;d+=`M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)}Z `}
  return`<ellipse cx="100" cy="128" rx="62" ry="58" fill="var(--ear)"/><path d="${d}" fill="var(--ear)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>`}
 function muzzleFace(sp,P){const mz=P==='muzzle'?'var(--ear)':'var(--belly)';
- if(sp==='bird'||sp==='penguin')return'';
+ if(sp==='bird'||sp==='penguin'||sp==='duck')return'';
  if(sp==='panda')return`<ellipse cx="100" cy="112" rx="21" ry="15" fill="#fbf8f2"/><path d="M92 106 q8 4 16 0" stroke="${SH}" stroke-width="2" fill="none"/>`;
  if(sp==='pig')return`<ellipse cx="100" cy="110" rx="17" ry="13" fill="var(--ear)" opacity=".45"/>`;
  if(sp==='dragon')return`<ellipse cx="100" cy="112" rx="23" ry="15" fill="var(--belly)"/><path d="M86 100 q14 6 28 0" stroke="var(--ear)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
@@ -1568,21 +1648,29 @@ function muzzleFace(sp,P){const mz=P==='muzzle'?'var(--ear)':'var(--belly)';
  if(sp==='redpanda')return'<path d="M64 74 q16 -8 28 2 M108 76 q12 -10 28 -2" stroke="#fffaf3" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="112" rx="20" ry="14" fill="#fffaf3"/><path d="M80 96 q-2 14 -12 22 M120 96 q2 14 12 22" stroke="#7a3418" stroke-width="5" fill="none" stroke-linecap="round"/>';
  if(sp==='hamster')return`<circle cx="68" cy="112" r="16" fill="var(--belly)"/><circle cx="132" cy="112" r="16" fill="var(--belly)"/><ellipse cx="94" cy="111" rx="8" ry="6" fill="var(--belly)"/><ellipse cx="106" cy="111" rx="8" ry="6" fill="var(--belly)"/>`;
  if(sp==='hedgehog')return'<ellipse cx="100" cy="112" rx="16" ry="12" fill="var(--belly)"/>';
+ if(sp==='squirrel')return`<ellipse cx="100" cy="110" rx="23" ry="16" fill="var(--belly)"/><path d="M78 112 q22 12 44 0" stroke="${SH}" stroke-width="2.5" fill="none"/>`;
+ if(sp==='wolf')return`<path d="M74 108 Q100 132 126 108 Q128 124 100 130 Q72 124 74 108Z" fill="var(--belly)"/><ellipse cx="100" cy="102" rx="15" ry="10" fill="var(--belly)"/>`;
+ if(sp==='sloth')return`<ellipse cx="100" cy="101" rx="40" ry="34" fill="var(--belly)"/><path d="M62 92 q10 -10 20 0 q-10 10 -20 0 M138 92 q-10 -10 -20 0 q10 10 20 0" fill="var(--ear)" opacity=".55"/>`;
+ if(sp==='elephant')return`<path d="M100 104 q4 16 -2 26 q-8 10 4 22" stroke="var(--fur)" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M100 104 q4 16 -2 26 q-8 10 4 22" stroke="var(--ear)" stroke-width="4" fill="none" stroke-linecap="round" opacity=".3"/><path d="M92 130 h10 M94 140 h8" stroke="var(--ear)" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>`;
+ if(sp==='frog')return`<path d="M64 104 Q100 126 136 104 Q132 126 100 130 Q68 126 64 104Z" fill="var(--belly)" opacity=".85"/>`;
  return`<ellipse cx="93" cy="111" rx="9" ry="7" fill="${mz}"/><ellipse cx="107" cy="111" rx="9" ry="7" fill="${mz}"/><g fill="${LN}"><circle cx="90" cy="110" r=".9"/><circle cx="93" cy="113" r=".9"/><circle cx="110" cy="110" r=".9"/><circle cx="107" cy="113" r=".9"/></g>`}
 function noseMouth(sp,m){if(sp==='penguin')return'<path class="nose" d="M94 100 L120 107 L94 113Z" fill="#f0a04b" stroke="#d9852f" stroke-width="1.5"/>';
  if(sp==='owl')return'<path class="nose" d="M92 97 L108 97 L100 113Z" fill="#f0a04b" stroke="#d9852f" stroke-width="1.5"/>';
  if(sp==='pig')return'<ellipse class="nose" cx="100" cy="110" rx="17" ry="13" fill="#ff9aa8" stroke="#e0707f" stroke-width="2"/><g fill="#c95f6f"><ellipse cx="94" cy="110" rx="3" ry="4.5"/><ellipse cx="106" cy="110" rx="3" ry="4.5"/></g>';
  if(sp==='dragon')return'<g fill="#2b1d16"><ellipse cx="94" cy="104" rx="2" ry="2.6"/><ellipse cx="106" cy="104" rx="2" ry="2.6"/></g><path d="M88 116 q12 8 24 0" stroke="#2b1d16" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M92 116 l-2 6 M108 116 l2 6" stroke="#fffaf3" stroke-width="3" stroke-linecap="round"/>';
  if(sp==='bird')return'<path class="nose" d="M86 98 Q100 92 114 98 L100 112Z" fill="#f0a04b"/><path d="M90 102 L110 102 L100 116Z" fill="#d9852f"/><circle cx="95" cy="98" r="1.2" fill="#8a4a1a"/>';
- const pink=['cat','bunny','hamster'].includes(sp),hog=sp==='hedgehog';
+ if(sp==='duck')return'<path class="nose" d="M76 100 Q100 92 124 100 Q124 114 100 116 Q76 114 76 100Z" fill="#f0a04b" stroke="#d9852f" stroke-width="2"/><path d="M82 108 Q100 112 118 108" stroke="#c97a2a" stroke-width="2" fill="none"/><circle cx="92" cy="100" r="1.4" fill="#c97a2a"/><circle cx="108" cy="100" r="1.4" fill="#c97a2a"/>';
+ if(sp==='frog')return'<g fill="#2b1d16"><circle cx="91" cy="99" r="1.7"/><circle cx="109" cy="99" r="1.7"/></g><path d="M74 110 q26 20 52 0" stroke="#2b1d16" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ if(sp==='elephant')return'<g fill="#2b1d16"><circle cx="93" cy="99" r="1.6"/><circle cx="107" cy="99" r="1.6"/></g><path d="M84 112 q-8 16 2 22" stroke="#fbf8f2" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M116 112 q8 16 -2 22" stroke="#fbf8f2" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ const pink=['cat','bunny','hamster','squirrel'].includes(sp),hog=sp==='hedgehog';
  const nose=hog?'<circle class="nose" cx="100" cy="106" r="5" fill="#2b1d16"/>':pink?'<path class="nose" d="M94 103 Q100 100 106 103 L100 109Z" fill="#f29aa8"/>':'<path class="nose" d="M91 101 Q100 96 109 101 Q109 108 100 110 Q91 108 91 101Z" fill="#2b1d16"/>';
  const hl=pink?'<ellipse cx="98" cy="102.5" rx="2" ry="1" fill="rgba(255,255,255,.6)"/>':'<ellipse cx="96.5" cy="101" rx="3" ry="1.4" fill="rgba(255,255,255,.45)"/>';
  const small=pink||hog;const mouth=m==='sad'?`<path d="M93 ${small?117:118} q7 -5 14 0" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-  :`<path d="M100 ${hog?111:109} v${small?3:4}" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="${small?'M94 112 q3 3 6 0 q3 3 6 0':'M91 113 q4.5 5 9 0 q4.5 5 9 0'}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${sp==='dog'||sp==='fox'?'<path d="M96.5 116 q3.5 8 7 0Z" fill="#ff8fa3"/>':''}${sp==='bunny'||sp==='hamster'?'<rect x="97" y="115" width="6" height="6" rx="1.5" fill="#fff" stroke="#ddd"/>':''}`;
- const wh=['cat','bunny','hamster','raccoon','redpanda','fox'].includes(sp)?`<g stroke="rgba(60,40,30,.42)" stroke-width="1.6" stroke-linecap="round"><path d="M86 110 Q72 106 58 104 M86 113 Q72 114 58 118"/>${MIR('<path d="M86 110 Q72 106 58 104 M86 113 Q72 114 58 118"/>')}</g>`:'';
+  :`<path d="M100 ${hog?111:109} v${small?3:4}" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="${small?'M94 112 q3 3 6 0 q3 3 6 0':'M91 113 q4.5 5 9 0 q4.5 5 9 0'}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${sp==='dog'||sp==='fox'||sp==='wolf'?'<path d="M96.5 116 q3.5 8 7 0Z" fill="#ff8fa3"/>':''}${sp==='bunny'||sp==='hamster'||sp==='squirrel'?'<rect x="97" y="115" width="6" height="6" rx="1.5" fill="#fff" stroke="#ddd"/>':''}`;
+ const wh=['cat','bunny','hamster','raccoon','redpanda','fox','squirrel'].includes(sp)?`<g stroke="rgba(60,40,30,.42)" stroke-width="1.6" stroke-linecap="round"><path d="M86 110 Q72 106 58 104 M86 113 Q72 114 58 118"/>${MIR('<path d="M86 110 Q72 106 58 104 M86 113 Q72 114 58 118"/>')}</g>`:'';
  return nose+hl+wh+`<g class="mouth">${mouth}</g>`}
-function petEyes(sp){const cat=sp==='cat'||sp==='fox';const eye=x=>`<circle cx="${x}" cy="88" r="${sp==='bird'?6.5:7.8}" fill="var(--eye)" stroke="rgba(0,0,0,.4)" stroke-width="1.4"/>`;
- const pup=x=>cat?`<ellipse cx="${x}" cy="88" rx="2.3" ry="5.6" fill="#120c0a"/>`:`<circle cx="${x}" cy="88" r="${sp==='bird'?4.6:4.4}" fill="#120c0a"/>`;
+function petEyes(sp){const cat=sp==='cat'||sp==='fox';const eye=x=>`<circle cx="${x}" cy="88" r="${sp==='bird'?6.5:sp==='frog'?10:7.8}" fill="var(--eye)" stroke="rgba(0,0,0,.4)" stroke-width="1.4"/>`;
+ const pup=x=>cat?`<ellipse cx="${x}" cy="88" rx="2.3" ry="5.6" fill="#120c0a"/>`:`<circle cx="${x}" cy="88" r="${sp==='bird'?4.6:sp==='frog'?6.2:4.4}" fill="#120c0a"/>`;
  return`<g class="eo">${eye(80)}${eye(120)}<g class="iris">${pup(80)}${pup(120)}<circle cx="82.6" cy="85" r="2.6" fill="#fff"/><circle cx="122.6" cy="85" r="2.6" fill="#fff"/><circle cx="78" cy="90.5" r="1.1" fill="#fff"/><circle cx="118" cy="90.5" r="1.1" fill="#fff"/></g><path d="M71.5 82 q8.5 -6 17 0 M111.5 82 q8.5 -6 17 0" stroke="rgba(0,0,0,.3)" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`}
 function markings(P,where,sp){const E='var(--ear)';if(where==='head'){if(P==='patch')return`<ellipse cx="121" cy="85" rx="16" ry="14" fill="${E}"/>`;if(P==='mask')return`<path d="M56 86 Q60 48 100 46 Q140 48 144 86 Q122 74 100 96 Q78 74 56 86Z" fill="${E}"/>`;
   if(P==='blaze')return'<path d="M95 48 Q100 44 105 48 L107 96 Q100 102 93 96Z" fill="#fff6ea"/>';if(P==='stripes')return`<path d="M86 52 l5 10 M100 48 v13 M114 52 l-5 10 M60 84 l10 2 M60 92 l9 0 M140 84 l-10 2 M140 92 l-9 0" stroke="${E}" stroke-width="4" stroke-linecap="round"/>`;
@@ -1600,8 +1688,9 @@ function pupSVG(wear=S.pup.wear,lv=level()){const L=normLook(S.look),sc=.82+lv*.
  const [eb,ef]=earParts(SP,L.earStyle,wear),tex=furTex(C,SP),m=mood();
  const pxs=ST==='pixel'?{o:3.2,b:4.2,f:1.5}:{o:2.4,b:3,f:1.1};
  const filt=ST!=='smooth'?`<defs><filter id="px${ST}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="-10" y="-30" width="220" height="240" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${pxs.o}" result="d"/><feFlood flood-color="#3b2a20" result="c"/><feComposite in="c" in2="d" operator="in" result="ol"/><feMerge result="o"><feMergeNode in="ol"/><feMergeNode in="SourceGraphic"/></feMerge><feFlood x="${-10+pxs.f/2}" y="${-30+pxs.f/2}" width="${pxs.f}" height="${pxs.f}"/><feComposite x="-10" y="-30" width="${pxs.b}" height="${pxs.b}"/><feTile result="a"/><feComposite in="o" in2="a" operator="in"/><feMorphology operator="dilate" radius="${pxs.b/2}"/></filter></defs>`:'';
- const bird=SP==='bird',tiny=SP==='hamster'||SP==='hedgehog';
- const body=bird?`<ellipse cx="100" cy="146" rx="46" ry="44" fill="var(--fur)"/><ellipse cx="100" cy="154" rx="32" ry="32" fill="var(--belly)"/>`
+ const bird=SP==='bird'||SP==='duck',tiny=SP==='hamster'||SP==='hedgehog';
+ const frogBody=`<ellipse cx="62" cy="164" rx="23" ry="21" fill="var(--fur)"/>${MIR('<ellipse cx="62" cy="164" rx="23" ry="21" fill="var(--fur)"/>')}<ellipse cx="100" cy="156" rx="55" ry="34" fill="var(--fur)"/><ellipse cx="100" cy="164" rx="35" ry="22" fill="var(--belly)"/>`;
+ const body=SP==='frog'?frogBody:bird?`<ellipse cx="100" cy="146" rx="46" ry="44" fill="var(--fur)"/><ellipse cx="100" cy="154" rx="32" ry="32" fill="var(--belly)"/>`
   :`${tiny?'':`<ellipse cx="62" cy="168" rx="21" ry="22" fill="var(--fur)"/>${MIR('<ellipse cx="62" cy="168" rx="21" ry="22" fill="var(--fur)"/>')}<path d="M46 162 q4 20 22 26" stroke="${SH}" stroke-width="4" fill="none"/>${MIR(`<path d="M46 162 q4 20 22 26" stroke="${SH}" stroke-width="4" fill="none"/>`)}`}<ellipse cx="100" cy="152" rx="${tiny?56:50}" ry="${tiny?40:38}" fill="var(--fur)"/><ellipse cx="100" cy="160" rx="28" ry="26" fill="var(--belly)"/>`;
  const wings=bird?`<path d="M56 128 Q40 150 52 180 Q64 172 70 150Z" fill="var(--ear)"/><path d="M54 150 q6 4 12 2 M54 162 q6 4 12 2" stroke="${SH}" stroke-width="2.5" fill="none"/>`+MIR(`<path d="M56 128 Q40 150 52 180 Q64 172 70 150Z" fill="var(--ear)"/><path d="M54 150 q6 4 12 2 M54 162 q6 4 12 2" stroke="${SH}" stroke-width="2.5" fill="none"/>`):'';
  return `<svg viewBox="0 0 200 200" aria-hidden="true" class="sp-${SP}"><ellipse cx="100" cy="194" rx="62" ry="8" fill="rgba(0,0,0,.15)"/>${filt}
@@ -1737,7 +1826,7 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
  const SC={hair:'Hair',head:'Hats',face:'Glasses',neck:'Neck',jewel:'Jewelry',body:'Outfits',feet:'Shoes',back:'Back'};$('shopCats').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip ${shopCat===k?'on':''}" data-scat="${k}">${v}</button>`).join('');
  const hc=(L.hair||'#7a4a2a');$('shop').innerHTML=(shopCat==='hair'?`<div style="grid-column:1/-1;margin-bottom:2px"><div class="lab">Hair color</div><div class="sw">${animSw(hc,'hair','hair')}${HAIRC.map(([n,c])=>`<button data-hair="${c}" class="${hc===c?'on':''}" aria-pressed="${hc===c}" style="background:${c}" aria-label="${n} hair"></button>`).join('')}<input type="color" id="hairC2" value="${inputColor(hc)}" aria-label="Custom hair color"></div></div>`:'')+SHOP.filter(x=>x[3]===shopCat).map(([k,n,c])=>{const own=p.owned.includes(k),on=p.wear.includes(k);
   return `<div class="item m-happy">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');$('shop').querySelectorAll('.item').forEach(pupVars);
- S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');
+ S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join(''); $('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');calmUI();
 }
 // Me tab → Theme & appearance: the app's own theme, separate from the pet studio.
 function renderLook(){const T=S.theme;if(!$('themes'))return;
@@ -1896,7 +1985,7 @@ $('sName').oninput=e=>{S.name=e.target.value.trim();save();$('hello').textConten
 $('sPup').oninput=$('sPupTop').oninput=e=>{S.pup.name=e.target.value.trim()||'Biscuit';save();$('pname').textContent=S.pup.name;if(e.target.id==='sPupTop')$('sPup').value=e.target.value;else $('sPupTop').value=e.target.value};
 $('sSnack').oninput=e=>{S.pup.snack=e.target.value.trim();save()};
 $('copyBk').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));sfx('sparkle');toast('Backup copied!')}catch{sfx('error');toast("Copy didn't work here")}};
-$('restoreBtn').onclick=()=>{try{const n=JSON.parse($('restoreIn').value);if(!n.pup||!n.tasks)throw 0;S=fix(n);applyTheme();save();render();sfx('success');toast('Restored!');$('restoreIn').value=''}catch{sfx('error');toast("That backup didn't look right")}};
+$('restoreBtn').onclick=()=>{try{const n=JSON.parse($('restoreIn').value);if(!n.pup||!n.tasks)throw 0;S=fix(n);if(CALM.on)calmStart(S.calm.scene);applyTheme();save();render();sfx('success');toast('Restored!');$('restoreIn').value=''}catch{sfx('error');toast("That backup didn't look right")}};
 
 // ---- AI tiny steps ----
 async function split(id,btn){const t=S.tasks.find(x=>x.id===id);if(!t)return;
@@ -1910,9 +1999,9 @@ let mins=5,tick=0;
 $('durSeg').onclick=e=>{const b=e.target.closest('button');if(!b||focusEnd)return;mins=+b.dataset.m;[...$('durSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('clock').textContent=mins+':00'};
 function ftick(){const left=Math.max(0,focusEnd-Date.now()),s=Math.ceil(left/1000);$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  $('ring').style.setProperty('--p',100-left/(mins*600));
- if(left<=0){clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;$('fstate').textContent='done!';$('fgo').textContent='Start';$('fdone').textContent=`You focused for ${mins} minutes. That's real.`;chime();S.stats.focus++;logDay('f');reward(Math.round(mins/5)*4,mins,'Focus complete!')}}
-let wl=null;$('fgo').onclick=()=>{if(focusEnd)return;try{navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})}catch{}focusEnd=Date.now()+mins*6e4;$('fstate').textContent='your pet is napping…';$('fgo').textContent='Focusing…';$('fdone').textContent='';tick=setInterval(ftick,500);ftick();render()};
-$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;$('fstate').textContent="stopped, and that's okay";$('fgo').textContent='Start';$('clock').textContent=mins+':00';$('ring').style.setProperty('--p',0);render()};
+ if(left<=0){clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;if(CALM.focusOn){calmStop();CALM.focusOn=false}$('fstate').textContent='done!';$('fgo').textContent='Start';$('fdone').textContent=`You focused for ${mins} minutes. That's real.`;chime();S.stats.focus++;logDay('f');reward(Math.round(mins/5)*4,mins,'Focus complete!')}}
+let wl=null;$('fgo').onclick=()=>{if(focusEnd)return;try{navigator.wakeLock?.request('screen').then(w=>wl=w).catch(()=>{})}catch{}focusEnd=Date.now()+mins*6e4;if(S.calm.focus){calmStart(S.calm.scene);CALM.focusOn=true}$('fstate').textContent='your pet is napping…';$('fgo').textContent='Focusing…';$('fdone').textContent='';tick=setInterval(ftick,500);ftick();render()};
+$('fstop').onclick=()=>{if(!focusEnd)return;clearInterval(tick);focusEnd=0;try{wl?.release()}catch{}wl=null;if(CALM.focusOn){calmStop();CALM.focusOn=false}$('fstate').textContent="stopped, and that's okay";$('fgo').textContent='Start';$('clock').textContent=mins+':00';$('ring').style.setProperty('--p',0);render()};
 
 // ===== time, calendar, alarms =====
 const pd=n=>String(n).padStart(2,'0');
@@ -2100,7 +2189,7 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  moneyHome(); badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){const safe=f=>{try{f()}catch(e){console.warn(e)}};[renderWork,renderCal,renderCycle,renderMeds,renderHome,renderMoney,renderStkHome,renderFriendsExtras,giftUI,jarUI,renderStickers,renderStreaks,renderStart,renderMoodChart,renderHomePet,renderWater,renderRecap,catchUI].forEach(safe);setTimeout(checkStickers,600)}
+function renderExtra(){const safe=f=>{try{f()}catch(e){console.warn(e)}};[renderWork,renderCal,renderCycle,renderMeds,renderHome,renderMoney,renderStkHome,renderFriendsExtras,giftUI,jarUI,renderStickers,renderStreaks,renderStart,renderMoodChart,renderHomePet,renderWater,renderRecap,catchUI,calmUI].forEach(safe);setTimeout(checkStickers,600)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-timepick],[data-day],[data-ics],[data-etm],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cflow],[data-csym],[data-cdel],[data-cstart],[data-cend]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
@@ -2149,7 +2238,26 @@ function renderRecap(){const wd=new Date().getDay(),wk=addD(day(),-((wd+6)%7));c
  ${wins.length?`<div class="chips">${wins.map(([n,l,i])=>`<span class="chip" style="cursor:default">${i} ${n} ${l}${n==1?'':l.endsWith('s')?'':'s'}</span>`).join('')}</div>`:''}
  <p style="margin:10px 0 0">${w.mood?`Average mood ${F[Math.round(w.mood)-1]}. `:''}${wins.length>=3?'Look at everything you did. That counts, even on the hard days. 💛':'Every little thing you did this week counts. New week, fresh start. 💛'}</p>`;
  $('recapX').onclick=()=>{S.recapSeen=wk;save();c.hidden=true}}
-const CHAT={redpanda:['*fluffy tail hug* You are doing great.','I napped in a tree. Your turn to rest a little?','Red panda power! One tiny task?'],hedgehog:['*curls up happily* Tiny steps count!','I am small but mighty. So are you.','Snuffle snuffle. Found a cozy spot for a break.'],cat:['*purrs* You are doing better than you think.','I knocked a pen off the table. Your turn to do one tiny thing!','*slow blink* That means I love you.'],bunny:['*happy hop* Tiny steps count!','Nose wiggle of approval for you.','Let\'s nibble at one small task.'],bird:['Tweet tweet! One small thing?','I sang you a song. Now a sip of water?','Chirp! You\'ve got this.'],raccoon:['I found a snack. Can you find one tiny task?','Let\'s rummage through your to-do list together!','Sneaky plan: do the easiest thing first.'],fox:['Sly plan: start with the easiest thing.','*fluffy tail swish* Proud of you.','Clever you, showing up today.'],hamster:['*stuffs cheeks* Fueling up to cheer you on!','Wheel time! Want to do one tiny thing?','Tiny steps, tiny paws. We\'ve got this.']};
+const CHAT={redpanda:['*fluffy tail hug* You are doing great.','I napped in a tree. Your turn to rest a little?','Red panda power! One tiny task?'],hedgehog:['*curls up happily* Tiny steps count!','I am small but mighty. So are you.','Snuffle snuffle. Found a cozy spot for a break.'],cat:['*purrs* You are doing better than you think.','I knocked a pen off the table. Your turn to do one tiny thing!','*slow blink* That means I love you.'],bunny:['*happy hop* Tiny steps count!','Nose wiggle of approval for you.','Let\'s nibble at one small task.'],bird:['Tweet tweet! One small thing?','I sang you a song. Now a sip of water?','Chirp! You\'ve got this.'],raccoon:['I found a snack. Can you find one tiny task?','Let\'s rummage through your to-do list together!','Sneaky plan: do the easiest thing first.'],fox:['Sly plan: start with the easiest thing.','*fluffy tail swish* Proud of you.','Clever you, showing up today.'],hamster:['*stuffs cheeks* Fueling up to cheer you on!','Wheel time! Want to do one tiny thing?','Tiny steps, tiny paws. We\'ve got this.'],
+ dog:['Tail wags for you. One tiny task?','I fetched your courage. It was here all along.','Sniff test: you are doing okay.'],
+ panda:['Slow breaths. Bamboo optional.','Big nap energy. Want to rest with me?','One small thing, then a snack.'],
+ koala:['Hold on tight. I believe in you.','Eucalyptus break?','Sleepy but proud of you.'],
+ otter:['Hold my paw. We float together.','One tiny task, then we play in the water.','You are otterly doing your best.'],
+ deer:['Gentle steps, gentle day.','The meadow is quiet. Breathe with me.','You are safe to go slow.'],
+ penguin:['Waddle with me. One step is enough.','Cold outside, cozy in here.','You have got this. Honk.'],
+ owl:['The night is quiet. One small thing?','Whoo is proud of you? Me.','Rest your wings a moment.'],
+ mouse:['Small paws, big courage.','A crumb of progress still counts.','Squeak! Water break?'],
+ sheep:['Soft day, soft steps.','Count sheep, not tasks.','You are warm and safe here.'],
+ pig:['Snack first, then one tiny thing.','Mud bath later. You earned it.','Oink of approval.'],
+ capybara:['The water is warm. Sit with me.','No rush. Capybaras never rush.','One tiny task, then a long soak.'],
+ seal:['Flippers up! You are doing great.','Sun on the rocks. Breathe.','Bark bark. Proud of you.'],
+ dragon:['Small flames still glow.','Guard your rest like treasure.','You are braver than the hard day.'],
+ squirrel:['I buried a snack for you. Found it!','One acorn at a time.','Busy tail, calm heart.'],
+ duck:['Puddle break?','Waddle over here for a hug.','Quack. You are doing fine.'],
+ frog:['Ribbit. Breathe in, breathe out.','The lily pad is free. Sit.','One hop is still a hop.'],
+ wolf:['Howl if you need me.','The pack has your back.','Moon is out. Rest your paws.'],
+ sloth:['Slow is a speed too.','Hang in there. Literally.','One tiny thing, then a long nap.'],
+ elephant:['I never forget how hard you try.','Big ears, big heart.','One small step. I will remember it.']};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-left],[data-today]');if(!b)return;
  if(b.dataset.today){const t=S.tasks.find(x=>x.id===b.dataset.today);if(t){t.later=false;toast('Moved to today');save();render()}return}
  const md=S.meds.find(x=>x.id===b.dataset.left);if(!md)return;const v=prompt(`How many ${md.name} do you have left? (leave empty to stop tracking)`,md.left??'');if(v===null)return;
@@ -2246,7 +2354,7 @@ if(new Date().getMonth()===11&&!S.pup.owned.includes('santa')&&S.xmas!==new Date
  pup.append(pnav);
  [...st.children].forEach((c,i)=>{if(!i)c.id='studioCard';if(c.classList.contains('card'))pup.append(c)});st.remove();$('studioBack').hidden=true;
  pup.append($('stickers').closest('.card'));
- const H=$('v-health');H.prepend($('moods').closest('.card'));H.append($('jarForm').closest('.card'));H.append(document.querySelector('.breath').closest('.card'));
+ const H=$('v-health');H.prepend($('moods').closest('.card'));H.append($('jarForm').closest('.card'));H.append(document.getElementById('calmStage').closest('.card'));
  const Q=$('v-quests');const f=document.createElement('div');f.className='card';f.innerHTML='<div class="row"><div class="grow"><h3 style="font-size:20px">Need to focus?</h3><div class="mute">Your pet naps while you work. Even 5 minutes counts.</div></div><button class="pri" id="qFocus" style="flex:none">Focus nap ⏳</button></div>';
  Q.insertBefore(f,Q.children[1]);Q.append($('stkList').closest('.card'));$('qFocus').onclick=()=>go('focus');
  $('studioBtn').textContent='Customize your pet ↓';$('hpFeed').onclick=()=>$('feed').click();$('hpVisit').onclick=()=>go('pup');})();
@@ -2640,6 +2748,117 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.closest('form'))return;sfx('tap')},true);
 try{const q=new URLSearchParams(location.search);if(q.get('tab')==='friends'||location.hash==='#friends')go('friends')}catch{}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())}catch{}
+// ===== relaxation corner: breathing guide, calm scenes, synthesized ambience =====
+const CALM={on:false,g:null,timer:0,chordAt:0,arpAt:0,step:0,focusOn:false,phase:0,volT:0,t0:Date.now()};
+const CALM_SCENES={rain:1,ocean:1,forest:1,music:1};
+const CALM_RM=matchMedia('(prefers-reduced-motion: reduce)');
+const CALM_CHORDS=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,164.81,220],[98,146.83,196,246.94],[130.81,196,246.94,329.63],[110,164.81,220,261.63]];
+const CALM_PENT=[523.25,587.33,659.25,783.99,880,1046.5];
+function calmVol(){return Math.min(1,Math.max(0,(+S.calm.vol||0)/100))}
+function calmUI(){
+ const c=S.calm,seg=$('calmScene');if(!c||!seg)return;
+ [...seg.children].forEach(b=>{const on=b.dataset.calm===c.scene;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ const st=$('calmStage');if(st){st.dataset.scene=c.scene;st.classList.toggle('calm-on',CALM.on)}
+ const v=$('calmVol');if(v&&document.activeElement!==v)v.value=c.vol;
+ const play=$('calmPlay');if(play){play.disabled=CALM.on;play.textContent=CALM.on?'Playing…':'Start'}
+ const note=$('calmNote');if(note)note.textContent=CALM.on?'Playing softly. Press stop any time.':'Pick a scene, then press start. Music has its own volume.';
+ const bar=$('calmBar');if(bar)bar.hidden=!CALM.on;document.body.classList.toggle('calm-playing',CALM.on);
+ const bt=$('calmBarT');if(bt){const b=seg.querySelector('[data-calm="'+c.scene+'"]');bt.textContent=b?b.textContent:'🌧 Rain'}
+ const pet=$('calmPet');if(pet){const k=JSON.stringify([S.look,S.pup.wear,level(),S.theme.style,mood()]);if(pet.dataset.k!==k){pet.dataset.k=k;pet.innerHTML=pupSVG();pupVars(pet)}}
+ const fc=$('focusCalm');if(fc&&document.activeElement!==fc)fc.checked=!!c.focus;
+}
+function calmPad(g,freqs,at){freqs.forEach((f,i)=>{const o=g.c.createOscillator(),e=g.c.createGain();o.type=i%2?'sine':'triangle';o.frequency.value=f;o.detune.value=i%2?4:-4;
+ const peak=.085/(1+i*.45);e.gain.setValueAtTime(.0001,at);e.gain.exponentialRampToValueAtTime(peak,at+2.8);e.gain.setValueAtTime(peak,at+7.5);e.gain.exponentialRampToValueAtTime(.0001,at+12);
+ o.connect(e);e.connect(g.pad);o.start(at);o.stop(at+12.2)})}
+function calmPluck(g,at,f,vol,dur){const o=g.c.createOscillator(),e=g.c.createGain();o.type='triangle';o.frequency.value=f;
+ e.gain.setValueAtTime(.0001,at);e.gain.exponentialRampToValueAtTime(vol,at+.02);e.gain.exponentialRampToValueAtTime(.0001,at+dur);
+ o.connect(e);e.connect(g.arp);o.start(at);o.stop(at+dur+.05)}
+function calmChirp(g,at){const o=g.c.createOscillator(),e=g.c.createGain();o.type='sine';o.frequency.setValueAtTime(2300,at);o.frequency.exponentialRampToValueAtTime(3200,at+.07);
+ e.gain.setValueAtTime(.0001,at);e.gain.exponentialRampToValueAtTime(.02,at+.01);e.gain.exponentialRampToValueAtTime(.0001,at+.14);o.connect(e);e.connect(g.arp);o.start(at);o.stop(at+.16)}
+function calmDrip(g,at){const o=g.c.createOscillator(),e=g.c.createGain(),f=g.c.createBiquadFilter();f.type='bandpass';f.frequency.value=900+Math.random()*1400;f.Q.value=6;
+ o.type='sine';o.frequency.setValueAtTime(f.frequency.value,at);o.frequency.exponentialRampToValueAtTime(f.frequency.value*.55,at+.16);
+ e.gain.setValueAtTime(.0001,at);e.gain.exponentialRampToValueAtTime(.012,at+.02);e.gain.exponentialRampToValueAtTime(.0001,at+.2);
+ o.connect(f);f.connect(e);e.connect(g.master);o.start(at);o.stop(at+.22)}
+function calmStart(scene){
+ const c=audio();if(!c){toast('Audio is not available here. The breathing guide still works.');return}
+ calmStop(true);
+ S.calm.scene=CALM_SCENES[scene]?scene:S.calm.scene;save();
+ const now=c.currentTime,master=c.createGain();
+ master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(Math.max(.0001,calmVol()*.5),now+2.2);
+ const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=24;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.4;
+ master.connect(comp);comp.connect(c.destination);
+ const wet=c.createDelay(1.2);wet.delayTime.value=.44;const fb=c.createGain();fb.gain.value=.3;const wt=c.createBiquadFilter();wt.type='lowpass';wt.frequency.value=2000;
+ wet.connect(wt);wt.connect(fb);fb.connect(wet);wt.connect(master);
+ const pad=c.createGain();pad.gain.value=.55;pad.connect(master);
+ const arp=c.createGain();arp.gain.value=.6;arp.connect(master);arp.connect(wet);
+ const g={c,master,wet,pad,arp,comp,srcs:[],nodes:[wet,fb,wt,pad,arp,comp]},sc=S.calm.scene;
+ if(sc!=='music'){
+  const len=Math.ceil(c.sampleRate*4),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;last=sc==='ocean'?last*.97+w*.03:w;d[i]=sc==='ocean'?last*2.4:w*.7}
+  const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=c.createBiquadFilter();f.type=sc==='rain'?'bandpass':'lowpass';f.frequency.value=sc==='rain'?1500:sc==='ocean'?420:650;f.Q.value=sc==='rain'?.6:.9;
+  const ng=c.createGain();ng.gain.value=sc==='rain'?.055:sc==='ocean'?.11:.03;
+  src.connect(f);f.connect(ng);ng.connect(master);src.start(now);g.srcs.push(src);g.nodes.push(f,ng);
+  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=sc==='ocean'?.08:.05;lg.gain.value=sc==='ocean'?.055:.012;lfo.connect(lg);lg.connect(ng.gain);lfo.start(now);g.srcs.push(lfo);g.nodes.push(lg);
+ }
+ CALM.g=g;CALM.on=true;CALM.step=0;CALM.chordAt=now+.2;CALM.arpAt=now+1.2;
+ clearInterval(CALM.timer);CALM.timer=setInterval(calmTick,400);calmTick();calmUI();
+}
+function calmTick(){
+ const g=CALM.g;if(!g||!CALM.on)return;const now=g.c.currentTime,sc=S.calm.scene;let guard=0;
+ if(CALM.chordAt<now-.6)CALM.chordAt=now+.2;
+ if(CALM.arpAt<now-.6)CALM.arpAt=now+.5;
+ while(CALM.chordAt<now+20&&guard++<6){calmPad(g,CALM_CHORDS[CALM.step%CALM_CHORDS.length],CALM.chordAt);CALM.chordAt+=sc==='music'?9:12;CALM.step++}
+ guard=0;
+ while(CALM.arpAt<now+20&&guard++<20){
+  if(sc==='music'||Math.random()<(sc==='rain'?.55:.38))calmPluck(g,CALM.arpAt,CALM_PENT[Math.floor(Math.random()*CALM_PENT.length)],sc==='music'?.05:.03,sc==='music'?2.2:3);
+  CALM.arpAt+=sc==='music'?1.6:2.9;
+ }
+ if(sc==='forest'&&Math.random()<.05)calmChirp(g,now+.05);
+ if(sc==='rain'&&Math.random()<.25)calmDrip(g,now+.03);
+}
+function calmStop(quiet){
+ clearInterval(CALM.timer);CALM.timer=0;
+ const g=CALM.g;CALM.on=false;CALM.g=null;
+ if(g){
+  try{const t=g.c.currentTime;g.master.gain.cancelScheduledValues(t);g.master.gain.setTargetAtTime(.0001,t,.5)}catch{}
+  setTimeout(()=>{for(const s of g.srcs){try{s.stop()}catch{}}for(const n of g.nodes){try{n.disconnect()}catch{}}try{g.master.disconnect()}catch{}},2600);
+ }
+ if(!quiet)calmUI();
+}
+function calmSetVol(v,now){
+ const c=S.calm;c.vol=Math.min(100,Math.max(0,Math.round(+v||0)));
+ if(now)save();else{clearTimeout(CALM.volT);CALM.volT=setTimeout(save,260)}
+ const g=CALM.g;if(g&&CALM.on){const t=g.c.currentTime;try{g.master.gain.cancelScheduledValues(t);g.master.gain.setTargetAtTime(Math.max(.0001,calmVol()*.5),t,.12)}catch{}}
+}
+function calmInit(){
+ const seg=$('calmScene');if(!seg||seg.dataset.wired)return;seg.dataset.wired='1';
+ seg.addEventListener('click',e=>{const b=e.target.closest('[data-calm]');if(!b)return;S.calm.scene=b.dataset.calm;save();sfx('tap');if(CALM.on)calmStart(S.calm.scene);else calmUI()});
+ $('calmPlay').onclick=()=>{calmStart(S.calm.scene);if(CALM.on)toast('Breathe with the glow. In… and out.')};
+ $('calmStop').onclick=()=>{calmStop();if(CALM.focusOn)CALM.focusOn=false;toast('Stopped. Still here with you.')};
+ $('calmVol').addEventListener('input',e=>calmSetVol(e.target.value));
+ $('calmVol').addEventListener('change',e=>calmSetVol(e.target.value,true));
+ const x=$('calmBarX');if(x)x.onclick=()=>{calmStop();CALM.focusOn=false};
+ const fc=$('focusCalm');if(fc){fc.checked=!!S.calm.focus;fc.onchange=()=>{S.calm.focus=fc.checked;save();
+  if(fc.checked&&focusEnd&&!CALM.on){calmStart(S.calm.scene);CALM.focusOn=true;toast('Calm sounds on')}
+  else if(!fc.checked&&CALM.focusOn){calmStop();CALM.focusOn=false;toast('Calm sounds off')}}}
+ const st=$('calmStage');if(st&&!st.querySelector('.calmmote')){
+  const gl=['✦','·','✧','•'];
+  for(let i=0;i<16;i++){const m=document.createElement('i');m.className='calmmote';m.textContent=gl[i%4];m.style.left=(4+Math.random()*92)+'%';m.style.bottom=(8+Math.random()*44)+'%';m.style.animationDuration=(8+Math.random()*10)+'s';m.style.animationDelay=(-Math.random()*14)+'s';m.style.fontSize=(6+Math.random()*9)+'px';st.appendChild(m)}
+ }
+ setTimeout(()=>{
+  const card=$('calmStage')&&$('calmStage').closest('.card');
+  try{if(card&&card.classList.contains('folded')&&card.dataset.foldKey&&typeof uiFold==='function'&&!(card.dataset.foldKey in UIS))uiFold(card,card.dataset.foldKey,false)}catch{}
+ },60);
+ clearInterval(CALM.phase);CALM.phase=setInterval(()=>{
+  const el=$('calmPhase'),st=$('calmStage');if(!el||!st||!st.offsetParent)return;
+  if(CALM_RM.matches){if(el.textContent!=='breathe slowly')el.textContent='breathe slowly';return}
+  const o=st.querySelector('.calmorb'),a=o&&o.getAnimations?o.getAnimations().find(x=>x.animationName==='calmBreath'):null;
+  const t=((a&&typeof a.currentTime==='number'?a.currentTime:Date.now()-CALM.t0)%10000+10000)%10000;
+  const p=t<4000?'breathe in':t<5000?'hold':'breathe out';if(el.textContent!==p)el.textContent=p},300);
+ calmUI();
+}
+calmInit();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__installEvt=e;try{renderStart()}catch{}});window.addEventListener('appinstalled',()=>{window.__installEvt=null;try{toast('Installed! Open Pawsitive from your home screen 🐾');renderStart()}catch{}});
 // ===== installable app: notifications, schedule, badge, weather =====
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
