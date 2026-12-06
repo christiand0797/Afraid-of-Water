@@ -4,18 +4,36 @@ on:
   workflow_dispatch:
   push:
     branches: [pupper-daily]
-    paths:
-      - 'mobile/**'
-      - 'pupper/app.html'
-      - '.github/workflows/mobile.yml'
 
 defaults:
   run:
     working-directory: mobile
 
 jobs:
+  web:
+    name: Web page current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Rebuild the served page
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          python3 pupper/build.py
+          node mobile/scripts/prepare-web.mjs
+
+      - name: Fail if app.html is stale
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git diff --ignore-cr-at-eol --exit-code -- pupper/app.html
+
   android:
     name: Android App Bundle
+    needs: web
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -71,6 +89,7 @@ jobs:
 
   ios:
     name: iOS archive
+    needs: web
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7

@@ -13,7 +13,7 @@ function tidyCards(){for(const v of document.querySelectorAll('.view')){const li
   h.classList.add('chead');const title=(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),key=v.id+':'+title;c.dataset.foldKey=key;
   const tools=document.createElement('span');tools.className='ctools';h.appendChild(tools);
   const det=uiAddDetails(c);
-  if(det){det.classList.add('addbox');const pl=document.createElement('button');pl.type='button';pl.className='cplus';pl.setAttribute('aria-label','Add');pl.textContent='＋';tools.appendChild(pl);
+  if(det&&!c.hasAttribute('data-noplus')){det.classList.add('addbox');const pl=document.createElement('button');pl.type='button';pl.className='cplus';pl.setAttribute('aria-label','Add');pl.textContent='＋';tools.appendChild(pl);
    const sync=()=>{pl.classList.toggle('x',det.open);pl.textContent=det.open?'×':'＋';pl.setAttribute('aria-label',det.open?'Close':'Add')};
    pl.onclick=e=>{e.stopPropagation();if(c.classList.contains('folded'))uiFold(c,key,false);det.open=!det.open;sync();if(det.open)setTimeout(()=>{const i=det.querySelector('input:not([type=hidden]):not([type=checkbox]),select,textarea');i&&i.focus({preventScroll:true});det.scrollIntoView({behavior:'smooth',block:'nearest'})},60)};
    det.addEventListener('toggle',sync);sync()}

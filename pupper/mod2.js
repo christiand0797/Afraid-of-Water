@@ -9,7 +9,7 @@ const permOK=()=>'Notification' in window&&Notification.permission==='granted';
 function scheduleItems(){const out=[],now=Date.now();
  for(let i=0;i<14;i++){const ds=addD(day(),i);
   for(const e of S.events){if(!e.time||e.before<0||!occurs(e,ds))continue;const at=doseTime(e.time,ds)-e.before*6e4;
-   if(at>now-6e4)out.push({id:e.id+'@'+ds,at,title:(e.kind==='alarm'?'⏰ ':e.kind==='appt'?'📅 ':'🔔 ')+e.t,body:(e.before?BEF[e.before]+' · ':'')+fmtT(e.time)+(i?' · '+fmtD(ds):'')})}
+   if(at>now-6e4)out.push({id:e.id+'@'+ds,at,title:(e.kind==='alarm'?'⏰ ':e.kind==='appt'?'📅 ':'🔔 ')+e.t,body:(e.before?(BEF[e.before]||e.before+' min before')+' · ':'')+fmtT(e.time)+(i?' · '+fmtD(ds):'')})}
   for(const md of S.meds)for(const tm of md.times){const at=doseTime(tm,ds);if(at>now&&!takenNear(md,at))out.push({id:'med:'+md.id+'@'+ds+tm,at,title:'💊 Time for '+md.name,body:(md.dose?md.dose+' · ':'')+S.pup.name+' is cheering you on'})}
   if(typeof surpriseFor==='function'){const x=surpriseFor(ds);if(x){const at=new Date(parseD(ds));at.setHours(x.hour,x.min,0,0);if(+at>now)out.push({id:'surp@'+ds,at:+at,title:`${x.k[1]} A surprise delivery!`,body:`${S.pup.name} is holding something for you. Come see!`})}}
   if(S.notif.affirm!==false&&typeof affOf==='function'){const at=doseTime('08:30',ds);if(at>now)out.push({id:'affirm@'+ds,at,title:'Your daily reminder 💖',body:affOf(affDayIdx())})}

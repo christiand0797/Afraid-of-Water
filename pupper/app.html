@@ -377,7 +377,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
         <label>Job name<input id="wjN" maxlength="40" placeholder="Starbucks, Target…" required></label>
         <div class="gz" style="margin-top:8px">
           <label>Pay type<select id="wjT"><option value="hourly">Hourly</option><option value="salary">Salary</option></select></label>
-          <label>Hourly rate ($)<input id="wjR" type="number" inputmode="decimal" min="0" step="0.01"></label>
+          <label><span id="wjRL">Hourly rate ($)</span><input id="wjR" type="number" inputmode="decimal" min="0" step="0.01"></label>
           <label>Paid<select id="wjF"><option value="weekly">Every week</option><option value="biweekly" selected>Every 2 weeks</option><option value="semimonthly">15th &amp; end of month</option><option value="monthly">Monthly</option></select></label>
           <label>A recent payday<input id="wjP" type="date"></label>
           <label>Overtime after (hrs/wk)<input id="wjOT" type="number" min="0" step="1" value="40"></label>
@@ -584,15 +584,18 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
 </style>
 <style>
 select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc(var(--r) - 2px);padding:10px 12px;background:var(--card);color:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:10px;touch-action:pan-y}
 .cal b{font-size:12px;color:var(--mute)}
 .cd{min-height:46px;padding:2px 0;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.1;position:relative}
 .cd i{font-style:normal;color:var(--coral-line);font-size:14px;height:10px;line-height:10px;letter-spacing:-1px}
 .cd.per{background:#ffd1d8;color:#9b1c31}.cd.pper{box-shadow:inset 0 0 0 2px #ff6b81}.cd.fert{background:#cdf3ea;color:#0d6b58}
 .cd.ovu::after{content:"✦";position:absolute;top:2px;right:5px;font-size:10px;color:#0d9b7e}
+.cd.fl::before{content:"";position:absolute;left:5px;top:4px;width:6px;height:6px;border-radius:50%;background:#ff6b81}
+.cd.fl-l::before{opacity:.4}.cd.fl-m::before{opacity:.7}.cd.fl-h::before{opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,#ff6b81 35%,transparent)}
+.cd.symlog::before{content:"";position:absolute;left:5px;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--mute);opacity:.55}
 .cd.today{outline:2px solid var(--coral-line);outline-offset:-2px}.cd.sel{background:var(--coral-bg);color:var(--on-coral)}.cd.sel i{color:var(--on-coral)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:10px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
-.evt{flex:none;width:68px;font-weight:800;font-size:14px;white-space:nowrap;padding-top:2px}
+.evt{flex:none;width:68px;font-weight:800;font-size:14px;white-space:nowrap;padding:2px 0 0;min-height:44px;border-radius:8px;background:none;text-align:left;line-height:1.2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.grid2 label{font-size:13px;color:var(--mute)}
 .cring{position:relative;width:180px;aspect-ratio:1;border-radius:50%;margin:10px auto;display:grid;place-items:center}
 .cring>div{width:76%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;align-content:center;text-align:center}
@@ -610,24 +613,28 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
   <div class="card">
     <h2 style="font-size:28px">Calendar</h2>
     <form id="quick" class="row" style="margin-top:10px"><input id="quickIn" placeholder="Try: Dentist tomorrow 3pm" autocomplete="off" maxlength="120"><button class="pri">Add</button></form>
-    <div class="chips"><button class="chip" data-qc="10">⏰ In 10 min</button><button class="chip" data-qc="60">In 1 hour</button><button class="chip" data-qc="tm9">Tomorrow 9 AM</button></div>
+    <div class="chips"><button class="chip" data-qc="10">⏰ In 10 min</button><button class="chip" data-qc="60">In 1 hour</button><button class="chip" data-qc="tm9">Tomorrow 9 AM</button><button class="chip" data-timepick="1">🕒 Pick a time</button></div>
     <p class="mute" style="margin:8px 0 0">Type it the way you'd say it: "call mom friday 6pm", "water plants every day 9am", "rent 12/1". With notifications on (in Me), reminders and alarms pop up on your phone even when Pawsitive is closed. Tap 📲 to also copy one into your iPhone Calendar.</p>
   </div>
   <div class="card">
     <div class="row"><button id="calPrev" aria-label="Previous month">‹</button><h3 class="grow" id="calT" style="font-size:20px;text-align:center"></h3><button id="calNext" aria-label="Next month">›</button></div>
+    <p class="mute" id="calCycNow" style="margin:6px 0 0;text-align:center;font-size:13px"></p>
     <div class="cal" id="calGrid"></div>
-    <div class="legend"><span style="--c:var(--coral)">Selected</span><span style="--c:#ffd1d8">Period</span><span style="--c:#ff6b81">Predicted period</span><span style="--c:#cdf3ea">Fertile window</span><span style="--c:#0d9b7e">✦ Ovulation (est.)</span></div>
+    <div class="legend"><span style="--c:var(--coral)">Selected</span><span style="--c:#ffd1d8">Period</span><span style="--c:#ff6b81">Predicted period</span><span style="--c:#cdf3ea">Fertile window</span><span style="--c:#0d9b7e">✦ Ovulation (est.)</span><span style="--c:#ff8a9b">Logged flow</span></div>
   </div>
-  <div class="card">
-    <div class="row"><h3 class="grow" id="selT" style="font-size:20px"></h3><button id="calToday" style="min-height:36px">Today</button></div>
+  <div class="card" data-noplus>
+    <div class="row"><h3 class="grow" id="selT" style="font-size:18px"></h3><button id="calToday" style="min-height:36px">Today</button></div>
     <p class="mute" id="selCyc" style="margin:4px 0 0"></p>
+    <div id="calCycle" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+    <div id="calLog"></div>
     <div id="selList"></div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">Add with details</summary>
+    <button id="calAdd" style="width:100%;margin-top:8px">＋ Add something on this day</button>
+    <details id="evDetails" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">Add with details</summary>
       <form id="evForm" style="margin-top:10px">
         <input id="evT" placeholder="What is it?" maxlength="120" required>
-        <div class="grid2" style="margin-top:8px"><label>Date<input type="date" id="evD" required></label><label>Time<input type="time" id="evTm"></label>
+        <div class="grid2" style="margin-top:8px"><label>Date<input type="date" id="evD" required></label><label>Time<select id="evTmSel"><option value="">All day</option></select><input type="time" id="evTm" aria-label="Custom time" hidden></label>
         <label>Type<select id="evK"><option value="appt">Appointment</option><option value="remind">Reminder</option><option value="alarm">Alarm</option></select></label>
-        <label>Alert<select id="evB"><option value="-1">No alert</option><option value="0" selected>At time</option><option value="10">10 min before</option><option value="30">30 min before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select></label>
+        <label>Alert<select id="evB" disabled><option value="-1">No alert</option><option value="0" selected>At time</option><option value="10">10 min before</option><option value="30">30 min before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select></label>
         <label style="grid-column:1/-1">Repeat<select id="evR"><option value="none">Doesn't repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label></div>
         <button class="pri" style="width:100%;margin-top:10px">Save</button>
       </form></details>
@@ -1134,6 +1141,14 @@ const fresh=()=>({ts:0,name:'',bones:10,
   room:{owned:[],off:[],wall:'#ffd9c7',floor:'#c48b5e'},toys:{day:'',n:0},events:[],meds:[],cycle:{starts:[],len:28,plen:5,logs:{}},fired:{},
   habits:['Drink water','Eat something','Brush teeth','Get some sunlight','Meds / vitamins'].map(t=>({id:uid(),t,days:{}})),moods:{},dump:[],me:{acc:{}},money:{bills:[],owed:[],spent:[],budget:0}});
 function fix(s){const f=fresh();s=Object.assign(f,s);s.aff=s.aff&&Array.isArray(s.aff.fav)?s.aff:{fav:[],said:{}};s.surp=s.surp&&Array.isArray(s.surp.got)?s.surp:{got:[]};s.places=Array.isArray(s.places)?s.places:[];s.streaks=(Array.isArray(s.streaks)?s.streaks:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({days:{}},p));s.me=Object.assign({acc:{}},s.me);s.toys=Object.assign({day:'',n:0},s.toys);s.toys.n=Math.max(0,Math.min(TOY_CAP,Math.floor(+s.toys.n||0)));if(typeof s.toys.day!=='string')s.toys.day='';s.water=s.water||{};s.waterGoal=s.waterGoal||8;s.money=s.money||{};s.money.bills=s.money.bills||[];s.money.owed=s.money.owed||[];s.money.spent=s.money.spent||[];s.money.budget=+s.money.budget||0;s.log=s.log||{};if(s.theme&&s.theme.style==='pixel'&&!s.theme.styleSet){s.theme.style='detail'}s.stats=Object.assign({quests:0,habits:0,meds:0,focus:0,moods:0,good:0},s.stats);s.stickers=s.stickers||{};s.visits=s.visits||{};s.jar=s.jar||[];s.notif=Object.assign({on:false,daily:true,dailyAt:'10:00',cycle:true},s.notif);s.wx=Object.assign({on:false,lat:null,lon:null,unit:'f'},s.wx);for(const k of ['pup','look','theme','room','cycle'])s[k]=Object.assign(fresh()[k],s[k]);
+ const isD=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&day(new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10)))===x,isT=x=>typeof x==='string'&&/^\d{2}:\d{2}$/.test(x),back=x=>{const d=new Date(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10));d.setDate(d.getDate()-1);return day(d)};
+ s.events=(Array.isArray(s.events)?s.events:[]).filter(e=>e&&typeof e==='object'&&isD(e.date)).map(e=>Object.assign({},e,{id:String(e.id||uid()),t:String(e.t||'Reminder').slice(0,140),time:isT(e.time)?e.time:'',kind:['appt','remind','alarm'].includes(e.kind)?e.kind:'remind',before:Number.isFinite(+e.before)&&+e.before>=0?Math.min(10080,Math.floor(+e.before)):-1,rep:['none','daily','weekly','monthly'].includes(e.rep)?e.rep:'none'}));
+ s.meds=(Array.isArray(s.meds)?s.meds:[]).filter(m=>m&&typeof m==='object'&&m.name).map(m=>Object.assign({},m,{id:String(m.id||uid()),name:String(m.name).slice(0,40),dose:String(m.dose||'').slice(0,30),times:(Array.isArray(m.times)?m.times:[]).filter(isT).slice(0,6),log:(Array.isArray(m.log)?m.log:[]).filter(n=>typeof n==='number'),left:m.left==null||m.left===''?null:Math.max(0,Math.floor(+m.left||0))}));
+ const seenD={};s.cycle.starts=(Array.isArray(s.cycle.starts)?s.cycle.starts:[]).filter(x=>x&&typeof x==='object'&&isD(x.d)).map(x=>({d:x.d,end:isD(x.end)?x.end:null})).filter(x=>{if(seenD[x.d])return false;seenD[x.d]=1;return true}).sort((a,b)=>a.d.localeCompare(b.d));
+ s.cycle.starts.forEach((x,i)=>{if(x.end&&x.end<x.d)x.end=null;if(x.end&&x.end>day())x.end=day();const nx=s.cycle.starts[i+1];if(x.end&&nx&&x.end>=nx.d)x.end=back(nx.d);if(x.end&&x.end<x.d)x.end=null});
+ if(!s.cycle.logs||typeof s.cycle.logs!=='object'||Array.isArray(s.cycle.logs))s.cycle.logs={};
+ for(const k of Object.keys(s.cycle.logs)){if(!isD(k)){delete s.cycle.logs[k];continue}const L=s.cycle.logs[k];if(!L||typeof L!=='object'){delete s.cycle.logs[k];continue}L.flow=['light','medium','heavy'].includes(L.flow)?L.flow:'';L.sym=Array.isArray(L.sym)?L.sym.filter(x=>typeof x==='string'):[];if(!L.flow&&!L.sym.length)delete s.cycle.logs[k]}
+ s.cycle.len=Math.min(45,Math.max(18,+s.cycle.len||28));s.cycle.plen=Math.min(10,Math.max(1,+s.cycle.plen||5));
  const CLR=/^#[0-9a-f]{6}$/i,D=fresh();for(const k of ['fur','ear','eye','collar'])if(!CLR.test(s.look[k]||''))s.look[k]=D.look[k];for(const k of ['belly','hair'])if(s.look[k]&&!CLR.test(s.look[k]))delete s.look[k];
  if(!CLR.test(s.room.wall||''))s.room.wall=D.room.wall;if(!CLR.test(s.room.floor||''))s.room.floor=D.room.floor;if(s.theme.accent&&!CLR.test(s.theme.accent))s.theme.accent='';if(!PERS[s.pup.persona])s.pup.persona='playful';s.theme.round=Math.min(28,Math.max(4,+s.theme.round||16));if(!['auto','light','dark'].includes(s.theme.scheme))s.theme.scheme='auto';if(!OPTS.fx.some(o=>o[0]===s.theme.fx))s.theme.fx='off';if(!OPTS.lookfx.some(o=>o[0]===s.look.fx))s.look.fx='off';if(!OPTS.voice.some(o=>o[0]===s.theme.voice))s.theme.voice='chatty';if(!s.room.place){s.room.place={};for(const k of s.room.owned||[]){const x=DMAP[k];if(x&&!(s.room.off||[]).includes(k))s.room.place[x[4]]=k}}if(!Array.isArray(s.pup.wear))s.pup.wear=s.pup.wear?[s.pup.wear]:[];return s}
 let S;try{S=fix(JSON.parse(localStorage.getItem(KEY))||{})}catch{S=fresh()}
@@ -1865,7 +1880,7 @@ const fmtD=s=>parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'sho
 const nowHM=()=>{const d=new Date();return pd(d.getHours())+':'+pd(d.getMinutes())};
 const KIND={appt:'Appointment',remind:'Reminder',alarm:'Alarm'},BEF={0:'at time',10:'10 min before',30:'30 min before',60:'1 hr before',1440:'1 day before'};
 function occurs(e,ds){if(ds<e.date)return false;if(e.rep==='daily')return true;if(e.rep==='weekly')return parseD(ds).getDay()===parseD(e.date).getDay();if(e.rep==='monthly')return parseD(ds).getDate()===parseD(e.date).getDate();return ds===e.date}
-const evOn=ds=>S.events.filter(e=>occurs(e,ds)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const evOn=ds=>(Array.isArray(S.events)?S.events:[]).filter(e=>occurs(e,ds)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 function upcoming(n,days=14){const out=[],t=nowHM();for(let i=0;i<days&&out.length<n;i++){const ds=addD(day(),i);for(const e of evOn(ds)){if(i===0&&e.time&&e.time<t)continue;out.push({e,ds});if(out.length>=n)break}}return out}
 function quickParse(src){let t=' '+src+' ',date=day(),time='',rep='none',m;const rm=x=>{t=t.replace(x,' ')};
  const W=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -1883,43 +1898,83 @@ function quickParse(src){let t=' '+src+' ',date=day(),time='',rep='none',m;const
  return{t:t?t[0].toUpperCase()+t.slice(1):'Reminder',date,time,rep}}
 function addEvent(o){const e=Object.assign({id:uid(),kind:'remind',before:o.time?0:-1,rep:'none'},o);S.events.push(e);sel=e.date;const d=parseD(e.date);cy=d.getFullYear();cm=d.getMonth();
  toast(`Added: ${e.t} · ${fmtD(e.date)}${e.time?' · '+fmtT(e.time):''}`);boop();save();render()}
-let cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=day();
+let cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=day(),calLogOpen=false;
 $('quick').onsubmit=e=>{e.preventDefault();const v=$('quickIn').value.trim();if(!v)return;addEvent(quickParse(v));$('quickIn').value=''};
-$('calPrev').onclick=()=>{cm--;if(cm<0){cm=11;cy--}renderCal()};$('calNext').onclick=()=>{cm++;if(cm>11){cm=0;cy++}renderCal()};
-$('calToday').onclick=()=>{sel=day();cy=new Date().getFullYear();cm=new Date().getMonth();renderCal()};
-$('evForm').onsubmit=e=>{e.preventDefault();addEvent({t:$('evT').value.trim()||'Reminder',date:$('evD').value||sel,time:$('evTm').value,kind:$('evK').value,before:$('evTm').value?+$('evB').value:-1,rep:$('evR').value});$('evT').value='';$('evTm').value=''};
-function evRow(e,ds){return `<div class="task"><div class="evt">${ds?`<span class="mute" style="display:block;font-size:12px">${fmtD(ds)}</span>`:''}${fmtT(e.time)}</div><div class="grow"><div class="t" data-rename="event:${e.id}" title="Tap to rename">${esc(e.t)}</div><span class="tag">${KIND[e.kind]||'Reminder'}</span>${e.rep!=='none'?`<span class="tag">${e.rep}</span>`:''}${e.before>=0&&e.time?`<span class="tag">🔔 ${BEF[e.before]}</span>`:''}</div><button class="mini" data-ics="${e.id}" aria-label="Add to iPhone Calendar">📲</button><button class="mini" data-edel="${e.id}" aria-label="Delete">✕</button></div>`}
+function showMonth(y,m){const d=new Date(y,m,1),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),sd=Math.min(parseD(sel).getDate(),dim);cy=d.getFullYear();cm=d.getMonth();sel=cy+'-'+pd(cm+1)+'-'+pd(sd);renderCal()}
+$('calPrev').onclick=()=>showMonth(cy,cm-1);$('calNext').onclick=()=>showMonth(cy,cm+1);
+$('calToday').onclick=()=>{const d=new Date();sel=day();showMonth(d.getFullYear(),d.getMonth())};
+$('calAdd').onclick=()=>{const d=$('evDetails');d.open=true;$('evD').value=sel;$('evTmSel').value='';$('evTm').value='';$('evTm').hidden=true;$('evB').value='-1';$('evB').disabled=true;$('evT').focus();d.scrollIntoView({behavior:'smooth',block:'nearest'})};
+(function(){const s=$('evTmSel');if(!s)return;[['Morning',6,12],['Afternoon',12,17],['Evening',17,23]].forEach(([lab,from,to])=>{const g=document.createElement('optgroup');g.label=lab;for(let h=from;h<to;h++)for(const m of ['00','30']){const o=document.createElement('option');o.value=pd(h)+':'+m;o.textContent=fmtT(o.value);g.appendChild(o)}s.appendChild(g)});const c=document.createElement('option');c.value='custom';c.textContent='Custom time…';s.appendChild(c)})();
+$('evTmSel').onchange=()=>{const v=$('evTmSel').value,custom=v==='custom',b=$('evB');$('evTm').hidden=!custom;if(!v){b.disabled=true;b.value='-1'}else{const was=b.disabled;b.disabled=false;if(was&&b.value==='-1')b.value='0'}if(custom){if(!$('evTm').value){const d=new Date();d.setMinutes(Math.ceil(d.getMinutes()/30)*30,0,0);$('evTm').value=pd(d.getHours())+':'+pd(d.getMinutes())}$('evTm').focus()}};
+let calSX=0,calSY=0;$('calGrid').addEventListener('pointerdown',e=>{calSX=e.clientX;calSY=e.clientY});
+$('calGrid').addEventListener('pointerup',e=>{const dx=e.clientX-calSX,dy=e.clientY-calSY;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)showMonth(cy,cm+(dx<0?1:-1))});
+$('evForm').onsubmit=e=>{e.preventDefault();const t=$('evTmSel').value==='custom'?$('evTm').value:$('evTmSel').value;if($('evTmSel').value==='custom'&&!t)return toast('Pick a time or choose All day');addEvent({t:$('evT').value.trim()||'Reminder',date:$('evD').value||sel,time:t,kind:$('evK').value,before:t?+$('evB').value:-1,rep:$('evR').value});$('evT').value='';$('evTm').value='';$('evTmSel').value='';$('evTm').hidden=true;$('evB').value='-1';$('evB').disabled=true;$('evDetails').open=false};
+function evRow(e,ds){return `<div class="task"><button class="evt" data-etm="${e.id}" title="Change time" aria-label="Change time, currently ${fmtT(e.time)}">${ds?`<span class="mute" style="display:block;font-size:12px">${fmtD(ds)}</span>`:''}${fmtT(e.time)}</button><div class="grow"><div class="t" data-rename="event:${e.id}" title="Tap to rename">${esc(e.t)}</div><span class="tag">${KIND[e.kind]||'Reminder'}</span>${e.rep!=='none'?`<span class="tag">${e.rep}</span>`:''}${e.before>=0&&e.time?`<span class="tag">🔔 ${BEF[e.before]||e.before+' min before'}</span>`:''}</div><button class="mini" data-ics="${e.id}" aria-label="Add to iPhone Calendar">📲</button><button class="mini" data-edel="${e.id}" aria-label="Delete">✕</button></div>`}
+function editEventTime(id){const ev=S.events.find(e=>e.id===id);if(!ev)return;
+ const ov=document.createElement('div');ov.className='pinov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+ ov.innerHTML=`<div class="pinbox"><div style="font-size:34px">🕒</div><b style="font-size:20px">${esc(ev.t)}</b><label style="width:100%;text-align:left;font-size:13px;color:var(--mute)">Time<select id="etmSel"></select></label><label id="etmWrap" style="width:100%;text-align:left;font-size:13px;color:var(--mute);display:none">Custom time<input type="time" id="etmIn" aria-label="Custom time"></label><p class="mute" id="etmErr" style="min-height:1.2em;margin:0"></p><button class="pri" id="etmSave" style="width:100%">Save time</button><button class="mini" id="etmX">Cancel</button></div>`;
+ document.body.appendChild(ov);
+ const sel=ov.querySelector('#etmSel'),inp=ov.querySelector('#etmIn'),wrap=ov.querySelector('#etmWrap'),err=ov.querySelector('#etmErr');
+ sel.innerHTML=$('evTmSel').innerHTML;
+ const cur=ev.time||'';
+ if([...sel.options].some(o=>o.value===cur))sel.value=cur;else if(cur){sel.value='custom';inp.value=cur}else sel.value='';
+ const sync=()=>{const custom=sel.value==='custom';wrap.style.display=custom?'block':'none';if(custom){if(!inp.value){const d=new Date();d.setMinutes(Math.ceil(d.getMinutes()/30)*30,0,0);inp.value=pd(d.getHours())+':'+pd(d.getMinutes())}setTimeout(()=>inp.focus(),30)}};
+ sel.onchange=sync;sync();
+ ov.querySelector('#etmX').onclick=()=>ov.remove();
+ ov.querySelector('#etmSave').onclick=()=>{const t=sel.value==='custom'?inp.value:sel.value;if(sel.value==='custom'&&!t){err.textContent='Pick a time or choose All day';return}ev.time=t;if(!t)ev.before=-1;else if(!(ev.before>=0))ev.before=0;ov.remove();save();render();toast('Time updated')};
+ ov.addEventListener('keydown',e=>{if(e.key==='Escape')ov.remove()});setTimeout(()=>sel.focus(),50)}
 
 // ===== cycle =====
-function cycleInfo(){const C=S.cycle,st=[...C.starts].sort((a,b)=>a.d.localeCompare(b.d)),gaps=[];
+function cycleInfo(){const C=S.cycle,st=[...C.starts].filter(s=>s.d<=day()).sort((a,b)=>a.d.localeCompare(b.d)),gaps=[];
  for(let i=1;i<st.length;i++){const g=diffD(st[i-1].d,st[i].d);if(g>=18&&g<=45)gaps.push(g)}
- const rec=gaps.slice(-6),len=rec.length?Math.round(rec.reduce((a,b)=>a+b)/rec.length):(+C.len||28),plen=+C.plen||5,last=st[st.length-1];
+ const rec=gaps.slice(-6),len=rec.length?Math.round(rec.reduce((a,b)=>a+b)/rec.length):(+C.len||28);
+ const done=st.filter(s=>s.end&&s.end>=s.d),plens=done.map(s=>diffD(s.d,s.end)+1).filter(n=>n>=1&&n<=10);
+ const plen=plens.length?Math.round(plens.slice(-6).reduce((a,b)=>a+b,0)/Math.min(6,plens.length)):(+C.plen||5),last=st[st.length-1];
  const per=new Set(),pper=new Set(),fert=new Set(),ovu=new Set(),preds=[];
  for(const s of st){const end=s.end||addD(s.d,plen-1);for(let d=s.d;d<=end;d=addD(d,1))per.add(d)}
- if(last){let n=addD(last.d,len);while(diffD(n,day())>len)n=addD(n,len);for(let i=0;i<4;i++){preds.push(n);n=addD(n,len)}
+ if(last){let n=addD(last.d,len),guard=0;while(diffD(n,day())>len&&guard++<240)n=addD(n,len);for(let i=0;i<4;i++){preds.push(n);n=addD(n,len)}
   for(const p of preds)for(let i=0;i<plen;i++){const d=addD(p,i);if(!per.has(d))pper.add(d)}
   for(const c of [last.d,...preds.slice(0,3)]){const o=addD(c,len-14);ovu.add(o);for(let i=-5;i<=1;i++)fert.add(addD(o,i))}}
- const cd=last?diffD(last.d,day())+1:0,next=preds.find(p=>p>=day())||preds[0],nextOv=[...ovu].sort().find(o=>o>=day());
- return{len,plen,last,preds,cd,next,nextOv,active:last&&!last.end&&diffD(last.d,day())<10,
+ const cd=last?diffD(last.d,day())+1:0,pastPred=preds.filter(p=>p<=day()).pop(),futurePred=preds.find(p=>p>day()),next=pastPred&&diffD(pastPred,day())>=plen?pastPred:(futurePred||preds[0]),nextOv=[...ovu].sort().find(o=>o>=day());
+ const today=day(),todayMark=per.has(today)?'per':pper.has(today)?'pper':fert.has(today)?'fert'+(ovu.has(today)?' ovu':''):'';
+ const phase=!last?'':todayMark==='per'?'period':todayMark==='pper'?'period due':cd>len?'late':cd<=plen?'period':cd<=len-14?'follicular':'luteal';
+ return{len,plen,last,preds,cd,next,nextOv,due:pastPred||null,phase,todayMark,gaps,plens,open:last&&!last.end,active:last&&!last.end&&diffD(last.d,day())<10,
   mark:ds=>per.has(ds)?'per':pper.has(ds)?'pper':fert.has(ds)?'fert'+(ovu.has(ds)?' ovu':''):''}}
-function cycleNote(ds,C){const k=C.mark(ds);return k==='per'?'Period day':k==='pper'?'Period may start around now (estimate)':k.includes('ovu')?'Estimated ovulation day · fertile window':k==='fert'?'Fertile window (estimate)':''}
+function cycleNote(ds,C){const k=C.mark(ds),p=[],n=C.last?diffD(C.last.d,ds)+1:0,log=S.cycle.logs[ds];
+ if(k==='per')p.push('Period day');
+ else if(k==='pper')p.push('Period may start around now (estimate)');
+ else if(k.includes('ovu'))p.push('Estimated ovulation day · fertile window');
+ else if(k==='fert')p.push('Fertile window (estimate)');
+ else if(C.last&&n>0&&n<=C.len)p.push(n<=C.len-14?'Follicular phase':'Luteal phase');
+ else if(C.last&&n>C.len&&ds<=day())p.push('period may be '+(n-C.len-1)+' day'+(n-C.len-1===1?'':'s')+' late');
+ if(C.last&&n>0&&n<=C.len*1.5)p.push('cycle day '+n);
+ if(log){if(log.flow)p.push('flow: '+log.flow);if(log.sym&&log.sym.length)p.push(log.sym.join(', '))}
+ return p.join(' · ')}
 const SYM=['Cramps','Headache','Bloating','Tired','Tender','Acne','Cravings','Moody','Back pain','Nausea'];
 function renderCycle(){const C=cycleInfo(),el=$('cycSum');
  if(!C.last){el.innerHTML='<p style="margin:4px 0 8px">Log the first day of your most recent period and Pawsitive will estimate the next period, fertile window and ovulation.</p>'}
- else{const a1=Math.min(100,C.plen/C.len*100),f0=(C.len-19)/C.len*100,f1=(C.len-12)/C.len*100,dn=diffD(day(),C.next);
-  el.innerHTML=`<div class="cring" style="background:conic-gradient(#ff8a9b 0 ${a1}%,var(--soft) ${a1}% ${f0}%,#7fd8c4 ${f0}% ${f1}%,var(--soft) ${f1}% 100%)"><div><b>Day ${C.cd}</b><span class="mute">of about ${C.len}</span></div><i style="transform:rotate(${Math.min(1,(C.cd-.5)/C.len)*360}deg)"></i></div>
-  <p style="margin:0;text-align:center"><b>${C.active?'On your period':dn<0?`Period may be ${-dn} day${dn==-1?'':'s'} late`:dn===0?'Period may start today':`Next period in about ${dn} day${dn==1?'':'s'}`}</b><br><span class="mute">${C.next?'Expected around '+fmtD(C.next):''}${C.nextOv?' · ovulation around '+fmtD(C.nextOv):''}</span></p>`}
- $('perBtn').textContent=C.active?'Period ended today':'Period started today';
+ else{const a1=Math.min(100,C.plen/C.len*100),f0=(C.len-19)/C.len*100,f1=(C.len-12)/C.len*100,dn=diffD(day(),C.next),due=C.todayMark==='pper'?C.due:null,tracked=S.cycle.starts.filter(s=>s.d<=day()).length;
+  el.innerHTML=`<div class="cring" style="background:conic-gradient(#ff8a9b 0 ${a1}%,var(--soft) ${a1}% ${f0}%,#7fd8c4 ${f0}% ${f1}%,var(--soft) ${f1}% 100%)"><div><b>Day ${C.cd}</b><span class="mute">${C.phase?C.phase+' · ':''}${C.len}-day cycle</span></div><i style="transform:rotate(${Math.min(1,(C.cd-.5)/C.len)*360}deg)"></i></div>
+  <p style="margin:0;text-align:center"><b>${C.active?'On your period':due?(due===day()?'Period may start today':'Period may start any day now'):dn<0?`Period may be ${-dn} day${dn==-1?'':'s'} late`:dn===0?'Period may start today':`Next period in about ${dn} day${dn==1?'':'s'}`}</b><br><span class="mute">${due?'Expected around '+fmtD(due):C.next?'Expected around '+fmtD(C.next):''}${C.nextOv?' · ovulation around '+fmtD(C.nextOv):''}</span></p>
+  <p class="mute" style="margin:6px 0 0;text-align:center;font-size:12px">${[C.gaps.length?'Average cycle '+C.len+' days':'',C.plens.length?'Average period '+C.plen+' days':'',tracked+' period'+(tracked===1?'':'s')+' tracked'].filter(Boolean).join(' · ')}</p>`}
+ const todayOpen=C.open&&C.last&&C.last.d===day();
+ $('perBtn').textContent=todayOpen?'Remove today\'s start':C.open?'Period ended today':'Period started today';
  if(document.activeElement!==$('perDate'))$('perDate').value=day();
  const L=S.cycle.logs[day()]||{flow:'',sym:[]};
- $('cycToday').innerHTML=`<div class="lab" style="font-weight:800;font-size:14px">Today's flow</div><div class="seg">${['none','light','medium','heavy'].map(f=>`<button data-flow="${f}" class="${L.flow===f?'on':''}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>
+ $('cycToday').innerHTML=`<div class="lab" style="font-weight:800;font-size:14px">Today's flow</div><div class="seg">${['none','light','medium','heavy'].map(f=>`<button data-flow="${f}" class="${(L.flow||'none')===f?'on':''}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>
   <div style="font-weight:800;font-size:14px">How's your body today?</div><div class="chips">${SYM.map(x=>`<button class="chip ${L.sym.includes(x)?'on':''}" data-sym="${x}">${x}</button>`).join('')}</div>`;
- const st=[...S.cycle.starts].sort((a,b)=>b.d.localeCompare(a.d));
+ const st=[...S.cycle.starts].filter(s=>s.d<=day()).sort((a,b)=>b.d.localeCompare(a.d));
  $('cycHist').innerHTML=st.length?st.slice(0,8).map((s,i)=>`<div class="task"><div class="grow"><b>${fmtD(s.d)}</b> <span class="mute">${s.end?(diffD(s.d,s.end)+1)+'-day period':'ongoing'}${st[i+1]?' · '+diffD(st[i+1].d,s.d)+'-day cycle':''}</span></div><button class="mini" data-cdel="${s.d}">Remove</button></div>`).join(''):'<p class="mute">Nothing logged yet.</p>';
  if(document.activeElement!==$('cLen'))$('cLen').value=S.cycle.len;if(document.activeElement!==$('pLen'))$('pLen').value=S.cycle.plen}
-function logStart(ds){if(S.cycle.starts.some(s=>s.d===ds))return toast('Already logged');S.cycle.starts.push({d:ds,end:null});
- const st=S.cycle.starts.sort((a,b)=>a.d.localeCompare(b.d));st.forEach((s,i)=>{if(!s.end&&st[i+1])s.end=addD(s.d,S.cycle.plen-1)});toast('Logged. Be gentle with yourself 💛');save();render()}
-$('perBtn').onclick=()=>{const C=cycleInfo();if(C.active){C.last.end=day();const r=S.cycle.starts.find(s=>s.d===C.last.d);r.end=day();toast('Period end logged');save();render()}else logStart(day())};
+function openPeriod(ds){return [...S.cycle.starts].filter(s=>!s.end&&s.d<ds).sort((a,b)=>b.d.localeCompare(a.d))[0]}
+function logStart(ds){if(ds>day())return toast('Pick a date up to today');if(S.cycle.starts.some(s=>s.d===ds))return toast('Already logged');
+ const plen=cycleInfo().plen,covered=S.cycle.starts.some(s=>{const e=s.end||addD(s.d,plen-1);return ds>s.d&&ds<=e});if(covered)return toast('That day is already inside a logged period');
+ const prev=JSON.stringify(S.cycle.starts);S.cycle.starts.push({d:ds,end:null});
+ const st=S.cycle.starts.sort((a,b)=>a.d.localeCompare(b.d));st.forEach((s,i)=>{if(!s.end&&st[i+1]){let e=addD(s.d,plen-1);if(e>=st[i+1].d)e=addD(st[i+1].d,-1);if(e>day())e=day();if(e>=s.d)s.end=e}});
+ toast('Logged. Be gentle with yourself 💛');save();render();undoable('Period start logged',()=>{S.cycle.starts=JSON.parse(prev)})}
+function endPeriod(ds){const open=openPeriod(ds);if(!open)return toast('No open period to end');const end=ds>day()?day():ds;if(end<=open.d)return toast('Pick a day after the start');
+ const prev=JSON.stringify(S.cycle.starts);open.end=end;toast('Period end logged');save();render();undoable('Period end logged',()=>{S.cycle.starts=JSON.parse(prev)})}
+$('perBtn').onclick=()=>{const C=cycleInfo();if(C.open&&C.last&&C.last.d===day()){const i=S.cycle.starts.findIndex(s=>s.d===C.last.d);if(i<0)return;const it=S.cycle.starts[i];S.cycle.starts.splice(i,1);toast('Period start removed');save();render();undoable('Period start removed',()=>S.cycle.starts.splice(i,0,it))}else if(C.open)endPeriod(day());else logStart(day())};
 $('perLog').onclick=()=>{const v=$('perDate').value;if(v&&v<=day())logStart(v);else toast('Pick a date up to today')};
 $('cLen').onchange=e=>{const v=+e.target.value;if(v>=18&&v<=45){S.cycle.len=v;save();render()}};
 $('pLen').onchange=e=>{const v=+e.target.value;if(v>=1&&v<=10){S.cycle.plen=v;save();render()}};
@@ -1968,18 +2023,31 @@ $('aOk').onclick=()=>{S.fired[ringing.key]=Date.now();save();stopRing()};
 $('aSnooze').onclick=()=>{snoozed[ringing.key]=Date.now()+5*6e4;stopRing();toast('Snoozed 5 minutes')};
 $('aTook').onclick=()=>{const id=ringing.medId;S.fired[ringing.key]=Date.now();stopRing();takeMed(id)};
 function checkAlarms(){if(ringing)return;const now=Date.now();
- for(const e of S.events){if(!e.time||e.before<0)continue;for(const off of [0,1]){const ds=addD(day(),off);if(!occurs(e,ds))continue;const at=doseTime(e.time,ds)-e.before*6e4,key=e.id+'@'+ds;
-  if(now>=at&&now-at<30*6e4&&!S.fired[key]&&!(snoozed[key]>now))return fire(key,e.t,(e.before?BEF[e.before]+' · ':'')+fmtT(e.time)+(off?' tomorrow':''),null)}}
- for(const md of S.meds)for(const tm of md.times){const t=doseTime(tm),key='med:'+md.id+'@'+day()+tm;
+ for(const e of (Array.isArray(S.events)?S.events:[])){if(!e.time||e.before<0)continue;for(const off of [0,1]){const ds=addD(day(),off);if(!occurs(e,ds))continue;const at=doseTime(e.time,ds)-e.before*6e4,key=e.id+'@'+ds;
+  if(now>=at&&now-at<30*6e4&&!S.fired[key]&&!(snoozed[key]>now))return fire(key,e.t,(e.before?(BEF[e.before]||e.before+' min before')+' · ':'')+fmtT(e.time)+(off?' tomorrow':''),null)}}
+ for(const md of (Array.isArray(S.meds)?S.meds:[]))for(const tm of (md.times||[])){const t=doseTime(tm),key='med:'+md.id+'@'+day()+tm;
   if(now>=t&&now-t<2*36e5&&!S.fired[key]&&!(snoozed[key]>now)&&!takenNear(md,t))return fire(key,`Time for ${md.name}`,(md.dose?md.dose+' · ':'')+fmtT(tm),md.id)}}
 function pruneFired(){const ks=Object.keys(S.fired);if(ks.length>300)for(const k of ks.sort((a,b)=>S.fired[a]-S.fired[b]).slice(0,ks.length-200))delete S.fired[k]}
 
 // ===== render extra =====
 function renderCal(){const first=new Date(cy,cm,1),n=new Date(cy,cm+1,0).getDate(),C=cycleInfo();
  $('calT').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const late=C.last&&C.next?Math.max(0,diffD(C.next,day())):0,lateNow=late>0&&!['per','pper'].includes(C.todayMark),dueNow=C.todayMark==='pper';
+ $('calCycNow').textContent=C.last?`Cycle day ${C.cd}${dueNow?' · period due':lateNow?' · '+late+' day'+(late===1?'':'s')+' late':C.phase?' · '+C.phase:''}${!lateNow&&!dueNow&&C.next?' · next period around '+fmtD(C.next):''}`:'Log a period start to see predictions on this calendar.';
  let h=['S','M','T','W','T','F','S'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(first.getDay());
- for(let d=1;d<=n;d++){const ds=cy+'-'+pd(cm+1)+'-'+pd(d),ev=evOn(ds);h+=`<button data-day="${ds}" class="cd ${C.mark(ds)} ${ds===day()?'today':''} ${ds===sel?'sel':''}" aria-label="${fmtD(ds)}${ev.length?', '+ev.length+' events':''}">${d}<i>${'•'.repeat(Math.min(3,ev.length))}</i></button>`}
- $('calGrid').innerHTML=h;$('selT').textContent=parseD(sel).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});$('selCyc').textContent=cycleNote(sel,C);
+ for(let d=1;d<=n;d++){const ds=cy+'-'+pd(cm+1)+'-'+pd(d),ev=evOn(ds),lg=S.cycle.logs[ds],fl=lg&&['light','medium','heavy'].includes(lg.flow)?lg.flow:'',sy=lg&&!fl&&lg.sym&&lg.sym.length,hs=lg&&lg.sym&&lg.sym.length;
+  h+=`<button data-day="${ds}" class="cd ${C.mark(ds)} ${ds===day()?'today':''} ${ds===sel?'sel':''} ${fl?'fl fl-'+fl[0]:''} ${sy?'symlog':''}" aria-label="${fmtD(ds)}${ev.length?', '+ev.length+' events':''}${fl?', '+fl+' flow':''}${hs?', symptoms logged':''}">${d}<i>${'•'.repeat(Math.min(3,ev.length))}</i></button>`}
+ $('calGrid').innerHTML=h;
+ $('selT').textContent=parseD(sel).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ $('selCyc').textContent=cycleNote(sel,C)||'No cycle notes for this day.';
+ const startHere=S.cycle.starts.some(s=>s.d===sel),open=openPeriod(sel);let act='';
+ if(sel<=day()&&!startHere&&C.mark(sel)!=='per')act+=`<button class="chip" data-cstart="${sel}">🌸 Period started this day</button>`;
+ if(open&&sel<=day())act+=`<button class="chip" data-cend="${sel}">Period ended this day</button>`;
+ if(startHere&&sel===day())act+=`<button class="chip" data-cdel="${sel}">Remove this start</button>`;
+ $('calCycle').innerHTML=act;
+ const dl=S.cycle.logs[sel]||{flow:'',sym:[]};
+ $('calLog').innerHTML=sel<=day()?`<details ${calLogOpen?'open':''}><summary style="cursor:pointer;font-weight:800;font-size:14px;min-height:44px;display:flex;align-items:center">Log flow &amp; symptoms for this day</summary><div class="seg" style="margin-top:8px">${['none','light','medium','heavy'].map(f=>`<button data-cflow="${f}" class="${(dl.flow||'none')===f?'on':''}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div><div class="chips">${SYM.map(x=>`<button class="chip ${dl.sym.includes(x)?'on':''}" data-csym="${x}">${x}</button>`).join('')}</div></details>`:'';
+ const ld=$('calLog').querySelector('details');if(ld)ld.addEventListener('toggle',()=>calLogOpen=ld.open);
  const ev=evOn(sel);$('selList').innerHTML=ev.length?ev.map(e=>evRow(e)).join(''):'<p class="mute">Nothing planned. Enjoy the space.</p>';
  if(document.activeElement!==$('evD'))$('evD').value=sel;
  const up=upcoming(30);$('upList').innerHTML=up.length?up.map(({e,ds})=>evRow(e,ds)).join(''):'<p class="mute">Nothing in the next two weeks.</p>'}
@@ -1988,21 +2056,26 @@ function renderHome(){const C=cycleInfo(),parts=[];
  for(const {e,ds} of upcoming(4,7))parts.push(evRow(e,ds===day()?'':ds));
  const cn=C.last?(C.active?'Period day '+C.cd:cycleNote(day(),C)||(C.next?'Next period around '+fmtD(C.next):'')):'';
  moneyHome(); badge();$('homeUp').innerHTML=(notifBanner()+parts.join('')||'<p class="mute">Nothing coming up. Type something like "dentist friday 2pm" in Calendar.</p>')+(cn?`<p class="mute" style="margin:8px 0 0">🌸 ${cn}</p>`:'')}
-function renderExtra(){try{renderWork()}catch(e){console.warn(e)}renderCal();renderCycle();renderMeds();renderHome();renderMoney();renderStkHome();renderFriendsExtras();giftUI();jarUI();renderStickers();renderStreaks();renderStart();renderMoodChart();renderHomePet();renderWater();renderRecap();catchUI();setTimeout(checkStickers,600)}
+function renderExtra(){const safe=f=>{try{f()}catch(e){console.warn(e)}};[renderWork,renderCal,renderCycle,renderMeds,renderHome,renderMoney,renderStkHome,renderFriendsExtras,giftUI,jarUI,renderStickers,renderStreaks,renderStart,renderMoodChart,renderHomePet,renderWater,renderRecap,catchUI].forEach(safe);setTimeout(checkStickers,600)}
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-day],[data-ics],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cdel]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qc],[data-timepick],[data-day],[data-ics],[data-etm],[data-edel],[data-take],[data-undo],[data-mics],[data-mdel],[data-flow],[data-sym],[data-cflow],[data-csym],[data-cdel],[data-cstart],[data-cend]');if(!b)return;const d=b.dataset;
  if(d.qc){const v=$('quickIn').value.trim(),base=v?quickParse(v).t:(d.qc==='tm9'?'Reminder':'Alarm');let o;
   if(d.qc==='tm9')o={t:base,date:addD(day(),1),time:'09:00'};else{const t=new Date(Date.now()+(+d.qc)*6e4);o={t:base,date:day(t),time:pd(t.getHours())+':'+pd(t.getMinutes()),kind:'alarm'}}
   addEvent(o);$('quickIn').value=''}
+ else if(d.timepick){$('evDetails').open=true;$('evD').value=sel;$('evDetails').scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>{const s=$('evTmSel');s.focus();try{s.showPicker()}catch{}},60)}
  else if(d.day){sel=d.day;renderCal()}
  else if(d.ics){const ev=S.events.find(x=>x.id===d.ics);if(ev)saveIcs(ev.t,wrapIcs([evIcs(ev)]))}
+ else if(d.etm)editEventTime(d.etm);
  else if(d.edel){const i=S.events.findIndex(x=>x.id===d.edel),it=S.events[i];S.events.splice(i,1);save();render();undoable('Calendar item removed',()=>S.events.splice(i,0,it))}
  else if(d.take)takeMed(d.take);
  else if(d.undo){const md=S.meds.find(x=>x.id===d.undo);if(md&&md.log.length){md.log.pop();toast('Removed last dose');save();render()}}
  else if(d.mics){const md=S.meds.find(x=>x.id===d.mics);if(md)saveIcs(md.name+'-reminder',wrapIcs(medIcs(md)))}
  else if(d.mdel){const i=S.meds.findIndex(x=>x.id===d.mdel),it=S.meds[i];S.meds.splice(i,1);save();render();undoable('Medication removed',()=>S.meds.splice(i,0,it))}
- else if(d.flow||d.sym){const L=S.cycle.logs[day()]=S.cycle.logs[day()]||{flow:'',sym:[]};if(d.flow)L.flow=L.flow===d.flow?'':d.flow;else L.sym=L.sym.includes(d.sym)?L.sym.filter(x=>x!==d.sym):[...L.sym,d.sym];save();renderCycle()}
- else if(d.cdel){S.cycle.starts=S.cycle.starts.filter(s=>s.d!==d.cdel);save();render()}});
+ else if(d.flow||d.sym){const L=S.cycle.logs[day()]=S.cycle.logs[day()]||{flow:'',sym:[]};if(d.flow)L.flow=d.flow==='none'?'':(L.flow===d.flow?'':d.flow);else L.sym=L.sym.includes(d.sym)?L.sym.filter(x=>x!==d.sym):[...L.sym,d.sym];save();renderCycle()}
+ else if(d.cflow||d.csym){if(sel>day())return;const L=S.cycle.logs[sel]=S.cycle.logs[sel]||{flow:'',sym:[]};if(d.cflow)L.flow=d.cflow==='none'?'':(L.flow===d.cflow?'':d.cflow);else L.sym=L.sym.includes(d.csym)?L.sym.filter(x=>x!==d.csym):[...L.sym,d.csym];if(!L.flow&&!L.sym.length)delete S.cycle.logs[sel];save();render()}
+ else if(d.cdel){const i=S.cycle.starts.findIndex(s=>s.d===d.cdel);if(i<0)return;const it=S.cycle.starts[i];S.cycle.starts.splice(i,1);save();render();undoable('Period removed',()=>S.cycle.starts.splice(i,0,it))}
+ else if(d.cstart)logStart(d.cstart);
+ else if(d.cend)endPeriod(d.cend)});
 addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}},{once:true});
 function clockTick(){const n=new Date(),nx=upcoming(1,2)[0];const ts=$('toySum');if(ts){const tt=toyLabel();if(ts.textContent!==tt)ts.textContent=tt}
 $('now').textContent=n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(nx?` · next: ${nx.e.t} ${fmtT(nx.e.time)}`:'')}
@@ -2534,7 +2607,7 @@ const permOK=()=>'Notification' in window&&Notification.permission==='granted';
 function scheduleItems(){const out=[],now=Date.now();
  for(let i=0;i<14;i++){const ds=addD(day(),i);
   for(const e of S.events){if(!e.time||e.before<0||!occurs(e,ds))continue;const at=doseTime(e.time,ds)-e.before*6e4;
-   if(at>now-6e4)out.push({id:e.id+'@'+ds,at,title:(e.kind==='alarm'?'⏰ ':e.kind==='appt'?'📅 ':'🔔 ')+e.t,body:(e.before?BEF[e.before]+' · ':'')+fmtT(e.time)+(i?' · '+fmtD(ds):'')})}
+   if(at>now-6e4)out.push({id:e.id+'@'+ds,at,title:(e.kind==='alarm'?'⏰ ':e.kind==='appt'?'📅 ':'🔔 ')+e.t,body:(e.before?(BEF[e.before]||e.before+' min before')+' · ':'')+fmtT(e.time)+(i?' · '+fmtD(ds):'')})}
   for(const md of S.meds)for(const tm of md.times){const at=doseTime(tm,ds);if(at>now&&!takenNear(md,at))out.push({id:'med:'+md.id+'@'+ds+tm,at,title:'💊 Time for '+md.name,body:(md.dose?md.dose+' · ':'')+S.pup.name+' is cheering you on'})}
   if(typeof surpriseFor==='function'){const x=surpriseFor(ds);if(x){const at=new Date(parseD(ds));at.setHours(x.hour,x.min,0,0);if(+at>now)out.push({id:'surp@'+ds,at:+at,title:`${x.k[1]} A surprise delivery!`,body:`${S.pup.name} is holding something for you. Come see!`})}}
   if(S.notif.affirm!==false&&typeof affOf==='function'){const at=doseTime('08:30',ds);if(at>now)out.push({id:'affirm@'+ds,at,title:'Your daily reminder 💖',body:affOf(affDayIdx())})}
@@ -2690,59 +2763,74 @@ async function bankConnect(){try{const[r]=await Promise.all([api('plaid/link',{}
 // ===== Work: multiple jobs, schedules, clock in/out, hours, pay =====
 const WCOLORS=['#c2683d','#6b8a3e','#4f7fb8','#b3472f','#8a5cb8','#d4a017','#2f8f8a','#c2255c'];
 const WEMO=['💼','☕','🛍️','🍽️','🏥','🐶','📚','💻','🚗','💇','🏋️','🎨'];
-function wFix(){const w=S.work=S.work&&typeof S.work==='object'?S.work:{};w.jobs=Array.isArray(w.jobs)?w.jobs:[];w.shifts=Array.isArray(w.shifts)?w.shifts:[];w.checks=Array.isArray(w.checks)?w.checks:[];w.wk=+w.wk||0;w.remind=w.remind!==false;if(window.__PAWS_NATIVE__)w.remind=false;return w}
+function wFix(){const w=S.work=S.work&&typeof S.work==='object'&&!Array.isArray(S.work)?S.work:{},isD=x=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const d=parseD(x);return !isNaN(+d)&&day(d)===x},isT=x=>typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+ w.jobs=(Array.isArray(w.jobs)?w.jobs:[]).filter(j=>j&&typeof j==='object').map((j,i)=>Object.assign({},j,{id:String(j.id||uid()),name:String(j.name||'Job').slice(0,40),rate:Math.max(0,+j.rate||0),type:['hourly','salary'].includes(j.type)?j.type:'hourly',freq:['weekly','biweekly','semimonthly','monthly'].includes(j.freq)?j.freq:'biweekly',payday:isD(j.payday)?j.payday:'',emoji:String(j.emoji||'💼').slice(0,4),color:/^#[0-9a-f]{6}$/i.test(j.color||'')?j.color:WCOLORS[i%WCOLORS.length],tips:!!j.tips,tipsInPay:!!j.tipsInPay,otAfter:Math.max(0,Number.isFinite(+j.otAfter)?+j.otAfter:40),otMult:Math.max(1,+j.otMult||1.5)}));
+ const ids=new Set(w.jobs.map(j=>j.id));
+ w.shifts=(Array.isArray(w.shifts)?w.shifts:[]).filter(x=>x&&typeof x==='object'&&isD(x.date)&&isT(x.start)&&isT(x.end)).map(x=>Object.assign({},x,{id:String(x.id||uid()),job:ids.has(String(x.job))?String(x.job):'',brk:Math.max(0,+x.brk||0),tips:Math.max(0,+x.tips||0),note:String(x.note||'').slice(0,60),off:!!x.off,clock:!!x.clock}));
+ w.checks=(Array.isArray(w.checks)?w.checks:[]).filter(c=>c&&typeof c==='object'&&isD(c.d)).map(c=>({id:String(c.id||uid()),job:String(c.job||''),d:c.d,amt:Math.max(0,+c.amt||0),exp:Math.max(0,+c.exp||0)}));
+ w.wk=Number.isFinite(+w.wk)?Math.max(-104,Math.min(104,Math.floor(+w.wk))):0;w.remind=w.remind!==false;if(window.__PAWS_NATIVE__)w.remind=false;
+ if(w.clock&&(typeof w.clock!=='object'||!ids.has(String(w.clock.job))||!Number.isFinite(+w.clock.at)))w.clock=null;
+ if(w.lastJob&&!ids.has(String(w.lastJob)))delete w.lastJob;return w}
 const wJob=id=>S.work.jobs.find(j=>j.id===id);
 const tmin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
 function shiftHrs(s){let a=tmin(s.start),b=tmin(s.end);if(b<a)b+=1440;return Math.max(0,(b-a-(+s.brk||0))/60)}
 const hrsTxt=h=>{const H=Math.floor(h+1e-9),M=Math.round((h-H)*60);return M?`${H}h ${M}m`:`${H}h`};
 const weekStart=(ds,off=0)=>{const d=parseD(ds),wd=(d.getDay()+6)%7;return addD(ds,-wd+off*7)};// Monday
-const worked=s=>!s.off&&(s.date<day()||(s.date===day()&&tmin(s.end)<=new Date().getHours()*60+new Date().getMinutes())||s.clock);
+const shiftEndAt=s=>{let at=doseTime(s.end,s.date);if(tmin(s.end)<tmin(s.start))at+=864e5;return at};
+const worked=s=>!s.off&&(s.clock||Date.now()>=shiftEndAt(s));
 // pay for a set of shifts of one job, with weekly overtime
-function payFor(job,shifts){let tot=0,hrs=0,tips=0;const byWeek={};for(const s of shifts){const h=shiftHrs(s);hrs+=h;tips+=+s.tips||0;const k=weekStart(s.date);byWeek[k]=(byWeek[k]||0)+h}
- const rate=+job.rate||0;if(job.type==='salary')return{hrs,tips,gross:0,ot:0};let ot=0;
+function payFor(job,shifts,span='week'){let tot=0,hrs=0,tips=0;const byWeek={};for(const s of shifts){const h=shiftHrs(s);hrs+=h;tips+=+s.tips||0;const k=weekStart(s.date);byWeek[k]=(byWeek[k]||0)+h}
+ const rate=+job.rate||0;
+ if(job.type==='salary'){const weeks={week:1,pay:({weekly:1,biweekly:2,semimonthly:52/24,monthly:52/12})[job.freq]||2,month:52/12,year:52}[span]||1;return{hrs,tips,ot:0,gross:Math.round((rate/52*weeks+(job.tipsInPay?tips:0))*100)/100}}
+ let ot=0;
  for(const k in byWeek){const h=byWeek[k],lim=+job.otAfter||0;if(lim&&h>lim){ot+=h-lim;tot+=lim*rate+(h-lim)*rate*(+job.otMult||1.5)}else tot+=h*rate}
  return{hrs,tips,ot,gross:Math.round((tot+(job.tipsInPay?tips:0))*100)/100}}
+function semiPair(job){const d=parseD(job.payday);if(!d||isNaN(+d))return[15,'last'];const a=d.getDate();if(a===1)return[1,15];if(a===15||a>=28)return[15,'last'];return a<=15?[a,a+15]:[a-15,a]}
+function semiPaydays(job,from){const pair=semiPair(job),d=parseD(from),out=[];for(let k=-1;k<=1;k++){const y=d.getFullYear(),m=d.getMonth()+k,last=new Date(y,m+1,0).getDate();for(const q of pair){const dd=q==='last'?last:Math.min(q,last);out.push(day(new Date(y,m,dd)))}}out.sort();const prev=[...out].reverse().find(x=>x<=from)||out[0],next=out.find(x=>x>from)||day(new Date(d.getFullYear(),d.getMonth()+2,1));return[prev,next]}
 function paydays(job,fromDs){// returns [prev, next] payday around fromDs
- if(!job.payday)return[null,null];const f=job.freq||'biweekly';let p=job.payday;const step=(d,dir)=>{const t=parseD(d);
+ if(!job.payday)return[null,null];if(job.freq==='semimonthly')return semiPaydays(job,fromDs);const f=job.freq||'biweekly';let p=job.payday;const step=(d,dir)=>{const t=parseD(d);
   if(f==='weekly')t.setDate(t.getDate()+7*dir);else if(f==='biweekly')t.setDate(t.getDate()+14*dir);
   else if(f==='monthly'){const dd=parseD(job.payday).getDate();t.setDate(1);t.setMonth(t.getMonth()+dir);t.setDate(Math.min(dd,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()))}
-  else{const dd=t.getDate();if(dir>0){if(dd<15)t.setDate(15);else{t.setDate(1);t.setMonth(t.getMonth()+1);t.setDate(15)}}else{if(dd>15)t.setDate(15);else if(dd>1&&dd<=15){t.setDate(0)}else{t.setDate(0);t.setDate(15)}}}
+  else{const dd=t.getDate(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();if(dir>0){if(dd<15)t.setDate(15);else if(dd<last)t.setDate(last);else{t.setDate(1);t.setMonth(t.getMonth()+1);t.setDate(15)}}else{if(dd>15)t.setDate(15);else t.setDate(0)}}
   return day(t)};
  let g=0;while(p>fromDs&&g++<400)p=step(p,-1);while(step(p,1)<=fromDs&&g++<800)p=step(p,1);return[p,step(p,1)]}
-function jobPeriod(job){const[prev,next]=paydays(job,day());const sh=S.work.shifts.filter(s=>s.job===job.id&&worked(s)&&(!prev||s.date>prev));return{prev,next,...payFor(job,sh)}}
-let wEditJob=null,wEditShift=null,wView='week';
+function jobPeriod(job){const[prev,next]=paydays(job,day());const sh=S.work.shifts.filter(s=>s.job===job.id&&worked(s)&&(!prev||s.date>=prev));return{prev,next,...payFor(job,sh,'pay')}}
+let wEditJob=null,wEditShift=null,wView='up';
 function renderWork(){const w=wFix();workHome();if(!$('wSum'))return;const t=day();
  const clockBtn=w.clock?`<button class="pri" id="wClockOut" style="width:100%">⏹ Clock out of ${esc(wJob(w.clock.job)?.name||'work')} · <span id="wClockT">${hrsTxt((Date.now()-w.clock.at)/36e5)}</span></button>`
   :(w.jobs.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${w.jobs.map(j=>`<button class="mini" data-wclock="${j.id}" style="border-left:5px solid ${j.color}">▶ Clock in · ${esc(j.emoji||'💼')} ${esc(j.name)}</button>`).join('')}</div>`:'');
  const ws=weekStart(t,w.wk),days=[...Array(7)].map((_,i)=>addD(ws,i));
  const wkSh=w.shifts.filter(s=>s.date>=ws&&s.date<=days[6]&&!s.off);let wkH=0,wkPay=0;
- for(const j of w.jobs){const p=payFor(j,wkSh.filter(s=>s.job===j.id));wkH+=p.hrs;wkPay+=p.gross+(j.tipsInPay?0:p.tips)}
- const next=w.shifts.filter(s=>!s.off&&(s.date>t||(s.date===t&&tmin(s.end)>new Date().getHours()*60+new Date().getMinutes()))).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0];
+ for(const j of w.jobs){const p=payFor(j,wkSh.filter(s=>s.job===j.id),'week');wkH+=p.hrs;wkPay+=p.gross+(j.tipsInPay?0:p.tips)}
+ const next=w.shifts.filter(s=>!s.off&&shiftEndAt(s)>Date.now()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0];
  $('wSum').innerHTML=`<div><span>${w.wk===0?'This week':w.wk<0?'That week':'Coming week'}</span><b>${hrsTxt(wkH)}</b><span>${fmtMoney(wkPay)} est.</span></div><div><span>Next shift</span><b style="font-size:17px">${next?esc(wJob(next.job)?.name||'Shift'):'None yet'}</b><span>${next?(next.date===t?'Today':fmtD(next.date))+' · '+fmtT(next.start):'Add your schedule ↓'}</span></div>`;
  $('wClock').innerHTML=clockBtn;
  $('wWeekLbl').textContent=`${parseD(ws).toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${parseD(days[6]).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('wWeek').innerHTML=days.map(d=>{const L=w.shifts.filter(s=>s.date===d).sort((a,b)=>a.start.localeCompare(b.start));return `<div class="wday ${d===t?'today':''}" data-wday="${d}"><b>${parseD(d).toLocaleDateString(undefined,{weekday:'narrow'})}</b><small>${parseD(d).getDate()}</small>${L.map(s=>{const j=wJob(s.job)||{};return `<i class="wblk ${s.off?'off':''}" style="background:${j.color||'#999'}" data-wshift="${s.id}" title="${esc(j.name||'')}">${fmtT(s.start).replace(':00','').replace(' ','').toLowerCase()}</i>`}).join('')}</div>`}).join('');
  // jobs
- $('wJobs').innerHTML=w.jobs.length?w.jobs.map(j=>{const p=jobPeriod(j),wk=payFor(j,wkSh.filter(s=>s.job===j.id));return `<div class="wjob" style="border-left:6px solid ${j.color}"><div class="row"><span style="font-size:24px">${esc(j.emoji||'💼')}</span><div class="grow"><b>${esc(j.name)}</b><div class="mute" style="font-size:13px">${j.type==='salary'?'Salary':fmtMoney(j.rate)+'/hr'}${j.tips?' + tips':''} · ${hrsTxt(wk.hrs)} this week${wk.ot?` · ${hrsTxt(wk.ot)} OT`:''}</div></div><button class="mini" data-wjedit="${j.id}" aria-label="Edit job">✎</button></div>
+ $('wJobs').innerHTML=w.jobs.length?w.jobs.map(j=>{const p=jobPeriod(j),wk=payFor(j,wkSh.filter(s=>s.job===j.id));return `<div class="wjob" style="border-left:6px solid ${j.color}"><div class="row"><span style="font-size:24px">${esc(j.emoji||'💼')}</span><div class="grow"><b>${esc(j.name)}</b><div class="mute" style="font-size:13px">${j.type==='salary'?fmtMoney(j.rate)+'/yr':fmtMoney(j.rate)+'/hr'}${j.tips?' + tips':''} · ${hrsTxt(wk.hrs)} this week${wk.ot?` · ${hrsTxt(wk.ot)} OT`:''}</div></div><button class="mini" data-wjedit="${j.id}" aria-label="Edit job">✎</button></div>
   <div class="wpay"><span>Since last payday<b>${hrsTxt(p.hrs)} · ${fmtMoney(p.gross)}${p.tips&&!j.tipsInPay?` + ${fmtMoney(p.tips)} tips`:''}</b></span>${p.next?`<span>Next payday<b>${p.next===t?'Today! 🎉':fmtD(p.next)}</b></span>`:'<span class="mute">Add a payday to see paychecks</span>'}</div>
   ${p.next?`<button class="mini" data-wcheck="${j.id}">💵 Log paycheck</button>`:''}</div>`}).join(''):'<p class="mute">Add each job once — name, pay rate and payday — then add shifts or clock in.</p>';
  // shifts list
- const list=w.shifts.filter(s=>wView==='up'?s.date>=t:s.date<t).sort((a,b)=>wView==='up'?(a.date+a.start).localeCompare(b.date+b.start):(b.date+b.start).localeCompare(a.date+a.start)).slice(0,30);
+ const isPast=s=>worked(s)||(s.off&&shiftEndAt(s)<=Date.now());
+ const list=w.shifts.filter(s=>wView==='up'?!isPast(s):isPast(s)).sort((a,b)=>wView==='up'?(a.date+a.start).localeCompare(b.date+b.start):(b.date+b.start).localeCompare(a.date+a.start)).slice(0,30);
  $('wTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.wv===wView));
  $('wList').innerHTML=list.length?list.map(s=>{const j=wJob(s.job)||{name:'?',color:'#999'},h=shiftHrs(s);return `<div class="task" style="border-left:5px solid ${j.color};padding-left:8px${s.off?';opacity:.55':''}"><div class="grow"><div class="t">${esc(j.emoji||'')} ${esc(j.name)}${s.off?' · <s>called off</s>':''}</div><span class="mute">${s.date===t?'Today':fmtD(s.date)} · ${fmtT(s.start)}–${fmtT(s.end)} · ${hrsTxt(h)}${s.tips?` · ${fmtMoney(s.tips)} tips`:''}${s.note?' · '+esc(s.note):''}</span></div><button class="mini" data-wsedit="${s.id}" aria-label="Edit shift">✎</button></div>`}).join(''):`<p class="mute">${wView==='up'?'No upcoming shifts. Add your schedule below.':'Worked shifts show up here.'}</p>`;
  // totals
- const mo=t.slice(0,7),yr=t.slice(0,4);$('wTotals').innerHTML=w.jobs.length?`<table class="wtab"><tr><th></th><th>This month</th><th>This year</th></tr>${w.jobs.map(j=>{const m=payFor(j,w.shifts.filter(s=>s.job===j.id&&worked(s)&&s.date.startsWith(mo))),y=payFor(j,w.shifts.filter(s=>s.job===j.id&&worked(s)&&s.date.startsWith(yr)));return `<tr><td>${esc(j.emoji||'')} ${esc(j.name)}</td><td>${hrsTxt(m.hrs)}<br><b>${fmtMoney(m.gross+(j.tipsInPay?0:m.tips))}</b></td><td>${hrsTxt(y.hrs)}<br><b>${fmtMoney(y.gross+(j.tipsInPay?0:y.tips))}</b></td></tr>`}).join('')}</table><p class="mute" style="font-size:12px;margin:6px 0 0">Estimates before taxes. Paychecks you log appear below.</p>`:'';
+ const mo=t.slice(0,7),yr=t.slice(0,4);$('wTotals').innerHTML=w.jobs.length?`<table class="wtab"><tr><th></th><th>This month</th><th>This year</th></tr>${w.jobs.map(j=>{const m=payFor(j,w.shifts.filter(s=>s.job===j.id&&worked(s)&&s.date.startsWith(mo)),'month'),y=payFor(j,w.shifts.filter(s=>s.job===j.id&&worked(s)&&s.date.startsWith(yr)),'year');return `<tr><td>${esc(j.emoji||'')} ${esc(j.name)}</td><td>${hrsTxt(m.hrs)}<br><b>${fmtMoney(m.gross+(j.tipsInPay?0:m.tips))}</b></td><td>${hrsTxt(y.hrs)}<br><b>${fmtMoney(y.gross+(j.tipsInPay?0:y.tips))}</b></td></tr>`}).join('')}</table><p class="mute" style="font-size:12px;margin:6px 0 0">Estimates before taxes. Paychecks you log appear below.</p>`:'';
  const ch=w.checks.slice(-12).reverse();$('wChecks').innerHTML=ch.length?ch.map(c=>`<div class="mrow"><div class="grow"><b>${esc(wJob(c.job)?.name||'Job')}</b> <span class="mute">${fmtD(c.d)}</span></div><b>${fmtMoney(c.amt)}</b><span class="mute" style="margin-left:6px;font-size:12px">${c.exp?'est. '+fmtMoney(c.exp):''}</span><button class="mini" data-wchdel="${c.id}" aria-label="Delete" style="margin-left:6px">✕</button></div>`).join(''):'';
  $('wJobSel').innerHTML=w.jobs.map(j=>`<option value="${j.id}">${esc(j.emoji||'')} ${esc(j.name)}</option>`).join('');$('wShiftAdd').hidden=!w.jobs.length;$('wRemind').checked=w.remind}
 function workHome(){const c=$('workCard');if(!c)return;const w=S.work,t=day();if(!w||!w.jobs.length){c.hidden=true;return}
- const L=w.shifts.filter(s=>!s.off&&s.date>=t&&s.date<=addD(t,2)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,3);c.hidden=!L.length&&!w.clock;
+ const L=w.shifts.filter(s=>!s.off&&shiftEndAt(s)>Date.now()&&s.date<=addD(t,2)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,3);c.hidden=!L.length&&!w.clock;
  $('workHome').innerHTML=(w.clock?`<p style="margin:4px 0"><b>⏱ On the clock at ${esc(wJob(w.clock.job)?.name||'work')}</b> since ${new Date(w.clock.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</p>`:'')+L.map(s=>{const j=wJob(s.job)||{};return `<div class="task" style="border-left:5px solid ${j.color};padding-left:8px"><div class="grow"><div class="t">${esc(j.emoji||'')} ${esc(j.name||'')}</div><span class="mute">${s.date===t?'Today':fmtD(s.date)} · ${fmtT(s.start)}–${fmtT(s.end)}</span></div></div>`}).join('')}
-function wJobForm(j){wEditJob=j?j.id:null;$('wjN').value=j?.name||'';$('wjR').value=j?.rate??'';$('wjT').value=j?.type||'hourly';$('wjF').value=j?.freq||'biweekly';$('wjP').value=j?.payday||'';$('wjE').value=j?.emoji||WEMO[S.work.jobs.length%WEMO.length];
+function wJobForm(j){wEditJob=j?j.id:null;$('wjN').value=j?.name||'';$('wjR').value=j?.rate??'';$('wjT').value=j?.type||'hourly';$('wjRL').textContent=j?.type==='salary'?'Salary per year ($)':'Hourly rate ($)';$('wjF').value=j?.freq||'biweekly';$('wjP').value=j?.payday||'';$('wjE').value=j?.emoji||WEMO[S.work.jobs.length%WEMO.length];
  $('wjTips').checked=!!j?.tips;$('wjTipsIn').checked=!!j?.tipsInPay;$('wjOT').value=j?.otAfter??40;$('wjC').innerHTML=WCOLORS.map(c=>`<button type="button" class="${((j?.color)||WCOLORS[S.work.jobs.length%WCOLORS.length])===c?'on':''}" data-wcol="${c}" style="background:${c}" aria-label="Color"></button>`).join('');
  $('wjDel').hidden=!j;$('wjGo').textContent=j?'Save job':'Add job';$('wJobAdd').open=true}
 function wShiftForm(s,date){wEditShift=s?s.id:null;const j0=S.work.jobs[0];$('wJobSel').value=s?.job||S.work.lastJob||j0?.id||'';$('wsD').value=s?.date||date||day();$('wsS').value=s?.start||'09:00';$('wsE').value=s?.end||'17:00';$('wsB').value=s?.brk??0;$('wsTip').value=s?.tips||'';$('wsN').value=s?.note||'';$('wsRep').value='0';
  $('wsRepRow').hidden=!!s;$('wsDel').hidden=!s;$('wsOff').hidden=!s;$('wsOff').textContent=s?.off?'Undo call-off':'Called off';$('wsGo').textContent=s?'Save shift':'Add shift';$('wShiftAdd').open=true;wTipVis()}
 function wTipVis(){const j=wJob($('wJobSel').value);$('wsTipL').hidden=!(j&&j.tips)}
+function wShiftReset(){wEditShift=null;$('wShiftForm').reset();$('wsD').value='';$('wsGo').textContent='Add shift';$('wsDel').hidden=true;$('wsOff').hidden=true;$('wsRepRow').hidden=false}
+function wJobReset(){wEditJob=null;$('wJobForm').reset();$('wjC').innerHTML='';$('wjGo').textContent='Add job';$('wjDel').hidden=true}
 function workRem(out,now){const w=S.work;if(!w||!w.remind)return;const t=day();for(const s of w.shifts){if(s.off||s.date<t||s.date>addD(t,14))continue;const j=wJob(s.job);if(!j)continue;
  const at=doseTime(s.start,s.date)-60*6e4;if(at>now)out.push({id:'shift:'+s.id,at,title:`${j.emoji||'💼'} ${j.name} in 1 hour`,body:`${fmtT(s.start)}–${fmtT(s.end)} · you've got this!`});
  let e=doseTime(s.end,s.date);if(tmin(s.end)<tmin(s.start))e+=864e5;if(j.tips&&e+15*6e4>now)out.push({id:'shiftend:'+s.id,at:e+15*6e4,title:`${j.emoji||'💼'} Shift done — nice work!`,body:'Tap to log your tips while you remember.'})}
@@ -2752,18 +2840,18 @@ function wCSV(){const rows=[['Job','Date','Start','End','Break (min)','Hours','T
  const f=new File([csv],'work-hours.csv',{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Work hours'}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='work-hours.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
 $('wJobForm').onsubmit=e=>{e.preventDefault();const w=S.work,col=$('wjC').querySelector('.on')?.dataset.wcol||WCOLORS[0];
  const o={name:$('wjN').value.trim().slice(0,40),rate:Math.max(0,Math.round((+$('wjR').value||0)*100)/100),type:$('wjT').value,freq:$('wjF').value,payday:$('wjP').value,emoji:($('wjE').value||'💼').slice(0,4),tips:$('wjTips').checked,tipsInPay:$('wjTipsIn').checked,otAfter:Math.max(0,+$('wjOT').value||0),otMult:1.5,color:col};if(!o.name)return;
- if(wEditJob)Object.assign(wJob(wEditJob)||{},o);else{w.jobs.push({id:uid(),...o});try{sfx('pop')}catch{}}wEditJob=null;$('wJobForm').reset();$('wjC').innerHTML='';$('wJobAdd').open=false;save();renderWork();toast('Job saved 💼')};
-$('wjDel').onclick=()=>{if(!wEditJob)return;const n=S.work.shifts.filter(s=>s.job===wEditJob).length;if(!confirm(`Delete this job${n?` and its ${n} shift${n==1?'':'s'}`:''}?`))return;S.work.shifts=S.work.shifts.filter(s=>s.job!==wEditJob);S.work.checks=S.work.checks.filter(c=>c.job!==wEditJob);S.work.jobs=S.work.jobs.filter(j=>j.id!==wEditJob);wEditJob=null;$('wJobAdd').open=false;save();renderWork()};
+ if(wEditJob)Object.assign(wJob(wEditJob)||{},o);else{w.jobs.push({id:uid(),...o});try{sfx('pop')}catch{}}wJobReset();$('wJobAdd').open=false;save();renderWork();toast('Job saved 💼')};
+$('wjDel').onclick=()=>{if(!wEditJob)return;const n=S.work.shifts.filter(s=>s.job===wEditJob).length;if(!confirm(`Delete this job${n?` and its ${n} shift${n==1?'':'s'}`:''}?`))return;S.work.shifts=S.work.shifts.filter(s=>s.job!==wEditJob);S.work.checks=S.work.checks.filter(c=>c.job!==wEditJob);S.work.jobs=S.work.jobs.filter(j=>j.id!==wEditJob);wJobReset();$('wJobAdd').open=false;save();renderWork()};
 $('wShiftForm').onsubmit=e=>{e.preventDefault();const w=S.work,o={job:$('wJobSel').value,date:$('wsD').value,start:$('wsS').value,end:$('wsE').value,brk:Math.max(0,+$('wsB').value||0),tips:Math.max(0,Math.round((+$('wsTip').value||0)*100)/100),note:$('wsN').value.trim().slice(0,60)};if(!o.job||!o.date||!o.start||!o.end)return;w.lastJob=o.job;
- if(wEditShift)Object.assign(w.shifts.find(s=>s.id===wEditShift)||{},o);else{const rep=+$('wsRep').value||0;for(let i=0;i<=rep;i++)w.shifts.push({id:uid(),...o,date:addD(o.date,7*i)});toast(rep?`Added ${rep+1} weekly shifts 📅`:'Shift added')}
- if(w.shifts.length>3000)w.shifts=w.shifts.sort((a,b)=>a.date.localeCompare(b.date)).slice(-3000);wEditShift=null;$('wShiftForm').reset();$('wsD').value='';$('wShiftAdd').open=false;save();renderWork();if(typeof pushSchedule==='function')pushSchedule()};
-$('wsDel').onclick=()=>{if(!wEditShift)return;S.work.shifts=S.work.shifts.filter(s=>s.id!==wEditShift);wEditShift=null;$('wShiftAdd').open=false;save();renderWork()};
-$('wsOff').onclick=()=>{const s=S.work.shifts.find(x=>x.id===wEditShift);if(!s)return;s.off=!s.off;wEditShift=null;$('wShiftAdd').open=false;save();renderWork()};
-$('wJobSel').onchange=wTipVis;$('wRemind').onchange=e=>{S.work.remind=e.target.checked;save();if(typeof pushSchedule==='function')pushSchedule()};
+ if(wEditShift){const s=w.shifts.find(s=>s.id===wEditShift);if(s){Object.assign(s,o);wView=worked(s)?'past':'up'}}else{const rep=+$('wsRep').value||0;for(let i=0;i<=rep;i++)w.shifts.push({id:uid(),...o,date:addD(o.date,7*i)});wView=worked(o)?'past':'up';toast(rep?`Added ${rep+1} weekly shifts 📅`:'Shift added')}
+ if(w.shifts.length>3000)w.shifts=w.shifts.sort((a,b)=>a.date.localeCompare(b.date)).slice(-3000);wShiftReset();$('wShiftAdd').open=false;save();renderWork();if(typeof pushSchedule==='function')pushSchedule()};
+$('wsDel').onclick=()=>{if(!wEditShift)return;S.work.shifts=S.work.shifts.filter(s=>s.id!==wEditShift);wShiftReset();$('wShiftAdd').open=false;save();renderWork()};
+$('wsOff').onclick=()=>{const s=S.work.shifts.find(x=>x.id===wEditShift);if(!s)return;s.off=!s.off;wShiftReset();$('wShiftAdd').open=false;save();renderWork()};
+$('wJobSel').onchange=wTipVis;$('wjT').onchange=()=>{$('wjRL').textContent=$('wjT').value==='salary'?'Salary per year ($)':'Hourly rate ($)'};$('wRemind').onchange=e=>{S.work.remind=e.target.checked;save();if(typeof pushSchedule==='function')pushSchedule()};
 document.addEventListener('click',e=>{const b=e.target.closest('#v-work [data-wclock],#v-work [data-wjedit],#v-work [data-wcol],#v-work [data-wshift],#v-work [data-wsedit],#v-work [data-wday],#v-work [data-wcheck],#v-work [data-wchdel],#v-work [data-wv],#wClockOut,#wPrev,#wNext,#wNewJob,#wNewShift,#wCSV');if(!b)return;const d=b.dataset,w=S.work;
  if(d.wclock){w.clock={job:d.wclock,at:Date.now()};save();renderWork();toast('Clocked in ⏱ have a good shift!')}
- else if(b.id==='wClockOut'){const c=w.clock;if(!c)return;const a=new Date(c.at),z=new Date(),p=n=>String(n).padStart(2,'0');const brk=+prompt('Minutes of unpaid break? (0 if none)','0')||0;const j=wJob(c.job);let tips=0;if(j&&j.tips)tips=+prompt('Tips today? ($)','')||0;
-  w.shifts.push({id:uid(),job:c.job,date:day(a),start:p(a.getHours())+':'+p(a.getMinutes()),end:p(z.getHours())+':'+p(z.getMinutes()),brk,tips,clock:1});w.clock=null;save();renderWork();reward(3,4,'Shift logged! Proud of you 💪')}
+ else if(b.id==='wClockOut'){const c=w.clock;if(!c)return;const a=new Date(c.at),z=new Date(),p=n=>String(n).padStart(2,'0');const brk=Math.max(0,Math.round(+prompt('Minutes of unpaid break? (0 if none)','0')||0));const j=wJob(c.job);let tips=0;if(j&&j.tips)tips=Math.max(0,Math.round((+prompt('Tips today? ($)','')||0)*100)/100);
+  w.shifts.push({id:uid(),job:c.job,date:day(a),start:p(a.getHours())+':'+p(a.getMinutes()),end:p(z.getHours())+':'+p(z.getMinutes()),brk,tips,clock:1});w.clock=null;wView='past';save();renderWork();reward(3,4,'Shift logged! Proud of you 💪')}
  else if(d.wjedit)wJobForm(wJob(d.wjedit));
  else if(b.id==='wNewJob')wJobForm(null);
  else if(d.wcol){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
@@ -2841,7 +2929,7 @@ function tidyCards(){for(const v of document.querySelectorAll('.view')){const li
   h.classList.add('chead');const title=(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),key=v.id+':'+title;c.dataset.foldKey=key;
   const tools=document.createElement('span');tools.className='ctools';h.appendChild(tools);
   const det=uiAddDetails(c);
-  if(det){det.classList.add('addbox');const pl=document.createElement('button');pl.type='button';pl.className='cplus';pl.setAttribute('aria-label','Add');pl.textContent='＋';tools.appendChild(pl);
+  if(det&&!c.hasAttribute('data-noplus')){det.classList.add('addbox');const pl=document.createElement('button');pl.type='button';pl.className='cplus';pl.setAttribute('aria-label','Add');pl.textContent='＋';tools.appendChild(pl);
    const sync=()=>{pl.classList.toggle('x',det.open);pl.textContent=det.open?'×':'＋';pl.setAttribute('aria-label',det.open?'Close':'Add')};
    pl.onclick=e=>{e.stopPropagation();if(c.classList.contains('folded'))uiFold(c,key,false);det.open=!det.open;sync();if(det.open)setTimeout(()=>{const i=det.querySelector('input:not([type=hidden]):not([type=checkbox]),select,textarea');i&&i.focus({preventScroll:true});det.scrollIntoView({behavior:'smooth',block:'nearest'})},60)};
    det.addEventListener('toggle',sync);sync()}
