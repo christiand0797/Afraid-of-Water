@@ -3,7 +3,7 @@
 // sits behind a round ＋ in its card's header (the ＋ turns into × to close it).
 const UIK='paws-ui';let UIS={};try{UIS=JSON.parse(localStorage.getItem(UIK)||'{}')}catch{}
 const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(UIS))}catch{}};
-const UI_OPEN={'v-quests':3,'v-work':2,'v-money':2,'v-me':2,'v-cal':3,'v-health':2,'v-friends':2};
+const UI_OPEN={'v-quests':3,'v-work':2,'v-money':2,'v-me':3,'v-cal':3,'v-health':2,'v-friends':2};
 const ADDRX=/^\s*(＋|\+|add\b|add\s|log\s|new\s)/i;
 function uiHeader(c){const kids=[...c.children];for(const k of kids.slice(0,3)){if(/^H[23]$/.test(k.tagName))return k;if(k.classList.contains('row')&&k.querySelector('h2,h3'))return k}return null}
 function uiAddDetails(c){return [...c.querySelectorAll('details')].find(d=>{const s=d.querySelector(':scope > summary');return s&&ADDRX.test(s.textContent)&&d.closest('.card')===c})}
