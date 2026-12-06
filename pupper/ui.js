@@ -10,7 +10,7 @@ function uiAddDetails(c){return [...c.querySelectorAll('details')].find(d=>{cons
 function tidyCards(){for(const v of document.querySelectorAll('.view')){const lim=UI_OPEN[v.id];if(lim==null)continue;let n=0;
  for(const c of v.querySelectorAll(':scope > .card')){if(c.dataset.tidy)continue;let h=uiHeader(c);if(!h)continue;c.dataset.tidy='1';n++;
   if(h.tagName!=='DIV'){const r=document.createElement('div');r.className='row';h.replaceWith(r);r.appendChild(h);h.classList.add('grow');h=r}
-  h.classList.add('chead');const title=(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),key=v.id+':'+title;
+  h.classList.add('chead');const title=(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),key=v.id+':'+title;c.dataset.foldKey=key;
   const tools=document.createElement('span');tools.className='ctools';h.appendChild(tools);
   const det=uiAddDetails(c);
   if(det){det.classList.add('addbox');const pl=document.createElement('button');pl.type='button';pl.className='cplus';pl.setAttribute('aria-label','Add');pl.textContent='＋';tools.appendChild(pl);
@@ -22,7 +22,7 @@ function tidyCards(){for(const v of document.querySelectorAll('.view')){const li
    const want=key in UIS?UIS[key]:n>lim;if(want)uiFold(c,key,true,true)}}}}
 function uiFold(c,key,fold,quiet){c.classList.toggle('folded',fold);if(!quiet){UIS[key]=fold;uiSave()}const fb=c.querySelector('.cfold');if(fb)fb.textContent=fold?'›':'⌄'}
 // tapping a folded card's title opens it
-document.addEventListener('click',e=>{const h=e.target.closest('.card.folded > .chead');if(!h||e.target.closest('button,a,input,select'))return;const c=h.parentElement;uiFold(c,(c.closest('.view')?.id||'')+':'+(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),false)});
+document.addEventListener('click',e=>{const h=e.target.closest('.card.folded > .chead');if(!h||e.target.closest('button,a,input,select'))return;const c=h.parentElement;uiFold(c,c.dataset.foldKey||((c.closest('.view')?.id||'')+':'+(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32)),false)});
 // after an add form is submitted, fold it away again so the list stays the focus
 document.addEventListener('submit',e=>{const d=e.target.closest('details.addbox');if(d)setTimeout(()=>{if(!e.defaultPrevented)return;d.open=false},0)},true);
 const ti=document.getElementById('taskIn');if(ti){const f=ti.form,up=()=>f.classList.toggle('typing',!!ti.value.trim());ti.addEventListener('input',up);f.addEventListener('submit',()=>setTimeout(up,0))}

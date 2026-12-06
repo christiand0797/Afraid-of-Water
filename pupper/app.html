@@ -214,7 +214,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
 <main class="wrap">
 <section class="view on" id="v-home">
   <div class="bubble" id="say">…</div>
-  <div class="card" id="homePet" style="padding:12px 16px"><div class="row"><div class="grow"><b id="hpName" style="font-size:18px"></b><div class="mute" id="hpStat"></div></div><button class="mini" id="hpTheme" aria-label="Theme and appearance" title="Theme and appearance" style="min-height:40px">🎨</button><button class="gold mini" id="hpFeed" style="min-height:40px">Feed</button><button class="mini" id="hpVisit" style="min-height:40px">Visit 🐾</button></div></div>
+  <div class="card" id="homePet" style="padding:12px 16px"><div class="row"><div class="grow"><b id="hpName" style="font-size:18px"></b><div class="mute" id="hpStat"></div></div><button class="gold mini" id="hpFeed" style="min-height:40px">Feed</button><button class="mini" id="hpVisit" style="min-height:40px">Visit 🐾</button></div></div>
   <div class="card" id="waterCard" style="padding:12px 16px"><div class="row"><div style="font-size:28px">💧</div><div class="grow"><b>Water</b><div class="mute" id="waterTxt"></div><div id="waterCups" style="margin-top:6px;line-height:0"></div></div><button class="mini" id="waterMinus" aria-label="Remove a cup">−</button><button class="pri" id="waterPlus" style="min-height:44px">+ Cup</button></div></div>
   <div class="card affc" id="affCard"><div class="row"><div style="font-size:26px">💖</div><b class="grow">Today's reminder</b><button class="mini" id="affSave" aria-label="Save affirmation">🤍</button><button class="mini" id="affNext" aria-label="Another affirmation">↻</button></div>
    <p class="afft" id="affT"></p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" id="affSaid">I said it out loud ✨</button><button class="mini" id="affFavB">Saved (<span id="affN">0</span>)</button><label class="mute" style="display:flex;gap:6px;align-items:center;margin-left:auto"><input type="checkbox" id="affPush"> morning push</label></div><div id="affFav" hidden></div></div>
@@ -492,7 +492,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
     <div class="lab">Light or dark</div><div class="seg" id="g-scheme"></div><p class="mute" id="schemeNote" style="margin:-2px 0 10px;font-size:13px"></p>
     <button class="chip" id="lookPet">🐾 Customize your pet</button>
   </div>
-  <div class="card" id="moodCard">
+  <div class="card">
     <h2 style="font-size:28px">How are you feeling?</h2>
     <div class="moods" id="moods"></div>
     <input id="moodNote" placeholder="Anything on your mind? (optional)" maxlength="200">
@@ -504,7 +504,7 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
     <h3 style="font-size:20px">Gift shelf 💐</h3>
     <div id="giftShelf" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;margin-top:6px"></div>
   </div>
-  <div class="card" id="stickersCard">
+  <div class="card">
     <h3 style="font-size:20px">Sticker book</h3>
     <p class="mute" style="margin:4px 0 8px" id="stickCount"></p>
     <div id="stickers" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center"></div>
@@ -568,8 +568,11 @@ button[aria-label="Delete"],button[aria-label="Remove"],button[aria-label="Delet
 .preview{height:200px;max-width:240px;margin:0 auto}.preview svg{width:100%;height:100%;overflow:visible}
 .themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 
-.lookmore{margin-top:12px}.lookmore summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--ink);padding:10px 0;min-height:44px;display:flex;align-items:center}
-.th{position:relative;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);background:var(--card)}
+.lookmore{margin-top:12px}.lookmore summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--ink);padding:10px 0;min-height:44px;display:flex;align-items:center;gap:8px}
+.lookmore summary::after{content:"▾";margin-left:auto;font-size:12px;color:var(--mute)}
+.lookmore[open] summary::after{content:"▴"}
+.chead h2[tabindex]:focus-visible,.chead h3[tabindex]:focus-visible{outline:3px solid var(--coral-line);outline-offset:4px;border-radius:6px}
+.th{position:relative;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);background:var(--card)}
 .th.on{box-shadow:0 0 0 3px var(--coral)}
 .th i{display:block;width:100%;height:100%;border-radius:50%}
 .th.on::after{content:"✓";position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--coral);color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:900;box-shadow:0 0 0 2px var(--card)}
@@ -711,7 +714,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 </section>
 <section class="view" id="v-studio">
   <div class="card studio">
-    <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Pet Studio</h2><button id="studioTheme" aria-label="App theme and appearance" title="App theme">🎨</button><button data-scat="hair" data-jump="shopCats" aria-label="Jump to wardrobe" title="Wardrobe">👕</button><button id="studioBack">Done</button></div>
+    <div class="sticky"><div class="row"><h2 class="grow" style="font-size:28px">Pet Studio</h2><button data-scat="hair" data-jump="shopCats" aria-label="Jump to wardrobe" title="Wardrobe">👕</button><button id="studioBack">Done</button></div>
       <div class="preview m-happy" id="preview"></div></div>
     <label class="lab" style="display:block">Your pet's name<input id="sPupTop" maxlength="20" placeholder="Name your pet"></label>
     <h3 style="margin-top:14px">Animal</h3>
@@ -753,7 +756,7 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
     <p class="mute" style="margin:2px 0">Unlock new places with bones. Decor shows in indoor places.</p>
     <div class="chips" id="g-bg"></div>
     <div class="lab">Weather effects</div><div class="seg" id="g-wxfx"></div>
-    <p class="mute" style="margin:16px 0 0">The app's own theme, font and colors moved to <b>Me → Look &amp; feel</b>. Everything on this page is for your pet.</p>
+    <p class="mute" style="margin:16px 0 0">Everything on this page is for your pet. App colors, fonts and animated effects are in <button class="chip" id="studioLook">🎨 Theme &amp; appearance</button></p>
   </div>
 </section>
 <footer class="sig">Made By A Good Boyfriend.</footer>
@@ -771,10 +774,9 @@ select{font-size:16px;width:100%;border:2px solid var(--line);border-radius:calc
 .offline{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:8px 14px;border-radius:99px;max-width:92vw;text-align:center}
 .offline[hidden]{display:none}
 :where(button,input,select,textarea,a,summary):focus-visible{outline:3px solid var(--coral-line);outline-offset:2px}
-.menav{padding:8px}.menav .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}.menav .chip{padding:8px 4px;text-align:center;font-size:13px;min-height:40px}
-.petnav{padding:8px}
-.petnav .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.petnav .chip{padding:8px 4px;text-align:center;font-size:13px;min-height:40px}
+.petnav,.menav{padding:8px}
+.petnav .chips,.menav .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.petnav .chip,.menav .chip{padding:8px 4px;text-align:center;font-size:13px;min-height:40px}
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:10;max-width:92vw}.undo[hidden]{display:none}.undo button{min-height:38px;background:var(--gold);color:#3b2a00}
 .toys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .toy{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border:2px solid var(--line);background:var(--card);border-radius:var(--r);font-size:12px;font-weight:800;line-height:1.15}
@@ -1679,9 +1681,11 @@ const SPc=L.species||'dog';$('species').innerHTML=SPECIES.map(([k,n])=>`<button 
   return `<div class="item m-happy" style="--fur:${L.fur};--ear:${L.ear};--eye:${L.eye};--collar:${L.collar};--hair:${L.hair||'#7a4a2a'}">${pupSVG(k,2)}<b>${n}</b><button class="${on?'pri':own?'':'gold'}" style="width:100%;margin-top:6px" data-buy="${k}">${on?'Wearing':own?'Wear':c+'🦴'}</button></div>`}).join('');
  S.places=S.places||[];$('g-bg').innerHTML=PLACES.map(([k,n,c])=>{const own=!c||S.places.includes(k);return `<button class="chip ${T.bg===k?'on':''}" data-place="${k}">${own?n:'🔒 '+n+' · '+c+'🦴'}</button>`}).join('');$('g-wxfx').innerHTML=segHTML('wxfx',T.wxfx||'live');
 }
-// Me tab → Look & feel: the app's own theme, separate from the pet studio.
+// Me tab → Theme & appearance: the app's own theme, separate from the pet studio.
 function renderLook(){const T=S.theme;if(!$('themes'))return;
- $('themes').innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" aria-pressed="${T.id===t.id}" aria-label="${t.n} palette" title="${t.n}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i></button>`).join('');
+ const ths=$('themes');
+ if(ths.children.length!==THEMES.length)ths.innerHTML=THEMES.map(t=>`<button class="th ${T.id===t.id?'on':''}" aria-pressed="${T.id===t.id}" aria-label="${t.n} palette" title="${t.n}" data-name="${t.n}" data-theme-id="${t.id}"><i style="background:linear-gradient(135deg,${t.sky} 0 50%,${t.g} 50% 72%,${t.a} 72%)"></i></button>`).join('');
+ else [...ths.children].forEach(b=>{const on=b.dataset.themeId===T.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('themeName').textContent='Current: '+((THEMES.find(x=>x.id===T.id)||THEMES[0]).n);
  $('accSw').innerHTML=ACCENTS.map(c=>`<button data-acc="${c}" class="${T.accent===c?'on':''}" aria-pressed="${T.accent===c}" style="background:${c}" aria-label="Accent ${c}"></button>`).join('');
  $('accC').value=T.accent||(THEMES.find(x=>x.id===T.id)||THEMES[0]).a;$('round').value=T.round;
@@ -1717,11 +1721,17 @@ function netUI(){const b=$('offlineBar');if(b)b.hidden=navigator.onLine!==false}
 addEventListener('online',netUI);addEventListener('offline',netUI);netUI();
 $('goQuests').onclick=()=>go('quests');$('goHabits').onclick=()=>go('quests');$('goCal').onclick=()=>go('cal');$('focusBtn').onclick=()=>go('focus');$('studioBtn').onclick=$('meStudio').onclick=()=>go('studio');$('studioBack').onclick=()=>go('home');
 // Theme & appearance is one tap away from Me, Home and the Pet Studio.
-function revealCard(c){if(!c)return;if(c.classList.contains('folded')){const h=c.querySelector('.chead h2,.chead h3');uiFold(c,'v-me:'+(h?h.textContent.trim().slice(0,32):''),false)}}
+function revealCard(c){if(!c)return;if(c.classList.contains('folded')){const h=c.querySelector('.chead h2,.chead h3');uiFold(c,c.dataset.foldKey||('v-me:'+(h?h.textContent.trim().slice(0,32):'')),false)}
+ const h=c.querySelector('.chead h2,.chead h3');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch{}}}
 function flashCard(c){if(!c)return;c.classList.add('lookflash');clearTimeout(flashCard._t);flashCard._t=setTimeout(()=>c.classList.remove('lookflash'),1400)}
 function openLook(){go('me');setTimeout(()=>{const c=$('lookCard');if(!c)return;revealCard(c);c.scrollIntoView({behavior:'smooth',block:'start'});flashCard(c)},90)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mjump]');if(!b)return;const c=$(b.dataset.mjump);if(!c)return;revealCard(c);c.scrollIntoView({behavior:'smooth',block:'start'});flashCard(c)});
-$('openLook').onclick=$('hpTheme').onclick=$('studioTheme').onclick=openLook;$('lookPet').onclick=()=>go('studio');
+$('openLook').onclick=$('studioLook').onclick=openLook;$('lookPet').onclick=()=>go('studio');
+const thAt=e=>e.target instanceof Element?e.target.closest('.th'):null,thCaption=b=>{const n=$('themeName');if(n)n.textContent=(b?'Palette: '+b.dataset.name:'Current: '+((document.querySelector('.th.on')||{dataset:{}}).dataset.name||''))};
+document.addEventListener('pointerover',e=>{const b=thAt(e);if(b&&b.dataset.name)thCaption(b)});
+document.addEventListener('pointerout',e=>{if(thAt(e))thCaption()});
+document.addEventListener('focusin',e=>{const b=thAt(e);if(b&&b.dataset.name)thCaption(b)});
+document.addEventListener('focusout',e=>{if(thAt(e))thCaption()});
 
 // ---- petting: tap, double tap, rub, eye tracking ----
 const box=$('pupbox');let lastTap=0,rub=0,lx=0,ly=0,down=false,lastRub=0;
@@ -2828,7 +2838,7 @@ function uiAddDetails(c){return [...c.querySelectorAll('details')].find(d=>{cons
 function tidyCards(){for(const v of document.querySelectorAll('.view')){const lim=UI_OPEN[v.id];if(lim==null)continue;let n=0;
  for(const c of v.querySelectorAll(':scope > .card')){if(c.dataset.tidy)continue;let h=uiHeader(c);if(!h)continue;c.dataset.tidy='1';n++;
   if(h.tagName!=='DIV'){const r=document.createElement('div');r.className='row';h.replaceWith(r);r.appendChild(h);h.classList.add('grow');h=r}
-  h.classList.add('chead');const title=(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),key=v.id+':'+title;
+  h.classList.add('chead');const title=(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),key=v.id+':'+title;c.dataset.foldKey=key;
   const tools=document.createElement('span');tools.className='ctools';h.appendChild(tools);
   const det=uiAddDetails(c);
   if(det){det.classList.add('addbox');const pl=document.createElement('button');pl.type='button';pl.className='cplus';pl.setAttribute('aria-label','Add');pl.textContent='＋';tools.appendChild(pl);
@@ -2840,7 +2850,7 @@ function tidyCards(){for(const v of document.querySelectorAll('.view')){const li
    const want=key in UIS?UIS[key]:n>lim;if(want)uiFold(c,key,true,true)}}}}
 function uiFold(c,key,fold,quiet){c.classList.toggle('folded',fold);if(!quiet){UIS[key]=fold;uiSave()}const fb=c.querySelector('.cfold');if(fb)fb.textContent=fold?'›':'⌄'}
 // tapping a folded card's title opens it
-document.addEventListener('click',e=>{const h=e.target.closest('.card.folded > .chead');if(!h||e.target.closest('button,a,input,select'))return;const c=h.parentElement;uiFold(c,(c.closest('.view')?.id||'')+':'+(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32),false)});
+document.addEventListener('click',e=>{const h=e.target.closest('.card.folded > .chead');if(!h||e.target.closest('button,a,input,select'))return;const c=h.parentElement;uiFold(c,c.dataset.foldKey||((c.closest('.view')?.id||'')+':'+(h.querySelector('h2,h3')||h).textContent.trim().slice(0,32)),false)});
 // after an add form is submitted, fold it away again so the list stays the focus
 document.addEventListener('submit',e=>{const d=e.target.closest('details.addbox');if(d)setTimeout(()=>{if(!e.defaultPrevented)return;d.open=false},0)},true);
 const ti=document.getElementById('taskIn');if(ti){const f=ti.form,up=()=>f.classList.toggle('typing',!!ti.value.trim());ti.addEventListener('input',up);f.addEventListener('submit',()=>setTimeout(up,0))}
